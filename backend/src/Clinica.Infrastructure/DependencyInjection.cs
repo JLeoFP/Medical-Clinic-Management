@@ -1,9 +1,9 @@
 using Clinica.Application.Auth;
 using Clinica.Application.Cadastros;
-using Clinica.Application.Usuarios;
-using Clinica.Infrastructure.Cadastros;
 using Clinica.Application.Common;
+using Clinica.Application.Usuarios;
 using Clinica.Infrastructure.Auditoria;
+using Clinica.Infrastructure.Cadastros;
 using Clinica.Infrastructure.Identity;
 using Clinica.Infrastructure.Jobs;
 using Clinica.Infrastructure.Persistence;
