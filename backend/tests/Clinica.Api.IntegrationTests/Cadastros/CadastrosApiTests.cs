@@ -465,8 +465,8 @@ public sealed class TiposAtendimentoApiTests
         r.StatusCode.ShouldBe(HttpStatusCode.OK);
         var registro = await c.Fabrica.ComoDonoAsync(db => db.Auditoria
             .SingleAsync(a => a.Entidade == "TipoAtendimento" && a.EntidadeId == id && a.Acao == AcaoAuditoria.Alteracao));
-        JsonDocument.Parse(registro.DadosAntes!).RootElement.GetProperty("tarifa_vigente").GetDecimal().ShouldBe(200m);
-        JsonDocument.Parse(registro.DadosDepois!).RootElement.GetProperty("tarifa_vigente").GetDecimal().ShouldBe(250m);
+        JsonElement.Parse(registro.DadosAntes!).GetProperty("tarifa_vigente").GetDecimal().ShouldBe(200m);
+        JsonElement.Parse(registro.DadosDepois!).GetProperty("tarifa_vigente").GetDecimal().ShouldBe(250m);
         registro.UsuarioId.ShouldNotBeNull();
     }
 
@@ -532,8 +532,8 @@ public sealed class ParametrosApiTests
         var alteracao = registros.Single();
         alteracao.Entidade.ShouldBe("Parametro:janela_agenda_meses");
         alteracao.Acao.ShouldBe(AcaoAuditoria.Alteracao);
-        JsonDocument.Parse(alteracao.DadosAntes!).RootElement.GetProperty("valor").GetString().ShouldBe("2");
-        JsonDocument.Parse(alteracao.DadosDepois!).RootElement.GetProperty("valor").GetString().ShouldBe("3");
+        JsonElement.Parse(alteracao.DadosAntes!).GetProperty("valor").GetString().ShouldBe("2");
+        JsonElement.Parse(alteracao.DadosDepois!).GetProperty("valor").GetString().ShouldBe("3");
         alteracao.UsuarioId.ShouldNotBeNull();
     }
 
