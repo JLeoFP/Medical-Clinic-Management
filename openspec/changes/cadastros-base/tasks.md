@@ -27,15 +27,15 @@
 
 ## 6. Frontend administrativo
 
-- [ ] 6.1 Criar a feature `admin` com rotas lazy `/app/admin/usuarios`, `/medicos`, `/tipos-atendimento`, `/parametros`, guard `canMatch` por perfil Administrador e itens de navegação por perfil no layout; teste Vitest dos guards
-- [ ] 6.2 Implementar a tela de usuários (lista, criação, edição, desativação com confirmação em `DialogoService`) com Signal Forms e `UsuariosApi`/store; testes Vitest do store e de erros 409/400 mapeados aos campos
-- [ ] 6.3 Implementar as telas de médicos (cadastro + editor de agenda semanal com validação local), tipos de atendimento e parâmetros; testes Vitest do editor de agenda (sobreposição, duração) e dos formulários
-- [ ] 6.4 Verificar acessibilidade básica das telas (rótulos, foco no diálogo, mensagens por `LiveAnnouncer`) com testes Vitest
+- [x] 6.1 Criar a feature `admin` com rotas lazy `/app/admin/usuarios`, `/medicos`, `/tipos-atendimento`, `/parametros`, guard `canMatch` por perfil Administrador e itens de navegação por perfil no layout; teste Vitest dos guards
+- [x] 6.2 Implementar a tela de usuários (lista, criação, edição, desativação com confirmação em `DialogoService`) com Signal Forms e `UsuariosApi`/store; testes Vitest do store e de erros 409/400 mapeados aos campos
+- [x] 6.3 Implementar as telas de médicos (cadastro + editor de agenda semanal com validação local), tipos de atendimento e parâmetros; testes Vitest do editor de agenda (sobreposição, duração) e dos formulários
+- [x] 6.4 Verificar acessibilidade básica das telas (rótulos, foco no diálogo, mensagens por `LiveAnnouncer`) com testes Vitest
 
 ## 7. Rastreabilidade e verificação
 
-- [ ] 7.1 Atualizar a matriz do TDD §21 (RF-16, RF-17, RF-20, RF-36, RF-37, RNF-01, RNF-03) e os READMEs afetados
-- [ ] 7.2 Executar build, lint e todos os testes (backend e frontend) verdes no CI e conferir o critério do incremento 1a: matriz §13.2 dos recursos do incremento, usuário desativado não autentica e faixas sobrepostas rejeitadas
+- [x] 7.1 Atualizar a matriz do TDD §21 (RF-16, RF-17, RF-20, RF-36, RF-37, RNF-01, RNF-03) e os READMEs afetados
+- [x] 7.2 Executar build, lint e todos os testes (backend e frontend) verdes no CI e conferir o critério do incremento 1a: matriz §13.2 dos recursos do incremento, usuário desativado não autentica e faixas sobrepostas rejeitadas
 
 ## Workflow follow-up
 

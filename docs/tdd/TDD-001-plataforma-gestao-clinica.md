@@ -1983,6 +1983,20 @@ Não há backup automático (DT-43): o RNF-08 foi removido do PRD e o ambiente c
 | RNF-03 (base) | `AuditoriaInterceptor`, `AuditoriaLeituraBehavior`, login e falha de login; tabela somente inserção | Integração (papel sem `UPDATE`/`DELETE`) |
 | RNF-09 (base) | `shared/ui` acessível, foco visível, locale pt-BR | Vitest de acessibilidade básica e formatos |
 
+### 21.2 Incremento 1a concluído (change `cadastros-base`)
+
+| Requisito | Entregue no incremento 1a | Testes |
+|---|---|---|
+| RF-16 | `Medico` e `AgendaSemanal` (validação de faixa, duração 5–240 min e sobreposição); API-23 a API-27; `/app/admin/medicos` com editor de agenda | Unit de domínio; integração (substituição integral, sobreposição preserva a agenda, 409 de concorrência); Vitest do editor |
+| RF-17 / RF-23 / RF-27 (cadastral) | Parâmetros com faixas, `IParametros` com cache invalidado e auditoria; API-45; `/app/admin/parametros` | Unit dos validadores; integração (padrões, faixas, cache, auditoria antes/depois, 403) |
+| RF-20 / RF-25 (cadastral) | `TipoAtendimento` com tarifa vigente; API-37; `/app/admin/tipos-atendimento` | Integração (nome duplicado, tarifa negativa, tarifa auditada, 403 de escrita) |
+| RF-36 | Policies `Administrador`, `Recepcao`, `Medico`, `AdministradorOuRecepcao`, `Interno`, `ConteudoClinico`; `perfilGuard` e navegação por perfil na SPA | Integração por policy e perfil; Vitest dos guards |
+| RF-37 | API-07 a API-10 com `IGestaoAcesso`; autodesativação recusada (DT-48); `/app/admin/usuarios` | Integração (criação, e-mail duplicado, senha fraca, perfil Paciente, desativado não autentica, sessão revogada, 403) |
+| RNF-01 | Matriz §13.2 aplicada e testada para os recursos do incremento | Integração da matriz (Recepção e Médico recebem 403 nas escritas administrativas) |
+| RNF-03 | `medicos` e `tipos_atendimento` passam a ser `IAuditavel`; parâmetros auditados com antes/depois | Integração de auditoria |
+
+> Notas de implementação: a versão otimista (`xmin`) só é válida na leitura; a SPA recarrega o recurso após gravar. A troca de perfil de um usuário revoga suas sessões para que as claims sejam renovadas.
+
 ## 22. Roadmap de implementação
 
 > Ordem de construção derivada do plano de entregas do PRD (§14) e das dependências técnicas entre componentes. As fases não têm datas: o prazo depende do calendário do TCC. A única restrição temporal é a **Fase 5**, que deve começar perto da defesa por causa da validade dos créditos do AWS Free plan (RT-02, DT-41). Cada incremento pode virar um change do OpenSpec (`/opsx:propose <nome>`).
