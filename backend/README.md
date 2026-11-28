@@ -82,5 +82,9 @@ deve pertencer a esse papel — o `docker-compose.yml` local já faz isso.
 - API em `/api/v1`; erros em ProblemDetails com `code` e `traceId`; JSON em camelCase.
 - Sessão por cookie `__Host-clinica-sessao` (armazenada em `identidade.sessoes`) e anti-CSRF com `X-XSRF-TOKEN`
   em todo `POST`/`PUT`/`PATCH`/`DELETE`.
+- Endpoints administrativos (incremento 1a): `/usuarios`, `/medicos` (+ `/agenda`), `/tipos-atendimento` e `/parametros`,
+  cada um com a policy do TDD §10.2 (`Administrador`, `AdministradorOuRecepcao`, `Interno`).
+- Concorrência otimista com `xmin` (`versao` no JSON, 409 `concorrencia.conflito`); a coluna `xmin` é do sistema e não
+  entra nas migrations — remova-a à mão se o `dotnet ef migrations add` a gerar.
 - Instantes em UTC; o fuso da clínica (`America/Sao_Paulo`) é aplicado por `RelogioClinica`.
 - Logs JSON sem corpo de requisição nem dados pessoais.
