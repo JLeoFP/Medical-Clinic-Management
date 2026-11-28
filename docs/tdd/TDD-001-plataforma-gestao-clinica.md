@@ -1997,6 +1997,21 @@ Não há backup automático (DT-43): o RNF-08 foi removido do PRD e o ambiente c
 
 > Notas de implementação: a versão otimista (`xmin`) só é válida na leitura; a SPA recarrega o recurso após gravar. A troca de perfil de um usuário revoga suas sessões para que as claims sejam renovadas.
 
+### 21.3 Incremento 1b concluído (change `pacientes`)
+
+| Requisito | Entregue no incremento 1b | Testes |
+|---|---|---|
+| RF-01 | Cadastro e edição (API-12, API-14) com `Paciente`, value objects `Cpf` e `Email`; origem `Recepcao`; `/app/pacientes/novo` e edição na ficha | Unit de domínio; integração (cadastro válido, CPF inválido, data futura, 403 do Médico); Vitest do formulário |
+| RF-02 / RN-09 | CPF e e-mail únicos em duas camadas (checagem prévia + índices únicos traduzidos para 409); telefone pode repetir | Integração HU-05 (CPF duplicado com paciente existente, e-mail com outra caixa, telefone compartilhado, cadastro concorrente 1×201 + 1×409, edição concorrente) |
+| RF-03 | Busca por prefixo de nome/sobrenome ou CPF (API-11, DT-49) com `ix_pacientes_nome` | Integração (caixa, CPF com e sem máscara, sem resultados, máximo 100 por página, plano de execução usa o índice); Vitest da busca; E2E |
+| RF-02a / RN-12 | Ficha com idade calculada na leitura (API-13) e campo `proximoControle` | Unit com 1990-05-10 → 36, aniversário e 29/02; integração; Vitest da ficha |
+| RNF-01 | A ficha não tem nenhum campo clínico; Médico só lê, Paciente recebe 403 | Integração (lista exata de propriedades da ficha) |
+| RNF-03 | `Paciente` é `IAuditavel`; a leitura da ficha grava `Leitura` com `paciente_id`; logs sem CPF, e-mail nem termo de busca | Integração de auditoria e de logs |
+
+**Contrato `proximoControle` (para a change 1d):** `PacienteFichaDto.ProximoControle` é `DateOnly?` e vale sempre `null` no 1b. A change 1d deve preenchê-lo (data-base do controle `NaJanela`/`Contatado` mais próximo, DT-51) sem mudar nome nem tipo do campo; a SPA já mostra "Nenhum controle futuro registrado" quando é nulo.
+
+> Notas: a `versao` (`xmin`) só vale na leitura (recarregue a ficha após gravar); o aniversário de 29/02 é contado em 28/02 nos anos não bissextos; a busca por sobrenome faz varredura (o índice composto atende ao prefixo de nome).
+
 ## 22. Roadmap de implementação
 
 > Ordem de construção derivada do plano de entregas do PRD (§14) e das dependências técnicas entre componentes. As fases não têm datas: o prazo depende do calendário do TCC. A única restrição temporal é a **Fase 5**, que deve começar perto da defesa por causa da validade dos créditos do AWS Free plan (RT-02, DT-41). Cada incremento pode virar um change do OpenSpec (`/opsx:propose <nome>`).
