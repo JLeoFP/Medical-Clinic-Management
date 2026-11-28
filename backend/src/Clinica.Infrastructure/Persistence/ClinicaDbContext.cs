@@ -3,6 +3,7 @@ using System.Text;
 using Clinica.Domain.Auditoria;
 using Clinica.Domain.Cadastros;
 using Clinica.Domain.Configuracao;
+using Clinica.Domain.Pacientes;
 using Clinica.Infrastructure.Identity;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
@@ -34,6 +35,9 @@ public sealed class ClinicaDbContext(DbContextOptions<ClinicaDbContext> opcoes)
 
     /// <summary>Tipos de atendimento.</summary>
     public DbSet<TipoAtendimento> TiposAtendimento => Set<TipoAtendimento>();
+
+    /// <summary>Pacientes.</summary>
+    public DbSet<Paciente> Pacientes => Set<Paciente>();
 
     /// <summary>Trilha de auditoria.</summary>
     public DbSet<RegistroAuditoria> Auditoria => Set<RegistroAuditoria>();
@@ -131,6 +135,36 @@ public sealed class ClinicaDbContext(DbContextOptions<ClinicaDbContext> opcoes)
             e.Property(x => x.Versao).HasColumnName("xmin").HasColumnType("xid").IsRowVersion();
             e.Ignore(x => x.EventosDeDominio);
             e.HasIndex(x => x.Nome).IsUnique();
+        });
+
+        b.Entity<Paciente>(e =>
+        {
+            e.ToTable("pacientes", t =>
+            {
+                t.HasCheckConstraint("ck_pacientes_sexo", "sexo in ('Homem','Mulher')");
+                t.HasCheckConstraint("ck_pacientes_origem_cadastro", "origem_cadastro in ('Recepcao','Portal')");
+            });
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Nome).HasMaxLength(100);
+            e.Property(x => x.Sobrenome).HasMaxLength(100);
+            e.Property(x => x.Sexo).HasConversion<string>().HasMaxLength(10);
+            e.Property(x => x.OrigemCadastro).HasConversion<string>().HasMaxLength(10);
+            e.Property(x => x.Cpf).HasColumnType("char(11)");
+            e.Property(x => x.Email).HasMaxLength(254);
+            e.Property(x => x.Telefone).HasMaxLength(11);
+            e.Property(x => x.TelefoneFamiliar).HasMaxLength(11);
+            e.Property(x => x.ObraSocial).HasMaxLength(100);
+            e.Property(x => x.Bairro).HasMaxLength(100);
+            e.Property(x => x.Logradouro).HasMaxLength(150);
+            e.Property(x => x.Numero).HasMaxLength(10);
+            e.Property(x => x.Complemento).HasMaxLength(60);
+            e.Property(x => x.Versao).HasColumnName("xmin").HasColumnType("xid").IsRowVersion();
+            e.Ignore(x => x.EventosDeDominio);
+            e.HasIndex(x => x.Cpf).IsUnique();
+            e.HasIndex(x => x.Email).IsUnique();
+            e.HasIndex(x => x.UsuarioId).IsUnique();
+            e.HasOne<Usuario>().WithOne().HasForeignKey<Paciente>(x => x.UsuarioId).OnDelete(DeleteBehavior.Restrict);
         });
 
         b.Entity<RegistroAuditoria>(e =>
