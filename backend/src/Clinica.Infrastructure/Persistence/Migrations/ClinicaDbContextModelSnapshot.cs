@@ -257,6 +257,119 @@ namespace Clinica.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Clinica.Domain.Pacientes.Paciente", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Bairro")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("bairro");
+
+                    b.Property<string>("Complemento")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("complemento");
+
+                    b.Property<string>("Cpf")
+                        .IsRequired()
+                        .HasColumnType("char(11)")
+                        .HasColumnName("cpf");
+
+                    b.Property<DateOnly>("DataNascimento")
+                        .HasColumnType("date")
+                        .HasColumnName("data_nascimento");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("email");
+
+                    b.Property<string>("Logradouro")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("logradouro");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("nome");
+
+                    b.Property<string>("Numero")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("numero");
+
+                    b.Property<string>("ObraSocial")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("obra_social");
+
+                    b.Property<string>("OrigemCadastro")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("origem_cadastro");
+
+                    b.Property<string>("Sexo")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("sexo");
+
+                    b.Property<string>("Sobrenome")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("sobrenome");
+
+                    b.Property<string>("Telefone")
+                        .IsRequired()
+                        .HasMaxLength(11)
+                        .HasColumnType("character varying(11)")
+                        .HasColumnName("telefone");
+
+                    b.Property<string>("TelefoneFamiliar")
+                        .HasMaxLength(11)
+                        .HasColumnType("character varying(11)")
+                        .HasColumnName("telefone_familiar");
+
+                    b.Property<Guid?>("UsuarioId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("usuario_id");
+
+                    b.Property<uint>("Versao")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Cpf")
+                        .IsUnique();
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("UsuarioId")
+                        .IsUnique();
+
+                    b.ToTable("pacientes", "clinica", t =>
+                        {
+                            t.HasCheckConstraint("ck_pacientes_origem_cadastro", "origem_cadastro in ('Recepcao','Portal')");
+
+                            t.HasCheckConstraint("ck_pacientes_sexo", "sexo in ('Homem','Mulher')");
+                        });
+                });
+
             modelBuilder.Entity("Clinica.Infrastructure.Identity.Perfil", b =>
                 {
                     b.Property<Guid>("Id")
@@ -612,6 +725,14 @@ namespace Clinica.Infrastructure.Persistence.Migrations
                         .HasForeignKey("Clinica.Domain.Cadastros.Medico", "UsuarioId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Clinica.Domain.Pacientes.Paciente", b =>
+                {
+                    b.HasOne("Clinica.Infrastructure.Identity.Usuario", null)
+                        .WithOne()
+                        .HasForeignKey("Clinica.Domain.Pacientes.Paciente", "UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("Clinica.Infrastructure.Identity.Sessao", b =>

@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Clinica.Api;
 
@@ -126,6 +127,14 @@ public sealed class CorrelacaoMiddleware(RequestDelegate proximo)
 /// <summary>Traduz exceções em ProblemDetails com <c>code</c> e <c>traceId</c> (DT-39).</summary>
 public sealed class TratadorDeExcecoes(IProblemDetailsService problemas, ILogger<TratadorDeExcecoes> log) : IExceptionHandler
 {
+    // Violação de índice único sob concorrência: vira o mesmo 409 da checagem prévia (DT-14).
+    private static string CodigoDeUnicidade(string? indice) => indice switch
+    {
+        not null when indice.Contains("pacientes", StringComparison.Ordinal) && indice.Contains("cpf", StringComparison.Ordinal) => "paciente.cpf_duplicado",
+        not null when indice.Contains("pacientes", StringComparison.Ordinal) && indice.Contains("email", StringComparison.Ordinal) => "paciente.email_duplicado",
+        _ => "concorrencia.conflito",
+    };
+
     /// <inheritdoc />
     public async ValueTask<bool> TryHandleAsync(HttpContext contexto, Exception excecao, CancellationToken ct)
     {
@@ -136,6 +145,8 @@ public sealed class TratadorDeExcecoes(IProblemDetailsService problemas, ILogger
             NaoAutenticadoException n => (StatusCodes.Status401Unauthorized, "Não autenticado", n.Codigo),
             ConflitoException c => (StatusCodes.Status409Conflict, "Conflito", c.Codigo),
             DbUpdateConcurrencyException => (StatusCodes.Status409Conflict, "Conflito de concorrência", "concorrencia.conflito"),
+            DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } pg } =>
+                (StatusCodes.Status409Conflict, "Conflito", CodigoDeUnicidade(pg.ConstraintName)),
             NaoEncontradoException => (StatusCodes.Status404NotFound, "Não encontrado", "http.404"),
             _ => (StatusCodes.Status500InternalServerError, "Erro interno", "erro.interno"),
         };
@@ -156,6 +167,11 @@ public sealed class TratadorDeExcecoes(IProblemDetailsService problemas, ILogger
             problema.Extensions["errors"] = v.Errors
                 .GroupBy(e => char.ToLowerInvariant(e.PropertyName[0]) + e.PropertyName[1..])
                 .ToDictionary(g => g.Key, g => g.Select(e => e.ErrorMessage).ToArray());
+        }
+
+        if (excecao is ConflitoException { Dados: { } dados })
+        {
+            problema.Extensions["existente"] = dados;
         }
 
         contexto.Response.StatusCode = status;

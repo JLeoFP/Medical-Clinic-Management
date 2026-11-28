@@ -4,19 +4,19 @@
 
 ## 1. Domínio
 
-- [ ] 1.1 Criar os value objects `Cpf` e `Email` em `Clinica.Domain`; testes unitários: CPFs válidos/ inválidos (todos dígitos iguais, dígitos verificadores), com e sem máscara, e-mail normalizado em minúsculas
-- [ ] 1.2 Criar o agregado `Paciente` (`IAuditavel`) com `IdadeEm(DateOnly)` e validação de data de nascimento não futura; testes com `FakeTimeProvider`: 1990-05-10 em 2026-11-24 → 36, dia do aniversário e 29/02
+- [x] 1.1 Criar os value objects `Cpf` e `Email` em `Clinica.Domain`; testes unitários: CPFs válidos/ inválidos (todos dígitos iguais, dígitos verificadores), com e sem máscara, e-mail normalizado em minúsculas
+- [x] 1.2 Criar o agregado `Paciente` (`IAuditavel`) com `IdadeEm(DateOnly)` e validação de data de nascimento não futura; testes com `FakeTimeProvider`: 1990-05-10 em 2026-11-24 → 36, dia do aniversário e 29/02
 
 ## 2. Persistência
 
-- [ ] 2.1 Mapear `Paciente` no EF (snake_case, `xmin`, `CHECK` de sexo e origem) e criar a migration aditiva `pacientes` com índices únicos de `cpf` e `email` e `ix_pacientes_nome` (`lower(nome)`, `lower(sobrenome)`, `varchar_pattern_ops`); teste de integração: índices únicos rejeitam duplicatas e a busca por prefixo usa o índice (plano de execução)
+- [x] 2.1 Mapear `Paciente` no EF (snake_case, `xmin`, `CHECK` de sexo e origem) e criar a migration aditiva `pacientes` com índices únicos de `cpf` e `email` e `ix_pacientes_nome` (`lower(nome)`, `lower(sobrenome)`, `varchar_pattern_ops`); teste de integração: índices únicos rejeitam duplicatas e a busca por prefixo usa o índice (plano de execução)
 
 ## 3. API de pacientes
 
-- [ ] 3.1 Implementar `CadastrarPacienteCommand` e `EditarPacienteCommand` (API-12, API-14) com validadores (FluentValidation), checagem de duplicidade com `paciente.cpf_duplicado`/`paciente.email_duplicado`, tradução da violação de índice único para o mesmo 409 e policies `Administrador`/`Recepcao`; testes de integração: cenários Gherkin da HU-05 (CPF duplicado mostra o existente, e-mail duplicado, telefone compartilhado), cadastro concorrente (1×201 + 1×409), edição concorrente 409, Médico recebe 403
-- [ ] 3.2 Implementar `BuscarPacientesQuery` (API-11) com prefixo de nome/sobrenome e CPF, paginação e ordenação; testes: busca por nome sem diferenciar caixa, por CPF com e sem máscara, sem resultados, página máxima 100
-- [ ] 3.3 Implementar `ObterFichaPacienteQuery` (API-13) com `idade` e `proximoControle: null`, marcada `[AuditarLeitura]`; testes: idade 36 (HU-05), DTO sem campos clínicos, linha `Leitura` com `paciente_id`, 404 e 403 para o perfil Paciente
-- [ ] 3.4 Verificar que os logs não registram CPF, e-mail nem termos de busca (DT-28); teste do enriquecimento do Serilog
+- [x] 3.1 Implementar `CadastrarPacienteCommand` e `EditarPacienteCommand` (API-12, API-14) com validadores (FluentValidation), checagem de duplicidade com `paciente.cpf_duplicado`/`paciente.email_duplicado`, tradução da violação de índice único para o mesmo 409 e policies `Administrador`/`Recepcao`; testes de integração: cenários Gherkin da HU-05 (CPF duplicado mostra o existente, e-mail duplicado, telefone compartilhado), cadastro concorrente (1×201 + 1×409), edição concorrente 409, Médico recebe 403
+- [x] 3.2 Implementar `BuscarPacientesQuery` (API-11) com prefixo de nome/sobrenome e CPF, paginação e ordenação; testes: busca por nome sem diferenciar caixa, por CPF com e sem máscara, sem resultados, página máxima 100
+- [x] 3.3 Implementar `ObterFichaPacienteQuery` (API-13) com `idade` e `proximoControle: null`, marcada `[AuditarLeitura]`; testes: idade 36 (HU-05), DTO sem campos clínicos, linha `Leitura` com `paciente_id`, 404 e 403 para o perfil Paciente
+- [x] 3.4 Verificar que os logs não registram CPF, e-mail nem termos de busca (DT-28); teste do enriquecimento do Serilog
 
 ## 4. Frontend
 
