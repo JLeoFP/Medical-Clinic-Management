@@ -1,5 +1,6 @@
 import { CdkTableModule } from '@angular/cdk/table';
-import { Component, computed, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, input, TemplateRef } from '@angular/core';
 
 /** Coluna da tabela. */
 export interface ColunaTabela {
@@ -10,7 +11,7 @@ export interface ColunaTabela {
 /** Tabela básica sobre o CDK Table, com cabeçalhos `scope="col"` e legenda acessível. */
 @Component({
   selector: 'app-tabela',
-  imports: [CdkTableModule],
+  imports: [CdkTableModule, NgTemplateOutlet],
   template: `
     <table cdk-table [dataSource]="linhas()" class="w-full border-collapse text-left" [attr.aria-label]="descricao()">
       @for (c of colunas(); track c.chave) {
@@ -19,6 +20,14 @@ export interface ColunaTabela {
             {{ c.titulo }}
           </th>
           <td cdk-cell *cdkCellDef="let linha" class="border-b border-borda p-2">{{ linha[c.chave] }}</td>
+        </ng-container>
+      }
+      @if (acoes(); as modelo) {
+        <ng-container cdkColumnDef="acoes">
+          <th cdk-header-cell *cdkHeaderCellDef scope="col" class="border-b border-borda p-2 font-semibold">Ações</th>
+          <td cdk-cell *cdkCellDef="let linha" class="border-b border-borda p-2">
+            <ng-container *ngTemplateOutlet="modelo; context: { $implicit: linha }" />
+          </td>
         </ng-container>
       }
       <tr cdk-header-row *cdkHeaderRowDef="chaves()"></tr>
@@ -33,5 +42,10 @@ export class Tabela {
   readonly colunas = input.required<readonly ColunaTabela[]>();
   readonly linhas = input<readonly Record<string, unknown>[]>([]);
   readonly descricao = input.required<string>();
-  protected readonly chaves = computed(() => this.colunas().map((c) => c.chave));
+  /** Modelo opcional com os botões de cada linha (coluna "Ações"); recebe a linha como `$implicit`. */
+  readonly acoes = input<TemplateRef<{ $implicit: Record<string, unknown> }> | null>(null);
+  protected readonly chaves = computed(() => [
+    ...this.colunas().map((c) => c.chave),
+    ...(this.acoes() ? ['acoes'] : []),
+  ]);
 }

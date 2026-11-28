@@ -29,11 +29,12 @@ O `ng serve` usa `proxy.conf.json`, de modo que a SPA e a API ficam na **mesma o
 src/app/
 ├── core/      auth (AuthStore, guards), http (interceptors), erros (ErroApi), layout
 ├── shared/    ui (botão, campo, aviso, diálogo, tabela, paginação), pipes (cpf, telefone, idade), validacao
-└── features/  entrar, inicio (demais módulos nas próximas fases)
+└── features/  entrar, inicio, admin (usuários, médicos e agenda, tipos de atendimento, parâmetros — só Administrador)
 ```
 
 ## Convenções
 
+- Rotas `/app/admin/*` carregam sob demanda e são protegidas por `administradorGuard` (apenas UX; a API reaplica a autorização por policy).
 - Locale `pt-BR`: datas `dd/MM/yyyy`, moeda `R$ 0.000,00`.
 - Nenhum token fica acessível ao JavaScript; ao carregar, a SPA chama `GET /api/v1/auth/sessao` antes de ativar as rotas.
 - Erros da API (ProblemDetails) viram `ErroApi` com mensagem em pt-BR e `erros` por campo.
