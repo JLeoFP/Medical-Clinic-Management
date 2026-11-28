@@ -15,6 +15,16 @@ export const perfilGuard =
   () =>
     inject(AuthStore).usuario()?.perfis.includes(perfil) ? true : inject(Router).createUrlTree(['/app/inicio']);
 
+/** Libera a rota para quem tem qualquer um dos perfis (apenas UX). */
+export const algumPerfilGuard =
+  (...perfis: string[]): CanMatchFn =>
+  () =>
+    inject(AuthStore)
+      .usuario()
+      ?.perfis.some((p) => perfis.includes(p))
+      ? true
+      : inject(Router).createUrlTree(['/app/inicio']);
+
 /** Área administrativa (`/app/admin`). */
 export const administradorGuard: CanMatchFn = perfilGuard('Administrador');
 
