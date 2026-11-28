@@ -10,6 +10,8 @@ export class ErroApi extends Error {
     mensagem: string,
     /** Mensagens de validação por campo (nomes em camelCase). */
     readonly erros: Record<string, string[]> = {},
+    /** Registro já existente que causou um 409 de duplicidade (uso interno, ex.: paciente com o mesmo CPF). */
+    readonly existente: { id: string; nome: string; sobrenome: string } | null = null,
   ) {
     super(mensagem);
   }
@@ -22,7 +24,8 @@ export class ErroApi extends Error {
     // Em 409/422 o servidor já devolve a regra violada em pt-BR (`detail`).
     const detalhe =
       typeof corpo['detail'] === 'string' && (e.status === 409 || e.status === 422) ? corpo['detail'] : null;
-    return new ErroApi(e.status, code, detalhe ?? ErroApi.mensagemPara(e.status, code), erros);
+    const existente = (corpo['existente'] ?? null) as ErroApi['existente'];
+    return new ErroApi(e.status, code, detalhe ?? ErroApi.mensagemPara(e.status, code), erros, existente);
   }
 
   private static mensagemPara(status: number, code: string | null): string {
