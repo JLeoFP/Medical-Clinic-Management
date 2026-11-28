@@ -19,7 +19,10 @@ export class ErroApi extends Error {
     const corpo = (e.error ?? {}) as Record<string, unknown>;
     const code = typeof corpo['code'] === 'string' ? corpo['code'] : null;
     const erros = (corpo['errors'] ?? {}) as Record<string, string[]>;
-    return new ErroApi(e.status, code, ErroApi.mensagemPara(e.status, code), erros);
+    // Em 409/422 o servidor já devolve a regra violada em pt-BR (`detail`).
+    const detalhe =
+      typeof corpo['detail'] === 'string' && (e.status === 409 || e.status === 422) ? corpo['detail'] : null;
+    return new ErroApi(e.status, code, detalhe ?? ErroApi.mensagemPara(e.status, code), erros);
   }
 
   private static mensagemPara(status: number, code: string | null): string {

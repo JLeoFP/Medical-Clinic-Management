@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { autenticadoGuard, visitanteGuard } from './core/auth/guards';
+import { administradorGuard, autenticadoGuard, visitanteGuard } from './core/auth/guards';
 
 export const routes: Routes = [
   {
@@ -14,6 +14,11 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'inicio' },
       { path: 'inicio', loadComponent: () => import('./features/inicio/inicio').then((m) => m.Inicio) },
+      {
+        path: 'admin',
+        canMatch: [administradorGuard],
+        loadChildren: () => import('./features/admin/admin.routes').then((m) => m.adminRoutes),
+      },
     ],
   },
   { path: '', pathMatch: 'full', redirectTo: 'app/inicio' },
