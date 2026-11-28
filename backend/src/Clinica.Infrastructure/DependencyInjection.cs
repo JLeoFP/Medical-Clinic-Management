@@ -1,4 +1,7 @@
 using Clinica.Application.Auth;
+using Clinica.Application.Cadastros;
+using Clinica.Application.Usuarios;
+using Clinica.Infrastructure.Cadastros;
 using Clinica.Application.Common;
 using Clinica.Infrastructure.Auditoria;
 using Clinica.Infrastructure.Identity;
@@ -72,6 +75,11 @@ public static class DependencyInjection
         servicos.AddHttpContextAccessor();
         servicos.AddScoped<IServicoAutenticacao, ServicoAutenticacao>();
         servicos.AddScoped<GestaoAcesso>();
+        servicos.AddScoped<IGestaoAcesso>(sp => sp.GetRequiredService<GestaoAcesso>());
+        servicos.AddMemoryCache();
+        servicos.AddScoped<IMedicos, MedicosRepositorio>();
+        servicos.AddScoped<ITiposAtendimento, TiposAtendimentoRepositorio>();
+        servicos.AddScoped<IParametros, ParametrosServico>();
         servicos.AddScoped<IAuditoria, AuditoriaServico>();
         servicos.AddScoped<ITransacao, TransacaoEf>();
         servicos.AddScoped<SeedAdministrador>();
