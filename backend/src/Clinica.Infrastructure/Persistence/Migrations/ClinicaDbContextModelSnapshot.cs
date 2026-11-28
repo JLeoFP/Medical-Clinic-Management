@@ -95,6 +95,133 @@ namespace Clinica.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Clinica.Domain.Cadastros.FaixaAgenda", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<short>("DiaSemana")
+                        .HasColumnType("smallint")
+                        .HasColumnName("dia_semana");
+
+                    b.Property<short>("DuracaoTurnoMin")
+                        .HasColumnType("smallint")
+                        .HasColumnName("duracao_turno_min");
+
+                    b.Property<TimeOnly>("HoraFim")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("hora_fim");
+
+                    b.Property<TimeOnly>("HoraInicio")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("hora_inicio");
+
+                    b.Property<Guid>("MedicoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("medico_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MedicoId", "DiaSemana");
+
+                    b.ToTable("agendas_medico", "clinica", t =>
+                        {
+                            t.HasCheckConstraint("ck_agendas_medico_dia", "dia_semana between 0 and 6");
+
+                            t.HasCheckConstraint("ck_agendas_medico_duracao", "duracao_turno_min between 5 and 240");
+
+                            t.HasCheckConstraint("ck_agendas_medico_fim", "hora_fim > hora_inicio");
+                        });
+                });
+
+            modelBuilder.Entity("Clinica.Domain.Cadastros.Medico", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Ativo")
+                        .HasColumnType("boolean")
+                        .HasColumnName("ativo");
+
+                    b.Property<string>("Especialidade")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("especialidade");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("nome");
+
+                    b.Property<string>("RegistroProfissional")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("registro_profissional");
+
+                    b.Property<Guid>("UsuarioId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("usuario_id");
+
+                    b.Property<uint>("Versao")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RegistroProfissional")
+                        .IsUnique();
+
+                    b.HasIndex("UsuarioId")
+                        .IsUnique();
+
+                    b.ToTable("medicos", "clinica");
+                });
+
+            modelBuilder.Entity("Clinica.Domain.Cadastros.TipoAtendimento", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Ativo")
+                        .HasColumnType("boolean")
+                        .HasColumnName("ativo");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("nome");
+
+                    b.Property<decimal>("TarifaVigente")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("tarifa_vigente");
+
+                    b.Property<uint>("Versao")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Nome")
+                        .IsUnique();
+
+                    b.ToTable("tipos_atendimento", "clinica", t =>
+                        {
+                            t.HasCheckConstraint("ck_tipos_atendimento_tarifa", "tarifa_vigente >= 0");
+                        });
+                });
+
             modelBuilder.Entity("Clinica.Domain.Configuracao.Parametro", b =>
                 {
                     b.Property<string>("Chave")
@@ -469,6 +596,24 @@ namespace Clinica.Infrastructure.Persistence.Migrations
                     b.ToTable("usuarios_tokens", "identidade");
                 });
 
+            modelBuilder.Entity("Clinica.Domain.Cadastros.FaixaAgenda", b =>
+                {
+                    b.HasOne("Clinica.Domain.Cadastros.Medico", null)
+                        .WithMany("Agenda")
+                        .HasForeignKey("MedicoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Clinica.Domain.Cadastros.Medico", b =>
+                {
+                    b.HasOne("Clinica.Infrastructure.Identity.Usuario", null)
+                        .WithOne()
+                        .HasForeignKey("Clinica.Domain.Cadastros.Medico", "UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Clinica.Infrastructure.Identity.Sessao", b =>
                 {
                     b.HasOne("Clinica.Infrastructure.Identity.Usuario", null)
@@ -527,6 +672,11 @@ namespace Clinica.Infrastructure.Persistence.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Clinica.Domain.Cadastros.Medico", b =>
+                {
+                    b.Navigation("Agenda");
                 });
 #pragma warning restore 612, 618
         }

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using Clinica.Domain.Auditoria;
+using Clinica.Domain.Cadastros;
 using Clinica.Domain.Configuracao;
 using Clinica.Infrastructure.Identity;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
@@ -27,6 +28,12 @@ public sealed class ClinicaDbContext(DbContextOptions<ClinicaDbContext> opcoes)
 
     /// <summary>Parâmetros da clínica.</summary>
     public DbSet<Parametro> Parametros => Set<Parametro>();
+
+    /// <summary>Médicos.</summary>
+    public DbSet<Medico> Medicos => Set<Medico>();
+
+    /// <summary>Tipos de atendimento.</summary>
+    public DbSet<TipoAtendimento> TiposAtendimento => Set<TipoAtendimento>();
 
     /// <summary>Trilha de auditoria.</summary>
     public DbSet<RegistroAuditoria> Auditoria => Set<RegistroAuditoria>();
@@ -81,6 +88,49 @@ public sealed class ClinicaDbContext(DbContextOptions<ClinicaDbContext> opcoes)
                 new Parametro(Parametro.JanelaAgendaMeses, "2"),
                 new Parametro(Parametro.DescontoDinheiroPercentual, "10"),
                 new Parametro(Parametro.AntecedenciaCancelamentoHoras, "24"));
+        });
+
+        b.Entity<Medico>(e =>
+        {
+            e.ToTable("medicos");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Nome).HasMaxLength(150);
+            e.Property(x => x.Especialidade).HasMaxLength(100);
+            e.Property(x => x.RegistroProfissional).HasMaxLength(20);
+            e.Property(x => x.Versao).HasColumnName("xmin").HasColumnType("xid").IsRowVersion();
+            e.Ignore(x => x.EventosDeDominio);
+            e.HasIndex(x => x.UsuarioId).IsUnique();
+            e.HasIndex(x => x.RegistroProfissional).IsUnique();
+            e.HasOne<Usuario>().WithOne().HasForeignKey<Medico>(x => x.UsuarioId).OnDelete(DeleteBehavior.Restrict);
+            e.HasMany(x => x.Agenda).WithOne().HasForeignKey(f => f.MedicoId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        b.Entity<FaixaAgenda>(e =>
+        {
+            e.ToTable("agendas_medico", t =>
+            {
+                t.HasCheckConstraint("ck_agendas_medico_dia", "dia_semana between 0 and 6");
+                t.HasCheckConstraint("ck_agendas_medico_fim", "hora_fim > hora_inicio");
+                t.HasCheckConstraint("ck_agendas_medico_duracao", "duracao_turno_min between 5 and 240");
+            });
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.DiaSemana).HasColumnType("smallint");
+            e.Property(x => x.DuracaoTurnoMin).HasColumnType("smallint");
+            e.HasIndex(x => new { x.MedicoId, x.DiaSemana });
+        });
+
+        b.Entity<TipoAtendimento>(e =>
+        {
+            e.ToTable("tipos_atendimento", t => t.HasCheckConstraint("ck_tipos_atendimento_tarifa", "tarifa_vigente >= 0"));
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Nome).HasMaxLength(80);
+            e.Property(x => x.TarifaVigente).HasPrecision(10, 2);
+            e.Property(x => x.Versao).HasColumnName("xmin").HasColumnType("xid").IsRowVersion();
+            e.Ignore(x => x.EventosDeDominio);
+            e.HasIndex(x => x.Nome).IsUnique();
         });
 
         b.Entity<RegistroAuditoria>(e =>

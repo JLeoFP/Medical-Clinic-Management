@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace Clinica.Api;
 
@@ -17,10 +18,22 @@ public static class ConfiguracaoApi
     /// <summary>Perfis e policies de autorização (TDD §10.1).</summary>
     public static class Policies
     {
+        /// <summary>Apenas Administrador.</summary>
+        public const string Administrador = "Administrador";
+
+        /// <summary>Apenas Recepção.</summary>
+        public const string Recepcao = "Recepcao";
+
+        /// <summary>Apenas Médico.</summary>
+        public const string Medico = "Medico";
+
+        /// <summary>Administrador ou Recepção.</summary>
+        public const string AdministradorOuRecepcao = "AdministradorOuRecepcao";
+
         /// <summary>Administrador, Médico ou Recepção.</summary>
         public const string Interno = "Interno";
 
-        /// <summary>Apenas Médico.</summary>
+        /// <summary>Conteúdo clínico: apenas Médico.</summary>
         public const string ConteudoClinico = "ConteudoClinico";
     }
 
@@ -45,10 +58,11 @@ public static class ConfiguracaoApi
         });
 
         servicos.AddAuthorizationBuilder()
-            .AddPolicy("Administrador", p => p.RequireRole("Administrador"))
-            .AddPolicy("Medico", p => p.RequireRole("Medico"))
-            .AddPolicy("Recepcao", p => p.RequireRole("Recepcao"))
+            .AddPolicy(Policies.Administrador, p => p.RequireRole("Administrador"))
+            .AddPolicy(Policies.Medico, p => p.RequireRole("Medico"))
+            .AddPolicy(Policies.Recepcao, p => p.RequireRole("Recepcao"))
             .AddPolicy("Paciente", p => p.RequireRole("Paciente"))
+            .AddPolicy(Policies.AdministradorOuRecepcao, p => p.RequireRole("Administrador", "Recepcao"))
             .AddPolicy(Policies.Interno, p => p.RequireRole("Administrador", "Medico", "Recepcao"))
             .AddPolicy(Policies.ConteudoClinico, p => p.RequireRole("Medico"));
 
@@ -120,6 +134,9 @@ public sealed class TratadorDeExcecoes(IProblemDetailsService problemas, ILogger
             ValidationException => (StatusCodes.Status400BadRequest, "Dados inválidos", "validacao.invalida"),
             DomainException d => (StatusCodes.Status422UnprocessableEntity, "Regra de negócio violada", d.Codigo),
             NaoAutenticadoException n => (StatusCodes.Status401Unauthorized, "Não autenticado", n.Codigo),
+            ConflitoException c => (StatusCodes.Status409Conflict, "Conflito", c.Codigo),
+            DbUpdateConcurrencyException => (StatusCodes.Status409Conflict, "Conflito de concorrência", "concorrencia.conflito"),
+            NaoEncontradoException => (StatusCodes.Status404NotFound, "Não encontrado", "http.404"),
             _ => (StatusCodes.Status500InternalServerError, "Erro interno", "erro.interno"),
         };
 
@@ -128,7 +145,9 @@ public sealed class TratadorDeExcecoes(IProblemDetailsService problemas, ILogger
             log.LogError(excecao, "Exceção não tratada em {Path}", contexto.Request.Path.Value);
         }
 
-        var detalhe = status == StatusCodes.Status500InternalServerError ? "Ocorreu um erro inesperado." : excecao.Message;
+        var detalhe = status == StatusCodes.Status500InternalServerError ? "Ocorreu um erro inesperado."
+            : excecao is DbUpdateConcurrencyException ? "O registro foi alterado por outra pessoa. Recarregue e tente novamente."
+            : excecao.Message;
         var problema = new ProblemDetails { Status = status, Title = titulo, Detail = detalhe };
         problema.Extensions["code"] = codigo;
         if (excecao is ValidationException v)
