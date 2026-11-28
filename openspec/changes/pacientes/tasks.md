@@ -20,15 +20,15 @@
 
 ## 4. Frontend
 
-- [ ] 4.1 Criar a feature `pacientes` com `PacientesApi`, `PacientesStore` (busca e paginação com signals) e rotas lazy `/app/pacientes`, `/app/pacientes/novo`, `/app/pacientes/:id` com guard por perfil; teste Vitest dos guards e do store
-- [ ] 4.2 Implementar a tela de busca (campo único, tabela com `shared/ui` e paginação, CPF e telefone formatados pelos pipes) com teste Vitest da busca e do estado vazio
-- [ ] 4.3 Implementar o formulário de cadastro/edição em Signal Forms (validadores `cpfValido`, `telefoneValido`, `dataNaoFutura`; erros 409 ligados ao campo) e a ficha com idade (`calcularIdade`); testes Vitest: validação por campo, mensagem de duplicidade com link para o paciente existente, ficha sem seção clínica
-- [ ] 4.4 Verificar acessibilidade básica (rótulos, foco no primeiro erro, `LiveAnnouncer`) e responsividade em tablet
+- [x] 4.1 Criar a feature `pacientes` com `PacientesApi`, `PacientesStore` (busca e paginação com signals) e rotas lazy `/app/pacientes`, `/app/pacientes/novo`, `/app/pacientes/:id` com guard por perfil; teste Vitest dos guards e do store
+- [x] 4.2 Implementar a tela de busca (campo único, tabela com `shared/ui` e paginação, CPF e telefone formatados pelos pipes) com teste Vitest da busca e do estado vazio
+- [x] 4.3 Implementar o formulário de cadastro/edição em Signal Forms (validadores `cpfValido`, `telefoneValido`, `dataNaoFutura`; erros 409 ligados ao campo) e a ficha com idade (`calcularIdade`); testes Vitest: validação por campo, mensagem de duplicidade com link para o paciente existente, ficha sem seção clínica
+- [x] 4.4 Verificar acessibilidade básica (rótulos, foco no primeiro erro, `LiveAnnouncer`) e responsividade em tablet
 
 ## 5. Rastreabilidade e verificação
 
-- [ ] 5.1 Atualizar a matriz do TDD §21 (RF-01 a RF-03, RF-02a, RN-09, RN-12, HU-05) e documentar o contrato `proximoControle` para a change 1d
-- [ ] 5.2 Executar build, lint e todos os testes verdes no CI e conferir o critério do incremento 1b: cenários Gherkin da HU-05 automatizados (CPF e e-mail duplicados, telefone compartilhado, idade 36)
+- [x] 5.1 Atualizar a matriz do TDD §21 (RF-01 a RF-03, RF-02a, RN-09, RN-12, HU-05) e documentar o contrato `proximoControle` para a change 1d
+- [x] 5.2 Executar build, lint e todos os testes verdes no CI e conferir o critério do incremento 1b: cenários Gherkin da HU-05 automatizados (CPF e e-mail duplicados, telefone compartilhado, idade 36)
 
 ## Workflow follow-up
 
