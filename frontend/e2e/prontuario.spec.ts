@@ -100,6 +100,7 @@ test('Médico registra e corrige uma evolução; Recepção não acessa o prontu
 
   // Recepção: a ficha não oferece o prontuário e a rota redireciona sem mostrar conteúdo clínico.
   await page.getByRole('button', { name: 'Sair' }).click();
+  await expect(page).toHaveURL(/\/entrar/); // o logout termina antes de trocar de usuário (senão o token anti-CSRF é do Médico)
   await entrar(page, emailRecepcao, senhaInterna);
   await page.goto(`/app/pacientes/${paciente.id}`);
   await expect(page.getByRole('heading', { level: 1, name: new RegExp(nomePaciente) })).toBeVisible();
