@@ -89,6 +89,19 @@ public sealed class PacienteTests
     }
 
     [TestMethod]
+    public void Vincular_conta_guarda_o_usuario_e_recusa_segunda_conta()
+    {
+        var p = Novo(new DateOnly(1990, 5, 10), new DateOnly(2026, 11, 24));
+        var conta = Guid.CreateVersion7();
+
+        p.VincularConta(conta);
+
+        p.UsuarioId.ShouldBe(conta);
+        Should.Throw<DomainException>(() => p.VincularConta(Guid.CreateVersion7())).Codigo.ShouldBe("paciente.conta_ja_vinculada");
+        p.UsuarioId.ShouldBe(conta);
+    }
+
+    [TestMethod]
     public void Atualizar_revalida_cpf()
     {
         var p = Novo(new DateOnly(1990, 5, 10), new DateOnly(2026, 11, 24));

@@ -167,6 +167,18 @@ public sealed class Paciente : AggregateRoot, IAuditavel
         (Bairro, Logradouro, Numero, Complemento) = (bairro, logradouro, numero, complemento);
     }
 
+    /// <summary>Vincula a conta do portal ao paciente; cada paciente tem no máximo uma conta (RN-14).</summary>
+    /// <exception cref="DomainException"><c>paciente.conta_ja_vinculada</c> quando já há conta vinculada.</exception>
+    public void VincularConta(Guid usuarioId)
+    {
+        if (UsuarioId is not null)
+        {
+            throw new DomainException("paciente.conta_ja_vinculada", "O paciente já possui uma conta vinculada.");
+        }
+
+        UsuarioId = usuarioId;
+    }
+
     /// <summary>Idade completa em anos na data informada (RN-12); aniversário de 29/02 é contado em 28/02 nos anos não bissextos.</summary>
     public int IdadeEm(DateOnly hoje)
     {
