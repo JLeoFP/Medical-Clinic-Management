@@ -15,10 +15,10 @@
 
 ## 3. Frontend
 
-- [ ] 3.1 Criar `ProntuarioApi`, `ProntuarioStore` e a rota lazy `/app/pacientes/:id/prontuario` com guard Médico; testes Vitest do guard (Recepção redirecionada sem chamar a API) e do store
-- [ ] 3.2 Implementar a história clínica e o formulário de evolução em Signal Forms (motivo obrigatório, `turnoId` opcional); testes Vitest: ordem, formulário, erros por campo
-- [ ] 3.3 Implementar `/app/inicio` do Médico (turnos do dia via API-29); teste Vitest
-- [ ] 3.4 Verificar acessibilidade básica (rótulos, foco, `LiveAnnouncer`)
+- [x] 3.1 Criar `ProntuarioApi`, `ProntuarioStore` e a rota lazy `/app/pacientes/:id/prontuario` com guard Médico; testes Vitest do guard (Recepção redirecionada sem chamar a API) e do store
+- [x] 3.2 Implementar a história clínica e o formulário de evolução em Signal Forms (motivo obrigatório, `turnoId` opcional); testes Vitest: ordem, formulário, erros por campo
+- [x] 3.3 Implementar `/app/inicio` do Médico (turnos do dia via API-29); teste Vitest
+- [x] 3.4 Verificar acessibilidade básica (rótulos, foco, `LiveAnnouncer`)
 
 ## 4. Rastreabilidade e verificação
 
