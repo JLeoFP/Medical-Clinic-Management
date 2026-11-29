@@ -68,6 +68,9 @@ public interface IPacientes
     /// <summary>Indica se a conta do portal já está vinculada a um paciente.</summary>
     Task<bool> UsuarioVinculadoAsync(Guid usuarioId, CancellationToken ct);
 
+    /// <summary>Paciente vinculado à conta do portal, ou nulo enquanto o cadastro está pendente.</summary>
+    Task<Paciente?> ObterPorUsuarioAsync(Guid usuarioId, CancellationToken ct);
+
     /// <summary>Informa a versão lida pelo cliente; a gravação falha com 409 se ela mudou.</summary>
     void InformarVersao(Paciente paciente, uint versao);
 }

@@ -135,10 +135,14 @@ public sealed class Turno : AggregateRoot, IAuditavel
         Registrar(new TurnoAtendido(Id, PacienteId, MedicoId, agora));
     }
 
-    /// <summary>Exige que o início atual esteja a pelo menos <paramref name="horas"/> de <paramref name="agora"/> (RN-08); o limite é inclusivo.</summary>
-    /// <exception cref="DomainException"><c>turno.antecedencia_insuficiente</c> quando falta menos que a antecedência mínima.</exception>
+    /// <summary>
+    /// Exige turno agendado e início atual a pelo menos <paramref name="horas"/> de <paramref name="agora"/> (RN-08); o limite é inclusivo.
+    /// A situação é verificada antes, para um turno já cancelado ou atendido responder <c>turno.status_invalido</c>.
+    /// </summary>
+    /// <exception cref="DomainException"><c>turno.status_invalido</c> ou <c>turno.antecedencia_insuficiente</c>.</exception>
     public void ExigirAntecedencia(DateTimeOffset agora, int horas)
     {
+        ExigirAgendado();
         if (Inicio - agora < TimeSpan.FromHours(horas))
         {
             throw new DomainException(

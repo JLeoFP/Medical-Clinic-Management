@@ -18,7 +18,7 @@ public sealed record ConfirmarEmailRequisicao(Guid UsuarioId, string Token);
 /// <param name="Mensagem">Mensagem igual para qualquer e-mail (RN-13).</param>
 public sealed record SolicitacaoAceitaDto(string Mensagem);
 
-/// <summary>API-06, API-47 e API-48: conta e cadastro do paciente no portal.</summary>
+/// <summary>API-06, API-47 e API-48 (conta e cadastro) e API-33 a API-36 e API-49 (turnos do paciente no portal).</summary>
 public static class PortalEndpoints
 {
     /// <summary>Mapeia <c>/portal</c> no grupo da API.</summary>
@@ -47,6 +47,25 @@ public static class PortalEndpoints
             var criado = await mediador.Send(corpo with { UsuarioId = usuarioId, Email = email }, ct);
             return Results.Created("/api/v1/portal/meu-cadastro", criado);
         }).RequireAuthorization(ConfiguracaoApi.Policies.Paciente);
+
+        // O paciente do turno é sempre o da sessão; qualquer pacienteId no corpo é ignorado (RF-22).
+        grupo.MapGet("/turnos", (ISender m, CancellationToken ct) => m.Send(new ListarMeusTurnosQuery(), ct))
+            .RequireAuthorization(ConfiguracaoApi.Policies.Paciente);
+
+        grupo.MapGet("/tipos-atendimento", (ISender m, CancellationToken ct) => m.Send(new ListarTiposPortalQuery(), ct))
+            .RequireAuthorization(ConfiguracaoApi.Policies.Paciente);
+
+        grupo.MapPost("/turnos", async (MarcarTurnoPortalCommand c, ISender m, CancellationToken ct) =>
+        {
+            var criado = await m.Send(c, ct);
+            return Results.Created($"/api/v1/portal/turnos/{criado.Id}", criado);
+        }).RequireAuthorization(ConfiguracaoApi.Policies.Paciente);
+
+        grupo.MapPut("/turnos/{id:guid}/reprogramar", (Guid id, ReprogramarTurnoPortalCommand c, ISender m, CancellationToken ct) =>
+            m.Send(c with { Id = id }, ct)).RequireAuthorization(ConfiguracaoApi.Policies.Paciente);
+
+        grupo.MapPost("/turnos/{id:guid}/cancelar", (Guid id, ISender m, CancellationToken ct) =>
+            m.Send(new CancelarTurnoPortalCommand(id), ct)).RequireAuthorization(ConfiguracaoApi.Policies.Paciente);
 
         return api;
     }
