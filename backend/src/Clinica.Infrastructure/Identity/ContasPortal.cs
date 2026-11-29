@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Clinica.Infrastructure.Identity;
 
 /// <summary>Contas do perfil Paciente: criação, confirmação de e-mail e vínculo com o cadastro (DT-44, RN-13 a RN-16).</summary>
-public sealed class ContasPortal(UserManager<Usuario> usuarios, ClinicaDbContext db, IEmailSender email) : IContasPortal
+public sealed class ContasPortal(UserManager<Usuario> usuarios, ClinicaDbContext db, IEmailSender email, GestaoAcesso acesso) : IContasPortal
 {
     private const string MensagemLinkInvalido = "O link é inválido ou expirou. Crie a conta novamente.";
 
@@ -71,6 +71,39 @@ public sealed class ContasPortal(UserManager<Usuario> usuarios, ClinicaDbContext
         conta.Nome = $"{paciente.Nome} {paciente.Sobrenome}";
         await usuarios.UpdateAsync(conta);
         return new(CadastroPendente: false);
+    }
+
+    /// <inheritdoc />
+    public async Task SincronizarContaAsync(Paciente paciente, CancellationToken ct)
+    {
+        if (paciente.UsuarioId is { } usuarioId)
+        {
+            var vinculada = await usuarios.FindByIdAsync(usuarioId.ToString());
+            if (vinculada is null || string.Equals(vinculada.Email, paciente.Email, StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            if (await usuarios.FindByEmailAsync(paciente.Email) is { } outra && outra.Id != vinculada.Id)
+            {
+                throw new ConflitoException("paciente.email_duplicado", "Já existe uma conta com este e-mail.");
+            }
+
+            // A recepção confirma o e-mail com o paciente, então a conta continua confirmada (PRD, riscos).
+            (vinculada.Email, vinculada.UserName, vinculada.EmailConfirmed) = (paciente.Email, paciente.Email, true);
+            await usuarios.UpdateAsync(vinculada);
+            await acesso.RevogarSessoesAsync(vinculada.Id, ct);
+            return;
+        }
+
+        var pendente = await usuarios.FindByEmailAsync(paciente.Email);
+        if (pendente is { EmailConfirmed: true } && await usuarios.IsInRoleAsync(pendente, Perfil.Paciente)
+            && !await db.Pacientes.AnyAsync(p => p.UsuarioId == pendente.Id, ct))
+        {
+            paciente.VincularConta(pendente.Id);
+            pendente.Nome = $"{paciente.Nome} {paciente.Sobrenome}";
+            await usuarios.UpdateAsync(pendente);
+        }
     }
 
     private async Task<(Usuario Conta, bool CriadaAgora)> CriarAsync(string endereco, string senha)

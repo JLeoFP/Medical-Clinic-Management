@@ -23,6 +23,10 @@ public sealed class PacientesRepositorio(ClinicaDbContext db) : IPacientes
         db.Pacientes.AnyAsync(p => p.Email == email && p.Id != excetoId, ct);
 
     /// <inheritdoc />
+    public Task<bool> UsuarioVinculadoAsync(Guid usuarioId, CancellationToken ct) =>
+        db.Pacientes.AnyAsync(p => p.UsuarioId == usuarioId, ct);
+
+    /// <inheritdoc />
     public async Task<(IReadOnlyList<Paciente> Itens, int Total)> BuscarAsync(string? termo, int pagina, int tamanho, CancellationToken ct)
     {
         var consulta = db.Pacientes.AsNoTracking();

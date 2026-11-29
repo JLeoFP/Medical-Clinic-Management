@@ -18,8 +18,9 @@ public static class Dados
     }
 
     /// <summary>Corpo de cadastro de paciente (RF-01) aceito por API-12.</summary>
-    public static object Paciente(string cpf, string email, string nome = "Ana", string sobrenome = "Souza") => new
+    public static object Paciente(string cpf, string email, string nome = "Ana", string sobrenome = "Souza", uint? versao = null) => new
     {
+        versao,
         nome,
         sobrenome,
         sexo = "Mulher",

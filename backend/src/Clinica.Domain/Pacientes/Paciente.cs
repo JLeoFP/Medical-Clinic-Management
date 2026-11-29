@@ -149,6 +149,22 @@ public sealed class Paciente : AggregateRoot, IAuditavel
         Atualizar(nome, sobrenome, sexo, dataNascimento, cpf, email, telefone, telefoneFamiliar, obraSocial, bairro, logradouro, numero, complemento, hoje);
     }
 
+    /// <summary>Cria o paciente do autocadastro pelo portal, já vinculado à conta e com origem Portal (RN-16).</summary>
+    /// <exception cref="DomainException">Quando CPF, e-mail ou data de nascimento são inválidos.</exception>
+    public static Paciente AutoCadastrar(
+        Guid usuarioId, string nome, string sobrenome, Sexo sexo, DateOnly dataNascimento, string cpf, string email, string telefone,
+        string? telefoneFamiliar, string? obraSocial, string bairro, string logradouro, string numero, string? complemento,
+        DateOnly hoje)
+    {
+        var paciente = new Paciente(
+            nome, sobrenome, sexo, dataNascimento, cpf, email, telefone, telefoneFamiliar, obraSocial, bairro, logradouro, numero, complemento, hoje)
+        {
+            OrigemCadastro = OrigemCadastro.Portal,
+        };
+        paciente.VincularConta(usuarioId);
+        return paciente;
+    }
+
     /// <summary>Substitui os dados cadastrais, revalidando CPF, e-mail e data de nascimento.</summary>
     /// <exception cref="DomainException">Quando CPF, e-mail ou data de nascimento são inválidos.</exception>
     public void Atualizar(

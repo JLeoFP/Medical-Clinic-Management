@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Clinica.Application.Portal;
 using MediatR;
 
@@ -34,6 +35,18 @@ public static class PortalEndpoints
         grupo.MapPost("/cadastro/confirmar", async (ConfirmarEmailRequisicao corpo, ISender mediador, CancellationToken ct) =>
             Results.Ok(await mediador.Send(new ConfirmarEmailPortalCommand(corpo.UsuarioId, corpo.Token), ct)))
             .AllowAnonymous().RequireRateLimiting(ConfiguracaoApi.PoliticaLimiteAcesso);
+
+        grupo.MapPost("/meu-cadastro", async (CompletarCadastroPortalCommand corpo, ClaimsPrincipal usuario, ISender mediador, CancellationToken ct) =>
+        {
+            // Conta e e-mail vêm da sessão: o corpo nunca decide a quem o cadastro pertence (RN-14, RN-17).
+            if (!Guid.TryParse(usuario.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId) || usuario.FindFirstValue(ClaimTypes.Email) is not { } email)
+            {
+                return Results.Unauthorized();
+            }
+
+            var criado = await mediador.Send(corpo with { UsuarioId = usuarioId, Email = email }, ct);
+            return Results.Created("/api/v1/portal/meu-cadastro", criado);
+        }).RequireAuthorization(ConfiguracaoApi.Policies.Paciente);
 
         return api;
     }

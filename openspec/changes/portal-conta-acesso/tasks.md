@@ -17,8 +17,8 @@
 
 ## 3. Autocadastro e sincronização de e-mail (API-48, API-14)
 
-- [ ] 3.1 Implementar `Paciente.AutoCadastrar` (origem `Portal`, conta vinculada; teste unitário) e API-48 (`POST /portal/meu-cadastro`, policy Paciente); testes de integração: Bruno cria cadastro com o e-mail da conta (201) e a sessão deixa de estar pendente, CPF de outro paciente → 422 `portal.cadastro_nao_concluido` sem dados do existente, conta já vinculada → 409, perfis internos → 403
-- [ ] 3.2 Sincronizar a conta em `EditarPacienteHandler` (RN-17) e remover a observação "entra na Fase 2"; testes de integração: e-mail da conta vinculada muda (login com o novo, antigo falha, sessões revogadas), cenário HU-11 do CPF já cadastrado (Recepção troca o e-mail e a conta pendente é vinculada), e-mail de outra conta/interno → 409 sem alteração
+- [x] 3.1 Implementar `Paciente.AutoCadastrar` (origem `Portal`, conta vinculada; teste unitário) e API-48 (`POST /portal/meu-cadastro`, policy Paciente); testes de integração: Bruno cria cadastro com o e-mail da conta (201) e a sessão deixa de estar pendente, CPF de outro paciente → 422 `portal.cadastro_nao_concluido` sem dados do existente, conta já vinculada → 409, perfis internos → 403
+- [x] 3.2 Sincronizar a conta em `CadastrarPacienteHandler` e `EditarPacienteHandler` (RN-14, RN-17) e remover a observação "entra na Fase 2" do código; testes de integração: e-mail da conta vinculada muda (login com o novo, antigo falha, sessões revogadas), cenário HU-11 do CPF já cadastrado (Recepção troca o e-mail e a conta pendente é vinculada), cadastro novo com e-mail de conta pendente vincula, e-mail de outra conta → 409 sem alteração
 
 ## 4. Recuperação de senha (API-04, API-05)
 
