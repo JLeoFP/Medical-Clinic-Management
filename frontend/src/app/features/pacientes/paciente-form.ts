@@ -1,5 +1,5 @@
 import { afterNextRender, Component, ElementRef, inject, Injector, input, OnInit, output, signal } from '@angular/core';
-import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
+import { form, FormField, FormRoot } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { ErroApi } from '../../core/erros/erro-api';
 import { errosDeCampo } from '../../core/erros/erros-formulario';
@@ -8,64 +8,16 @@ import { Aviso } from '../../shared/ui/aviso';
 import { Botao } from '../../shared/ui/botao';
 import { Campo } from '../../shared/ui/campo';
 import { focarPrimeiroErro } from '../../shared/ui/foco';
-import { validarCpf, validarDataNaoFutura, validarTelefone } from '../../shared/validacao/validadores';
-import { DadosPaciente, PacienteFicha, PacientesApi } from './pacientes.api';
-
-type CampoTexto =
-  | 'nome'
-  | 'sobrenome'
-  | 'dataNascimento'
-  | 'cpf'
-  | 'email'
-  | 'telefone'
-  | 'telefoneFamiliar'
-  | 'obraSocial'
-  | 'bairro'
-  | 'logradouro'
-  | 'numero'
-  | 'complemento';
-
-interface DescritorCampo {
-  id: CampoTexto;
-  rotulo: string;
-  tipo: string;
-  autocomplete: string;
-}
-
-const CAMPOS: readonly DescritorCampo[] = [
-  { id: 'nome', rotulo: 'Nome', tipo: 'text', autocomplete: 'given-name' },
-  { id: 'sobrenome', rotulo: 'Sobrenome', tipo: 'text', autocomplete: 'family-name' },
-  { id: 'dataNascimento', rotulo: 'Data de nascimento', tipo: 'date', autocomplete: 'bday' },
-  { id: 'cpf', rotulo: 'CPF', tipo: 'text', autocomplete: 'off' },
-  { id: 'email', rotulo: 'E-mail', tipo: 'email', autocomplete: 'email' },
-  { id: 'telefone', rotulo: 'Telefone', tipo: 'tel', autocomplete: 'tel' },
-  { id: 'telefoneFamiliar', rotulo: 'Telefone de familiar (opcional)', tipo: 'tel', autocomplete: 'off' },
-  { id: 'obraSocial', rotulo: 'Obra social (opcional)', tipo: 'text', autocomplete: 'off' },
-  { id: 'bairro', rotulo: 'Bairro', tipo: 'text', autocomplete: 'address-level3' },
-  { id: 'logradouro', rotulo: 'Logradouro', tipo: 'text', autocomplete: 'street-address' },
-  { id: 'numero', rotulo: 'Número', tipo: 'text', autocomplete: 'off' },
-  { id: 'complemento', rotulo: 'Complemento (opcional)', tipo: 'text', autocomplete: 'off' },
-];
-
-const CODIGOS = { 'paciente.cpf_duplicado': 'cpf', 'paciente.email_duplicado': 'email' };
-const VAZIO = {
-  nome: '',
-  sobrenome: '',
-  sexo: '',
-  dataNascimento: '',
-  cpf: '',
-  email: '',
-  telefone: '',
-  telefoneFamiliar: '',
-  obraSocial: '',
-  bairro: '',
-  logradouro: '',
-  numero: '',
-  complemento: '',
-};
-
-const soDigitos = (v: string) => v.replace(/\D/g, '');
-const opcional = (v: string) => (v.trim() === '' ? null : v.trim());
+import {
+  CAMPOS,
+  CODIGOS,
+  dadosDoModelo,
+  ModeloPaciente,
+  NOMES_DE_CAMPO,
+  regrasDoPaciente,
+  VAZIO,
+} from './dados-paciente';
+import { PacienteFicha, PacientesApi } from './pacientes.api';
 
 /** Formulário de cadastro (`/app/pacientes/novo`) e de edição de paciente (RF-01, RF-02). */
 @Component({
@@ -143,77 +95,42 @@ export class PacienteForm implements OnInit {
   protected readonly erroGeral = signal<string | null>(null);
   protected readonly existente = signal<ErroApi['existente']>(null);
 
-  private readonly modelo = signal({ ...VAZIO });
+  private readonly modelo = signal<ModeloPaciente>({ ...VAZIO });
 
-  protected readonly formulario = form(
-    this.modelo,
-    (c) => {
-      required(c.nome, { message: 'Informe o nome.' });
-      required(c.sobrenome, { message: 'Informe o sobrenome.' });
-      required(c.sexo, { message: 'Informe o sexo.' });
-      required(c.dataNascimento, { message: 'Informe a data de nascimento.' });
-      validarDataNaoFutura(c.dataNascimento, 'A data de nascimento não pode ser futura.');
-      required(c.cpf, { message: 'Informe o CPF.' });
-      validarCpf(c.cpf, 'CPF inválido.');
-      required(c.email, { message: 'Informe o e-mail.' });
-      email(c.email, { message: 'Informe um e-mail válido.' });
-      required(c.telefone, { message: 'Informe o telefone.' });
-      validarTelefone(c.telefone, 'Telefone inválido.');
-      validarTelefone(c.telefoneFamiliar, 'Telefone inválido.');
-      required(c.bairro, { message: 'Informe o bairro.' });
-      required(c.logradouro, { message: 'Informe o logradouro.' });
-      required(c.numero, { message: 'Informe o número.' });
-    },
-    {
-      submission: {
-        action: async (campo) => {
-          this.erroGeral.set(null);
-          this.existente.set(null);
-          const v = campo().value();
-          const dados: DadosPaciente = {
-            nome: v.nome.trim(),
-            sobrenome: v.sobrenome.trim(),
-            sexo: v.sexo as DadosPaciente['sexo'],
-            dataNascimento: v.dataNascimento,
-            cpf: soDigitos(v.cpf),
-            email: v.email.trim(),
-            telefone: soDigitos(v.telefone),
-            telefoneFamiliar: opcional(soDigitos(v.telefoneFamiliar)),
-            obraSocial: opcional(v.obraSocial),
-            bairro: v.bairro.trim(),
-            logradouro: v.logradouro.trim(),
-            numero: v.numero.trim(),
-            complemento: opcional(v.complemento),
-          };
-          const atual = this.paciente();
-          try {
-            if (atual) {
-              await this.api.editar(atual.id, atual.versao, dados);
-              this.salvo.emit(await this.api.obter(atual.id));
-            } else {
-              const criado = await this.api.criar(dados);
-              await this.router.navigate(['/app/pacientes', criado.id]);
-            }
-          } catch (e) {
-            const erro =
-              e instanceof ErroApi ? e : new ErroApi(0, null, 'Ocorreu um erro inesperado. Tente novamente.');
-            this.existente.set(erro.existente);
-            const porCampo = errosDeCampo(erro, [...CAMPOS.map((c) => c.id), 'sexo'], CODIGOS);
-            if (porCampo.length === 0) this.erroGeral.set(erro.message);
-            this.focarErro();
-            return porCampo.length > 0
-              ? porCampo.map((x) => ({
-                  fieldTree: (campo as unknown as Record<string, never>)[x.campo],
-                  kind: 'server',
-                  message: x.message,
-                }))
-              : undefined;
+  protected readonly formulario = form(this.modelo, regrasDoPaciente, {
+    submission: {
+      action: async (campo) => {
+        this.erroGeral.set(null);
+        this.existente.set(null);
+        const v = campo().value();
+        const dados = dadosDoModelo(v);
+        const atual = this.paciente();
+        try {
+          if (atual) {
+            await this.api.editar(atual.id, atual.versao, dados);
+            this.salvo.emit(await this.api.obter(atual.id));
+          } else {
+            const criado = await this.api.criar(dados);
+            await this.router.navigate(['/app/pacientes', criado.id]);
           }
-          return undefined;
-        },
+        } catch (e) {
+          const erro = e instanceof ErroApi ? e : new ErroApi(0, null, 'Ocorreu um erro inesperado. Tente novamente.');
+          this.existente.set(erro.existente);
+          const porCampo = errosDeCampo(erro, NOMES_DE_CAMPO, CODIGOS);
+          if (porCampo.length === 0) this.erroGeral.set(erro.message);
+          this.focarErro();
+          return porCampo.length > 0
+            ? porCampo.map((x) => ({
+                fieldTree: (campo as unknown as Record<string, never>)[x.campo],
+                kind: 'server',
+                message: x.message,
+              }))
+            : undefined;
+        }
+        return undefined;
       },
     },
-  );
+  });
 
   ngOnInit(): void {
     const p = this.paciente();

@@ -28,7 +28,29 @@ export function dataNaoFutura(valor: string, hoje: Date = new Date()): boolean {
   return d <= fimDeHoje;
 }
 
+/** Política de senha do servidor (DT-18): ao menos 8 caracteres, com uma letra e um número. */
+export function senhaValida(valor: string): boolean {
+  return valor.length >= 8 && /\p{L}/u.test(valor) && /\d/.test(valor);
+}
+
 type Caminho = SchemaPath<string, 1, PathKind.Child | PathKind.Root | PathKind.Item>;
+
+/** Regra de Signal Forms: senha dentro da política (campo vazio é ignorado; combine com `required`). */
+export function validarSenha(
+  caminho: Caminho,
+  mensagem = 'A senha deve ter ao menos 8 caracteres, com letra e número.',
+): void {
+  validate(caminho, ({ value }) =>
+    value() === '' || senhaValida(value()) ? undefined : { kind: 'senha', message: mensagem },
+  );
+}
+
+/** Regra de Signal Forms: o campo repete o valor de outro (confirmação de senha). */
+export function validarIgual(caminho: Caminho, outro: Caminho, mensagem: string): void {
+  validate(caminho, ({ value, valueOf }) =>
+    value() === '' || value() === valueOf(outro) ? undefined : { kind: 'confirmacao', message: mensagem },
+  );
+}
 
 /** Regra de Signal Forms: CPF válido (campo vazio é ignorado; combine com `required`). */
 export function validarCpf(caminho: Caminho, mensagem = 'CPF inválido'): void {
