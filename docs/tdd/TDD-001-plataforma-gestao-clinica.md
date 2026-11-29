@@ -2012,6 +2012,21 @@ Não há backup automático (DT-43): o RNF-08 foi removido do PRD e o ambiente c
 
 > Notas: a `versao` (`xmin`) só vale na leitura (recarregue a ficha após gravar); o aniversário de 29/02 é contado em 28/02 nos anos não bissextos; a busca por sobrenome faz varredura (o índice composto atende ao prefixo de nome).
 
+### 21.4 Incremento 1c concluído (change `agenda-turnos`)
+
+| Requisito | Entregue no incremento 1c | Testes |
+|---|---|---|
+| RF-17 / RN-01 | `CalculadoraHorarios` (slots inteiros da faixa, sem ocupados nem horários passados) e janela `hoje + janelaMeses` (último dia incluído); API-28 | Unit (faixa 08:00–10:00/30 min com turno às 08:30, faixa não múltipla, dia sem agenda, limites da janela e parâmetro alterado, conversão de fuso); integração |
+| RF-17 a RF-20 | `Turno` (`Agendado → Cancelado \| Atendido`), marcação, reprogramação do mesmo id e cancelamento sem antecedência para a Recepção; API-29 a API-32; `/app/agenda` com visão diária e semanal | Unit das transições; integração (grade, janela, passado, médico/tipo inativos, 403 de Médico e Paciente, conflito preserva o original, versão antiga → 409); Vitest da agenda e do diálogo; E2E em 768 px |
+| RF-19 | Índice único parcial `ux_turnos_medico_inicio` + checagem prévia; violação `23505` → 409 `turno.horario_ocupado` | Integração: corrida concorrente → 1×201 + 1×409 e um único evento; índice aceita duplicata sobre turno cancelado |
+| RNF-04 | Marcar turno em 2 passos (paciente → tipo e horário livre); o 409 recarrega os horários livres | Vitest do diálogo; E2E |
+| RNF-03 | `Turno` é `IAuditavel` (criação e alteração com antes/depois) | Integração de auditoria |
+| DT-50 | Eventos de domínio publicados dentro da transação, depois do `SaveChanges` e antes do commit | Integração: evento no sucesso, nenhum evento na marcação perdedora, handler com exceção desfaz a marcação |
+
+**Contrato dos eventos (para a change 1d):** `TurnoAgendado(TurnoId, PacienteId, MedicoId, Inicio, OcorridoEm)`, `TurnoCancelado(TurnoId, PacienteId, MedicoId, OcorridoEm)` e `TurnoAtendido(TurnoId, PacienteId, MedicoId, OcorridoEm)` (`Clinica.Domain.Agenda`). Os handlers implementam `INotificationHandler<EventoPublicado<TEvento>>` (`Clinica.Application.Common`), rodam na transação do comando e não podem fazer I/O externo. A reprogramação mantém o id do turno e não emite evento. `MarcarAtendido` existe no agregado, mas nenhum endpoint o chama no 1c. O campo opcional `controleId` será acrescentado ao `POST /turnos` pela 1d de forma compatível.
+
+> Notas: `inicio`/`fim` trafegam com o deslocamento da clínica (`-03:00`) e são gravados em UTC; o horário livre devolvido pela API-28 é reenviado como está na marcação. A `versao` (`xmin`) só vale na leitura e é exigida na reprogramação. Mudar a agenda do médico não move turnos já marcados. A API-28 aceita também o perfil Paciente (policy `HorariosLivres`) para o portal da Fase 2.
+
 ## 22. Roadmap de implementação
 
 > Ordem de construção derivada do plano de entregas do PRD (§14) e das dependências técnicas entre componentes. As fases não têm datas: o prazo depende do calendário do TCC. A única restrição temporal é a **Fase 5**, que deve começar perto da defesa por causa da validade dos créditos do AWS Free plan (RT-02, DT-41). Cada incremento pode virar um change do OpenSpec (`/opsx:propose <nome>`).
