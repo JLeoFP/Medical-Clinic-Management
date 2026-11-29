@@ -299,7 +299,7 @@ Clinica.Api/
 ### 8.4 Agenda e turnos (`CMP-04`)
 - **Responsabilidade:** cadastro de médicos, agenda semanal, cálculo de horários livres, marcação, cancelamento e reprogramação de turnos.
 - **Requisitos atendidos:** RF-16, RF-17, RF-18, RF-19, RF-20, RF-22, RF-23, RN-01, RN-08.
-- **Interfaces expostas:** API-23 a API-36.
+- **Interfaces expostas:** API-23 a API-36 e API-49.
 - **Dependências:** CMP-08 (parâmetros), CMP-05 (eventos de turno).
 - **Regras implementadas:**
   - Horários livres = slots gerados pela `AgendaSemanal` (dia da semana, início, fim, duração) entre hoje e `hoje + janela` (RN-01) menos turnos não cancelados.
@@ -308,6 +308,8 @@ Clinica.Api/
   - Unicidade `(medico_id, inicio)` para turnos não cancelados garantida por índice único parcial; violação → 409 `turno.horario_ocupado` (RF-19).
   - Paciente só cancela/reprograma se `inicio - agora ≥ antecedenciaMinimaHoras` (RN-08); caso contrário, erro `turno.antecedencia_insuficiente` com mensagem "entre em contato com a clínica".
   - Reprogramação altera `inicio` do mesmo turno (mantém o vínculo com o controle).
+  - Regras de horário compartilhadas por Recepção e portal: `ValidadorHorarioTurno` (slot, janela, passado e ocupação com `excetoId`); cada handler segue dono de suas entidades, da versão (`xmin`) e da transação.
+  - Portal (API-33 a API-36, API-49): o paciente vem sempre da sessão (`IPacientes.ObterPorUsuarioAsync`), nunca do corpo; conta sem cadastro → 403 `portal.cadastro_pendente`; turno alheio responde 404 igual ao inexistente (RN-13). `Turno.ExigirAntecedencia` (limite inclusivo `≥`, situação verificada antes) é aplicado só no portal e sobre o início atual; a Recepção não tem antecedência. API-33 devolve `podeAlterar` com a mesma regra, só para a SPA esconder as ações.
   - Eventos: `TurnoAgendado`, `TurnoCancelado`, `TurnoAtendido`.
 
 ### 8.5 Controles futuros (`CMP-05`)
@@ -657,9 +659,9 @@ Legenda de perfis: **Adm** Administrador, **Med** Médico, **Rec** Recepção, *
 | API-30 | POST | `/turnos` | Marca turno (com `controleId` opcional) | Adm, Rec | RF-13, RF-17 a RF-20 |
 | API-31 | PUT | `/turnos/{id}/reprogramar` | Reprograma turno | Adm, Rec | RF-18, RF-19 |
 | API-32 | POST | `/turnos/{id}/cancelar` | Cancela turno | Adm, Rec | RF-18 |
-| API-33 | GET | `/portal/turnos` | Turnos do paciente logado | Pac | RF-22, RF-23 |
-| API-34 | POST | `/portal/turnos` | Marca turno pelo portal | Pac | RF-13, RF-17, RF-19, RF-22 |
-| API-35 | PUT | `/portal/turnos/{id}/reprogramar` | Reprograma respeitando antecedência | Pac | RF-23, RN-08 |
+| API-33 | GET | `/portal/turnos` | Turnos do paciente logado (marcados por ele ou pela clínica), com `podeAlterar` | Pac | RF-22, RF-23 |
+| API-34 | POST | `/portal/turnos` | Marca turno pelo portal (`medicoId`, `tipoAtendimentoId`, `inicio`; o paciente é o da sessão) | Pac | RF-13, RF-17, RF-19, RF-22 |
+| API-35 | PUT | `/portal/turnos/{id}/reprogramar` | Reprograma respeitando antecedência (corpo: só `inicio`; a versão é lida no servidor) | Pac | RF-23, RN-08 |
 | API-36 | POST | `/portal/turnos/{id}/cancelar` | Cancela respeitando antecedência | Pac | RF-23, RN-08 |
 | API-37 | GET / POST / PUT | `/tipos-atendimento[/{id}]` | Lista (Interno) e mantém (Adm) tarifas | GET: Adm, Med, Rec · POST/PUT: Adm | RF-20, RF-25 |
 | API-38 | GET | `/cobrancas/previa?turnoId=&meioPagamento=` | Calcula bruto, desconto e final sem gravar | Adm, Rec | RF-26, RF-27 |
@@ -673,6 +675,7 @@ Legenda de perfis: **Adm** Administrador, **Med** Médico, **Rec** Recepção, *
 | API-46 | GET | `/health` e `/health/ready` | Liveness e readiness (banco), usados pelo healthcheck do docker-compose e pelo smoke test do deploy | Anon | DT-42 |
 | API-47 | POST | `/portal/cadastro/confirmar` | Confirma o e-mail com o token do link; vincula ao paciente com o mesmo e-mail ou devolve `cadastroPendente: true` | Anon (token) | RF-21, RN-14 |
 | API-48 | POST | `/portal/meu-cadastro` | Completa o cadastro pendente com os dados do RF-01 (e-mail vem da conta) | Pac (cadastro pendente) | RF-21, RN-16 |
+| API-49 | GET | `/portal/tipos-atendimento` | Tipos de atendimento ativos, só `id` e `nome` (sem tarifa) | Pac | RF-20, RF-22 |
 
 ### 10.3 Contratos de exemplo
 
@@ -719,6 +722,32 @@ Content-Type: application/problem+json
 }
 ```
 
+**API-33 — meus turnos (RF-22)**
+```json
+[{ "id": "0193a8d1-...", "medicoId": "0193a8c0-...", "medicoNome": "Dra. Ana", "tipoAtendimentoNome": "Consulta",
+   "inicio": "2026-11-23T08:00:00-03:00", "fim": "2026-11-23T08:30:00-03:00",
+   "status": "Agendado", "origem": "Portal", "podeAlterar": true }]
+```
+
+**API-34 — marcação pelo portal (HU-06)**
+```http
+POST /api/v1/portal/turnos
+{ "medicoId": "0193a8c0-...", "tipoAtendimentoId": "0193a8c1-...", "inicio": "2026-11-23T08:00:00-03:00" }
+→ 201 { "id": "0193a8d1-...", "inicio": "...", "fim": "...", "status": "Agendado" }
+```
+Qualquer `pacienteId` no corpo é ignorado. Erros: 403 `portal.cadastro_pendente`, 409 `turno.horario_ocupado`, 422 `turno.fora_da_janela` / `turno.horario_invalido` / `turno.no_passado` / `turno.medico_inativo` / `turno.tipo_inativo`.
+
+**API-35 / API-36 — alteração com antecedência (HU-07, RN-08)**
+```http
+POST /api/v1/portal/turnos/{id}/cancelar        → 200 { "id", "inicio", "fim", "status": "Cancelado" }
+PUT  /api/v1/portal/turnos/{id}/reprogramar     { "inicio": "2026-11-23T09:00:00-03:00" } → 200 (mesmo id)
+
+422 Content-Type: application/problem+json
+{ "status": 422, "code": "turno.antecedencia_insuficiente",
+  "detail": "Só é possível alterar o turno com 24 h de antecedência. Entre em contato com a clínica." }
+```
+Turno de outro paciente ou inexistente → 404 `http.404` idêntico; turno já cancelado ou atendido → 422 `turno.status_invalido`.
+
 **API-39 — cobrança em dinheiro (HU-08)**
 ```json
 // request
@@ -751,6 +780,7 @@ Códigos `code` do ProblemDetails (DT-39) introduzidos pela Fase 1. Erros de val
 | `turno.horario_ocupado` | 409 | API-30, API-31 | Horário já ocupado (índice único parcial, RF-19) |
 | `turno.status_invalido` | 422 | API-31, API-32 | Operação não permitida no status atual do turno |
 | `turno.antecedencia_insuficiente` | 422 | API-35, API-36 | Antecedência mínima do paciente (Fase 2, RN-08) |
+| `portal.cadastro_pendente` | 403 | API-33 a API-36 | Conta do portal ainda sem cadastro de paciente (RN-16) |
 | `evolucao.turno_invalido` | 422 | API-16 | Turno de outro paciente ou médico, ou fora do status `Agendado` |
 | `evolucao.somente_autor` | 403 | API-17 | Médico que não é o autor tentou corrigir a evolução |
 | `controle.transicao_invalida` | 422 | API-20, API-21 | Transição fora da máquina de estados |
@@ -1956,8 +1986,8 @@ Não há backup automático (DT-43): o RNF-08 foi removido do PRD e o ambiente c
 | RF-19 | CMP-04 | API-30, API-31, API-34 | turnos (UNIQUE parcial) | Integração concorrente (2 requisições paralelas) |
 | RF-20 | CMP-04, CMP-06 | API-30, API-37 | turnos, tipos_atendimento | Integração |
 | RF-21 | CMP-01, CMP-11 | API-01, API-06, API-47, API-48 · `/portal/cadastro`, `/portal/confirmar`, `/portal/completar-cadastro` | usuarios, pacientes | Integração HU-11 (vínculo, sem cadastro prévio, CPF duplicado, conta existente); E2E fluxo 2 |
-| RF-22 | CMP-04 | API-28, API-34 · `/portal/turnos/novo` | turnos | Integração HU-06; E2E fluxo 2 (360 px) |
-| RF-23 | CMP-04, CMP-08 | API-35, API-36 | turnos, parametros | Unit antecedência; Integração HU-07 |
+| RF-22 | CMP-04 | API-28, API-33, API-34, API-49 · `/portal/turnos`, `/portal/turnos/novo` | turnos | Integração HU-06 e HU-11 ("vê os turnos"); Vitest; E2E fluxo 2 (360 px) — ver 21.8 |
+| RF-23 | CMP-04, CMP-08 | API-35, API-36 · `/portal/turnos/:id/reprogramar` | turnos, parametros | Unit `Turno.ExigirAntecedencia` (RN-08); Integração HU-07; E2E fluxo 2 — ver 21.8 |
 | RF-24 | CMP-01, CMP-11 | API-04, API-05 | usuarios, chaves_protecao_dados | Integração HU-11 (recuperar senha, link vencido após 1 h, reuso do link, e-mail não cadastrado) com fake `IEmailSender` |
 | RF-25 | CMP-06 | API-37 | tipos_atendimento | Integração HU-10 |
 | RF-26 | CMP-06 | API-38, API-39 | cobrancas | Unit `CalculadoraCobranca` |
@@ -1972,6 +2002,7 @@ Não há backup automático (DT-43): o RNF-08 foi removido do PRD e o ambiente c
 | RF-35 | CMP-05 | API-22 · `/app/inicio` | controles_futuros | Integração indicadores |
 | RF-36 | CMP-01 | Policies; guards | usuarios, perfis | Integração matriz 13.2 |
 | RF-37 | CMP-01 | API-07 a API-10 · admin/usuários | usuarios, sessoes | Integração usuário desativado não autentica e perde as sessões abertas |
+| RN-08 | CMP-04, CMP-08 | API-35, API-36, API-33 (`podeAlterar`) | turnos, parametros | Unit limite inclusivo (24 h exatas aceitas, 1 min antes recusado); Integração com parâmetro alterado; E2E recusa a menos de 24 h |
 | RN-13 a RN-15 | CMP-01, CMP-11 | API-04 a API-06, API-47 | usuarios | Integração: respostas idênticas para e-mail existente/inexistente; validade e uso único do link |
 | RN-16, RN-17 | CMP-01, CMP-02 | API-14, API-48 | pacientes, usuarios | Integração: autocadastro, CPF duplicado genérico, alteração de e-mail pela Recepção com vínculo |
 | RNF-01 a RNF-05, RNF-09 | Ver seção 3 | — | auditoria (RNF-03) | Integração matriz 13.2 e auditoria; E2E 360 px |
@@ -2088,7 +2119,23 @@ Não há backup automático (DT-43): o RNF-08 foi removido do PRD e o ambiente c
 
 **Configuração:** `Smtp:{Host,Porta,Usuario,Senha,Remetente,UsarTls,TimeoutSegundos}` (sem `Host` nenhum e-mail sai, com aviso no log), `Portal:UrlBase` e `Seguranca:LimiteAcesso:{Permitidas,JanelaSegundos}`. O `docker-compose.yml` aponta para o Mailpit e sobe o limite para 1000, porque o E2E entra muitas vezes pelo mesmo IP.
 
-> Notas: o Identity mede a validade dos tokens com o relógio do sistema (não com o `TimeProvider`), então os testes de link vencido encurtam o `TokenLifespan` para 1 s e as validades de 1 h e 24 h são verificadas pela configuração (`TokensContaTests`). O passo da HU-11 "ela vê no portal os turnos marcados pela clínica" fecha no incremento 2b (`portal-turnos`), junto com o E2E fluxo 2 completo.
+> Notas: o Identity mede a validade dos tokens com o relógio do sistema (não com o `TimeProvider`), então os testes de link vencido encurtam o `TokenLifespan` para 1 s e as validades de 1 h e 24 h são verificadas pela configuração (`TokensContaTests`). O passo da HU-11 "ela vê no portal os turnos marcados pela clínica" fechou no incremento 2b (`portal-turnos`, 21.8), junto com o E2E fluxo 2 completo.
+
+### 21.8 Incremento 2b concluído (change `portal-turnos`)
+
+| Requisito | Entregue no incremento 2b | Testes |
+|---|---|---|
+| RF-22 / HU-11 | API-33 lista só os turnos do paciente da sessão (marcados por ele ou pela Recepção), ordenados por início, com `podeAlterar`; API-49 devolve só `id` e `nome` dos tipos ativos; perfis internos → 403, anônimo → 401, conta sem cadastro → 403 `portal.cadastro_pendente` | Integração (isolamento entre pacientes, turno da Recepção aparece, lista vazia, sem tarifa, 403/401) |
+| RF-13 / RF-17 / RF-19 / RF-22 / HU-06 | API-34 marca com origem `Portal` para o paciente da sessão (`pacienteId` do corpo ignorado) reaproveitando as regras da Recepção por `ValidadorHorarioTurno`; vínculo automático com o controle `NaJanela`; 409 `turno.horario_ocupado` e 422 `turno.fora_da_janela` | Integração (janela, grade, ocupado, corrida de 2 requisições → 201 + 409, vínculo e devolução do controle); E2E fluxo 2 |
+| RF-23 / RN-08 / HU-07 | API-36 e API-35 exigem `inicio - agora ≥ antecedência` (parâmetro API-45, limite inclusivo) sobre o horário atual do turno; reprogramar mantém o id e libera o horário antigo; falha preserva o turno; turno alheio → 404 idêntico ao inexistente; situação inválida → 422 `turno.status_invalido` | Unit (limite exato, 1 min antes, antecedência 0); Integração (dentro/fora do prazo, antecedência alterada, alheio, já cancelado); E2E (recusa a menos de 24 h) |
+| DT-19 / RNF-03 | Nenhuma ação de auditoria nova: o interceptor registra criação e alterações do turno com a conta e o perfil `Paciente` | Integração da trilha |
+| RNF-05 / RNF-09 | `/portal/turnos`, `/portal/turnos/novo` (3 passos) e `/portal/turnos/:id/reprogramar` sob `LayoutPortal`, com `autenticadoPortalGuard`, `pacienteGuard` e `cadastroCompletoGuard`; `InicioPortal` mostra o próximo turno e atalhos | Vitest (`portal-turnos.spec.ts`); E2E fluxo 2 em 360 px sem rolagem horizontal |
+
+**Refatoração sem mudança de comportamento:** a validação do novo horário saiu de API-30/API-31 para `ValidadorHorarioTurno`, protegida por testes de caracterização escritos antes (ordem `turno.medico_inativo` antes de `turno.horario_ocupado`, `excetoId` ao reprogramar para o próprio horário) e pelos testes de API-28 a API-32, inalterados.
+
+**Decisões do incremento:** tipo de atendimento escolhido pelo paciente via API-49, sem abrir API-37 (que traz tarifa); o paciente não envia `versao` ao reprogramar, pois o servidor relê o turno na mesma transação; sem limite de turnos futuros por paciente (não previsto no PRD).
+
+> Notas: nos testes de integração o turno de segunda 08:00 começa a 119 h do relógio fixo, então "dentro do prazo" é simulado com o parâmetro de antecedência (máx. 168 h); o limite exato é coberto no unitário. A recusa do E2E marca um turno a menos de 23 h pela própria SPA e confirma o 422 pela API.
 
 ## 22. Roadmap de implementação
 
@@ -2160,7 +2207,7 @@ Dividida em cinco incrementos (o 1d do plano original foi dividido em 1d-i e 1d-
 | Incremento | Escopo | Componentes / endpoints | Testes que fecham o incremento |
 |---|---|---|---|
 | **2a Conta e acesso** (`portal-conta-acesso`) | Criação de conta, confirmação, vínculo, autocadastro, login do paciente, recuperação de senha, sincronização de e-mail, e-mail SMTP e rate limiting (RF-21, RF-24, RN-13 a RN-17) | CMP-01, CMP-02, CMP-11 · API-01, API-02, API-04 a API-06, API-14, API-47, API-48 · `/portal/entrar`, `/portal/cadastro`, `/portal/confirmar`, `/portal/completar-cadastro`, `/recuperar-senha`, `/redefinir-senha` | Cenários Gherkin da HU-11 (exceto "vê os turnos", que fecha no 2b) com fake `IEmailSender`; respostas idênticas para e-mail existente e inexistente; link vencido após 1 h e reuso |
-| **2b Turnos no portal** (`portal-turnos`) | Meus turnos, marcação, cancelamento e reprogramação com antecedência mínima (RF-22, RF-23, RN-08) | CMP-04 · API-33 a API-36 · `/portal/turnos*` | Cenários Gherkin de HU-06 e HU-07; **E2E fluxo 2** em 360 px |
+| **2b Turnos no portal** (`portal-turnos`) | Meus turnos, marcação, cancelamento e reprogramação com antecedência mínima (RF-22, RF-23, RN-08) | CMP-04 · API-33 a API-36, API-49 · `/portal/turnos*` | Cenários Gherkin de HU-06 e HU-07; **E2E fluxo 2** em 360 px |
 - **Critério de conclusão:** os cenários Gherkin de HU-06, HU-07 e HU-11 passam, incluindo respostas idênticas para e-mail existente e inexistente e o link vencido após 1 h; **E2E fluxo 2** em 360 px.
 
 ### 22.5 Fase 3 — Cobrança, caixa e relatórios (`v1.2.0`)
