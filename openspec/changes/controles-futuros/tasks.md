@@ -25,11 +25,11 @@
 
 ## 5. Frontend
 
-- [ ] 5.1 Criar `ControlesApi` e `ListaTrabalhoStore` e as rotas lazy `/app/controles` e `/app/controles/todos` com guards por perfil; testes Vitest de guards e stores
-- [ ] 5.2 Adicionar ao formulário de evolução (feature `prontuario`) o campo de próximo controle (prazo N + unidade ou data aproximada) e a exibição da sugestão de agendamento; testes Vitest
-- [ ] 5.3 Implementar a lista de trabalho (contatos, vencidos com ícone Lucide e texto), o registro de tentativas e a consulta geral com filtros; testes Vitest incluindo estado vazio
-- [ ] 5.4 Implementar o `/app/inicio` da Recepção (lista de trabalho) e exibir o próximo controle na ficha do paciente; testes Vitest
-- [ ] 5.5 Verificar acessibilidade básica e navegação por teclado nas tabelas
+- [x] 5.1 Criar `ControlesApi` e `ListaTrabalhoStore` e as rotas lazy `/app/controles` e `/app/controles/todos` com guards por perfil; testes Vitest de guards e stores
+- [x] 5.2 Adicionar ao formulário de evolução (feature `prontuario`) o campo de próximo controle (prazo N + unidade ou data aproximada) e a exibição da sugestão de agendamento; testes Vitest
+- [x] 5.3 Implementar a lista de trabalho (contatos, vencidos com ícone Lucide e texto), o registro de tentativas e a consulta geral com filtros; testes Vitest incluindo estado vazio
+- [x] 5.4 Implementar o `/app/inicio` da Recepção (lista de trabalho) e exibir o próximo controle na ficha do paciente; testes Vitest
+- [x] 5.5 Verificar acessibilidade básica e navegação por teclado nas tabelas
 
 ## 6. E2E e rastreabilidade
 
