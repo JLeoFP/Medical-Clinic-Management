@@ -22,8 +22,8 @@
 
 ## 4. Rastreabilidade e verificação
 
-- [ ] 4.1 Atualizar a matriz do TDD §21 (RF-04 a RF-06, RN-07, HU-04) e documentar o contrato de API-16 (`proximoControle` reservado)
-- [ ] 4.2 Executar build, lint e todos os testes verdes no CI e conferir os cenários Gherkin da HU-04 (médico lê história; Recepção não vê evoluções)
+- [x] 4.1 Atualizar a matriz do TDD §21 (RF-04 a RF-06, RN-07, HU-04) e documentar o contrato de API-16 (`proximoControle` reservado)
+- [x] 4.2 Executar build, lint e todos os testes verdes no CI e conferir os cenários Gherkin da HU-04 (médico lê história; Recepção não vê evoluções)
 
 ## Workflow follow-up
 
