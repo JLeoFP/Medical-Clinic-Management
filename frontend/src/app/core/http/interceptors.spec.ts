@@ -47,6 +47,15 @@ describe('interceptors', () => {
     expect(e.erros['email']).toEqual(['Informe o e-mail.']);
   });
 
+  it('em 401 dentro do portal vai ao login do portal', async () => {
+    vi.spyOn(router, 'url', 'get').mockReturnValue('/portal/inicio');
+    const nav = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    const p = new Promise((resolve) => http.get('/api/v1/protegido').subscribe({ error: resolve }));
+    ctrl.expectOne('/api/v1/protegido').flush({}, { status: 401, statusText: 'Unauthorized' });
+    await p;
+    expect(nav).toHaveBeenCalledWith(['/portal/entrar'], { queryParams: { returnUrl: '/portal/inicio' } });
+  });
+
   it('em 401 limpa o AuthStore e vai ao login com returnUrl', async () => {
     const auth = TestBed.inject(AuthStore);
     vi.spyOn(auth, 'limpar');

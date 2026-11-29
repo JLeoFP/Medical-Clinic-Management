@@ -11,6 +11,7 @@ export interface UsuarioSessao {
   medicoId: string | null;
   cadastroPendente: boolean;
   trocaSenhaObrigatoria: boolean;
+  email: string;
 }
 
 /** Estado de autenticação. Nenhum token fica no JavaScript: a sessão vive em cookie HttpOnly (DT-45). */

@@ -3,6 +3,7 @@ import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { AuthStore } from '../auth/auth.store';
+import { loginDaArea } from '../auth/destino';
 import { ErroApi } from '../erros/erro-api';
 
 const ehApi = (url: string) => url.startsWith('/api/');
@@ -19,7 +20,11 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) =>
     ),
   );
 
-/** Em 401 de qualquer chamada (exceto o próprio login), limpa a sessão local e leva ao login com `returnUrl`. */
+/**
+ * Em 401 de qualquer chamada (exceto o próprio login), limpa a sessão local e leva ao login da área atual
+ * (`/entrar` ou `/portal/entrar`) com `returnUrl`. As chamadas anônimas de acesso (cadastro, confirmação e
+ * senha) respondem 400/422, nunca 401, e não passam por aqui.
+ */
 export const sessaoInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthStore);
   const router = inject(Router);
@@ -27,7 +32,7 @@ export const sessaoInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((e: unknown) => {
       if (e instanceof ErroApi && e.status === 401 && !req.url.endsWith('/auth/login')) {
         auth.limpar();
-        void router.navigate(['/entrar'], { queryParams: { returnUrl: router.url } });
+        void router.navigate([loginDaArea(router.url)], { queryParams: { returnUrl: router.url } });
       }
       return throwError(() => e);
     }),
