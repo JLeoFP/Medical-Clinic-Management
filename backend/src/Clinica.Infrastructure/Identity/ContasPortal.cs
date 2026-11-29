@@ -66,8 +66,6 @@ public sealed class ContasPortal(UserManager<Usuario> usuarios, ClinicaDbContext
         }
 
         paciente.VincularConta(conta.Id);
-        conta.Nome = $"{paciente.Nome} {paciente.Sobrenome}";
-        await usuarios.UpdateAsync(conta);
         return new(CadastroPendente: false);
     }
 
@@ -99,8 +97,6 @@ public sealed class ContasPortal(UserManager<Usuario> usuarios, ClinicaDbContext
             && !await db.Pacientes.AnyAsync(p => p.UsuarioId == pendente.Id, ct))
         {
             paciente.VincularConta(pendente.Id);
-            pendente.Nome = $"{paciente.Nome} {paciente.Sobrenome}";
-            await usuarios.UpdateAsync(pendente);
         }
     }
 

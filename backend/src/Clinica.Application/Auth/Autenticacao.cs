@@ -13,6 +13,7 @@ namespace Clinica.Application.Auth;
 /// <param name="MedicoId">Médico vinculado, quando o perfil é Médico.</param>
 /// <param name="CadastroPendente">Conta de paciente ainda sem cadastro clínico (DT-44).</param>
 /// <param name="TrocaSenhaObrigatoria">Exige troca de senha no primeiro acesso.</param>
+/// <param name="Email">E-mail da conta; o portal o exibe, sem permitir alteração (RN-17).</param>
 public sealed record UsuarioSessaoDto(
     Guid Id,
     string Nome,
@@ -20,7 +21,8 @@ public sealed record UsuarioSessaoDto(
     Guid? PacienteId,
     Guid? MedicoId,
     bool CadastroPendente,
-    bool TrocaSenhaObrigatoria);
+    bool TrocaSenhaObrigatoria,
+    string Email);
 
 /// <summary>Porta de autenticação implementada na infraestrutura (Identity + cookie).</summary>
 public interface IServicoAutenticacao
