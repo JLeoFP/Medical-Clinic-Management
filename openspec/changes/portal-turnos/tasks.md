@@ -19,10 +19,10 @@
 
 ## 3. Frontend do portal
 
-- [ ] 3.1 Estender `PortalApi` com `meusTurnos`, `tipos`, `marcar`, `reprogramar` e `cancelar`; reutilizar `TurnosApi.horariosLivres` e `datas.ts`; testes Vitest com `HttpTestingController`
-- [ ] 3.2 Criar `/portal/turnos` (próximos e anteriores, ações só quando `podeAlterar`, orientação de contato fora do prazo, cancelar com `DialogoService`) e atualizar `InicioPortal` (próximo turno e atalhos); testes Vitest incluindo a lista vazia e 422 de antecedência
-- [ ] 3.3 Criar `/portal/turnos/novo` em passos (médico, tipo, data, horário, confirmação) com tratamento de 409 `turno.horario_ocupado` (recarrega horários) e de data sem horários; testes Vitest dos cenários de HU-06
-- [ ] 3.4 Criar `/portal/turnos/:id/reprogramar` reutilizando o seletor de data/horário; testes Vitest dos cenários de HU-07
+- [x] 3.1 Estender `PortalApi` com `meusTurnos`, `tipos`, `marcar`, `reprogramar` e `cancelar`; reutilizar `TurnosApi.horariosLivres` e `datas.ts`; testes Vitest com `HttpTestingController`
+- [x] 3.2 Criar `/portal/turnos` (próximos e anteriores, ações só quando `podeAlterar`, orientação de contato fora do prazo, cancelar com `DialogoService`) e atualizar `InicioPortal` (próximo turno e atalhos); testes Vitest incluindo a lista vazia e 422 de antecedência
+- [x] 3.3 Criar `/portal/turnos/novo` em passos (médico, tipo, data, horário, confirmação) com tratamento de 409 `turno.horario_ocupado` (recarrega horários) e de data sem horários; testes Vitest dos cenários de HU-06
+- [x] 3.4 Criar `/portal/turnos/:id/reprogramar` reutilizando o seletor de data/horário; testes Vitest dos cenários de HU-07
 - [ ] 3.5 Registrar as rotas lazy sob `LayoutPortal` com `autenticadoPortalGuard`, `pacienteGuard` e `cadastroCompletoGuard`; verificar foco, rótulos, `LiveAnnouncer` e ausência de rolagem horizontal em 360 px
 
 ## 4. E2E e rastreabilidade
