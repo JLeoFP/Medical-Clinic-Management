@@ -444,6 +444,68 @@ namespace Clinica.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Clinica.Domain.Prontuario.Evolucao", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("DataAtendimento")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("data_atendimento");
+
+                    b.Property<string>("Indicacoes")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("indicacoes");
+
+                    b.Property<string>("Medicamentos")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("medicamentos");
+
+                    b.Property<Guid>("MedicoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("medico_id");
+
+                    b.Property<string>("Motivo")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("motivo");
+
+                    b.Property<string>("Observacoes")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("observacoes");
+
+                    b.Property<Guid>("PacienteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("paciente_id");
+
+                    b.Property<Guid?>("TurnoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("turno_id");
+
+                    b.Property<uint>("Versao")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MedicoId");
+
+                    b.HasIndex("TurnoId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_evolucoes_turno");
+
+                    b.HasIndex("PacienteId", "DataAtendimento");
+
+                    b.ToTable("evolucoes", "clinica");
+                });
+
             modelBuilder.Entity("Clinica.Infrastructure.Identity.Perfil", b =>
                 {
                     b.Property<Guid>("Id")
@@ -827,6 +889,26 @@ namespace Clinica.Infrastructure.Persistence.Migrations
                     b.HasOne("Clinica.Infrastructure.Identity.Usuario", null)
                         .WithOne()
                         .HasForeignKey("Clinica.Domain.Pacientes.Paciente", "UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Clinica.Domain.Prontuario.Evolucao", b =>
+                {
+                    b.HasOne("Clinica.Domain.Cadastros.Medico", null)
+                        .WithMany()
+                        .HasForeignKey("MedicoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Clinica.Domain.Pacientes.Paciente", null)
+                        .WithMany()
+                        .HasForeignKey("PacienteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Clinica.Domain.Agenda.Turno", null)
+                        .WithMany()
+                        .HasForeignKey("TurnoId")
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 
