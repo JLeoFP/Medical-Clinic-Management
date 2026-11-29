@@ -19,7 +19,7 @@ O sistema SHALL aceitar, sem autenticação, e-mail e senha em `POST /api/v1/por
 
 #### Scenario: E-mail com conta ainda não confirmada
 - **WHEN** alguém envia um e-mail cuja conta ainda não foi confirmada
-- **THEN** a resposta é 202 com o mesmo corpo, nenhuma segunda conta é criada e um novo link de confirmação é enviado
+- **THEN** a resposta é 202 com o mesmo corpo, nenhuma segunda conta é criada, a senha da conta passa a ser a última informada, os links de confirmação anteriores deixam de valer e um novo link é enviado
 
 #### Scenario: Senha fraca
 - **WHEN** a senha tem menos de 8 caracteres ou não tem letra e número

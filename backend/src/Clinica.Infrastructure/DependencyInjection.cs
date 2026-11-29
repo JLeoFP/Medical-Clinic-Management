@@ -4,6 +4,7 @@ using Clinica.Application.Cadastros;
 using Clinica.Application.Common;
 using Clinica.Application.Controles;
 using Clinica.Application.Pacientes;
+using Clinica.Application.Portal;
 using Clinica.Application.Prontuario;
 using Clinica.Application.Usuarios;
 using Clinica.Infrastructure.Auditoria;
@@ -85,6 +86,7 @@ public static class DependencyInjection
         servicos.AddOptions<OpcoesSmtp>().BindConfiguration("Smtp");
         servicos.AddOptions<OpcoesPortal>().BindConfiguration("Portal");
         servicos.AddScoped<IEmailSender, SmtpEmailSender>();
+        servicos.AddScoped<IContasPortal, ContasPortal>();
 
         servicos.AddHttpContextAccessor();
         servicos.AddScoped<IServicoAutenticacao, ServicoAutenticacao>();

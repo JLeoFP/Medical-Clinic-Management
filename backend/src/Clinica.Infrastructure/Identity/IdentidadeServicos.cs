@@ -65,6 +65,12 @@ public sealed class ServicoAutenticacao(
             return null;
         }
 
+        // Paciente só entra com o e-mail confirmado (DT-44); o 401 é o mesmo das credenciais inválidas (RN-13).
+        if (!usuario.EmailConfirmed && await usuarios.IsInRoleAsync(usuario, Perfil.Paciente))
+        {
+            return null;
+        }
+
         var resultado = await entrada.PasswordSignInAsync(usuario, senha, isPersistent: false, lockoutOnFailure: true);
         return resultado.Succeeded ? await ParaDtoAsync(usuario) : null;
     }
@@ -88,8 +94,11 @@ public sealed class ServicoAutenticacao(
     private async Task<UsuarioSessaoDto> ParaDtoAsync(Usuario u)
     {
         var medicoId = await db.Medicos.AsNoTracking().Where(m => m.UsuarioId == u.Id).Select(m => (Guid?)m.Id).FirstOrDefaultAsync();
-        return new(u.Id, u.Nome, [.. await usuarios.GetRolesAsync(u)], PacienteId: null, MedicoId: medicoId,
-            CadastroPendente: false, u.TrocaSenhaObrigatoria);
+        var pacienteId = await db.Pacientes.AsNoTracking().Where(p => p.UsuarioId == u.Id).Select(p => (Guid?)p.Id).FirstOrDefaultAsync();
+        var perfis = await usuarios.GetRolesAsync(u);
+        // Conta de paciente sem cadastro vinculado: o portal exige os dados do RF-01 (DT-44, RN-16).
+        var cadastroPendente = pacienteId is null && perfis.Contains(Perfil.Paciente);
+        return new(u.Id, u.Nome, [.. perfis], pacienteId, medicoId, cadastroPendente, u.TrocaSenhaObrigatoria);
     }
 }
 
