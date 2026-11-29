@@ -8,7 +8,7 @@ namespace Clinica.Application.Tests.Auth;
 [TestClass]
 public sealed class AutenticacaoTests
 {
-    private static readonly UsuarioSessaoDto Admin = new(Guid.CreateVersion7(), "Admin", ["Administrador"], null, null, false, true);
+    private static readonly UsuarioSessaoDto Admin = new(Guid.CreateVersion7(), "Admin", ["Administrador"], null, null, false, true, "admin@clinica.test");
 
     [TestMethod]
     public async Task Login_valido_audita_login_e_devolve_usuario()

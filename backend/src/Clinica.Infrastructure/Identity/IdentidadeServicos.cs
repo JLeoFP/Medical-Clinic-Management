@@ -94,11 +94,13 @@ public sealed class ServicoAutenticacao(
     private async Task<UsuarioSessaoDto> ParaDtoAsync(Usuario u)
     {
         var medicoId = await db.Medicos.AsNoTracking().Where(m => m.UsuarioId == u.Id).Select(m => (Guid?)m.Id).FirstOrDefaultAsync();
-        var pacienteId = await db.Pacientes.AsNoTracking().Where(p => p.UsuarioId == u.Id).Select(p => (Guid?)p.Id).FirstOrDefaultAsync();
+        var paciente = await db.Pacientes.AsNoTracking().Where(p => p.UsuarioId == u.Id)
+            .Select(p => new { p.Id, Nome = p.Nome + " " + p.Sobrenome }).FirstOrDefaultAsync();
         var perfis = await usuarios.GetRolesAsync(u);
         // Conta de paciente sem cadastro vinculado: o portal exige os dados do RF-01 (DT-44, RN-16).
-        var cadastroPendente = pacienteId is null && perfis.Contains(Perfil.Paciente);
-        return new(u.Id, u.Nome, [.. perfis], pacienteId, medicoId, cadastroPendente, u.TrocaSenhaObrigatoria);
+        var cadastroPendente = paciente is null && perfis.Contains(Perfil.Paciente);
+        // O nome do paciente vem do cadastro, que a recepção pode corrigir; antes do vínculo vale o da conta.
+        return new(u.Id, paciente?.Nome ?? u.Nome, [.. perfis], paciente?.Id, medicoId, cadastroPendente, u.TrocaSenhaObrigatoria, u.Email ?? string.Empty);
     }
 }
 

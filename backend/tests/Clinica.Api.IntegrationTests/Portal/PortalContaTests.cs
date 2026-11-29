@@ -153,6 +153,7 @@ public sealed class PortalContaTests
         sessao.GetProperty("pacienteId").GetGuid().ShouldBe(pacienteId);
         sessao.GetProperty("cadastroPendente").GetBoolean().ShouldBeFalse();
         sessao.GetProperty("nome").GetString().ShouldBe("Ana Souza");
+        sessao.GetProperty("email").GetString().ShouldBe("ana@exemplo.com");
         sessao.GetProperty("perfis")[0].GetString().ShouldBe("Paciente");
     }
 

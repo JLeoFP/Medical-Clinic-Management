@@ -62,6 +62,7 @@ public sealed class PortalCadastroTests
         var sessao = await SessaoAsync(bruno);
         sessao.GetProperty("cadastroPendente").GetBoolean().ShouldBeFalse();
         sessao.GetProperty("pacienteId").GetGuid().ShouldBe(paciente.Id);
+        sessao.GetProperty("nome").GetString().ShouldBe("Bruno Lima"); // o nome passa a ser o do cadastro
     }
 
     [TestMethod]

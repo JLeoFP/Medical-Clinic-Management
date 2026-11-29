@@ -58,6 +58,8 @@ services:
       Smtp__Porta: "1025"
       Smtp__UsarTls: "false"
       Portal__UrlBase: http://localhost:4200
+      # O E2E entra muitas vezes pelo mesmo IP; o padrão de 10/min vale para produção.
+      Seguranca__LimiteAcesso__Permitidas: "1000"
       NewRelic__ApiKey: ${NEWRELIC_API_KEY:-}
       LuckyPenny__ApiKey: ${LUCKYPENNY_API_KEY:-}
     depends_on:
