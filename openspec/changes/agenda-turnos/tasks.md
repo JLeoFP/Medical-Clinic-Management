@@ -23,15 +23,15 @@
 
 ## 4. Frontend
 
-- [ ] 4.1 Criar a feature `agenda` com `TurnosApi`, `AgendaStore` e a rota lazy `/app/agenda` (guard Administrador, Recepção e Médico somente leitura); testes Vitest do store e do guard
-- [ ] 4.2 Implementar a visão diária e semanal por médico com seleção de data e navegação por teclado; teste Vitest de renderização dos turnos e dos estados vazio/cancelado
-- [ ] 4.3 Implementar o diálogo de marcação (busca de paciente → tipo e horário livre) em no máximo 3 telas, cancelamento com confirmação e reprogramação; o 409 recarrega os horários livres e avisa o usuário; testes Vitest dos fluxos e do tratamento de `turno.*`
-- [ ] 4.4 Verificar acessibilidade básica (foco nos diálogos, `LiveAnnouncer`, contraste de cancelados com ícone e texto)
+- [x] 4.1 Criar a feature `agenda` com `TurnosApi`, `AgendaStore` e a rota lazy `/app/agenda` (guard Administrador, Recepção e Médico somente leitura); testes Vitest do store e do guard
+- [x] 4.2 Implementar a visão diária e semanal por médico com seleção de data e navegação por teclado; teste Vitest de renderização dos turnos e dos estados vazio/cancelado
+- [x] 4.3 Implementar o diálogo de marcação (busca de paciente → tipo e horário livre) em no máximo 3 telas, cancelamento com confirmação e reprogramação; o 409 recarrega os horários livres e avisa o usuário; testes Vitest dos fluxos e do tratamento de `turno.*`
+- [x] 4.4 Verificar acessibilidade básica (foco nos diálogos, `LiveAnnouncer`, contraste de cancelados com ícone e texto)
 
 ## 5. Rastreabilidade e verificação
 
-- [ ] 5.1 Atualizar a matriz do TDD §21 (RF-17 a RF-20, RN-01, RNF-04) e documentar no código o contrato dos eventos para a change 1d
-- [ ] 5.2 Executar build, lint e todos os testes verdes no CI e conferir o critério do incremento 1c: janela de 2 meses e corrida concorrente com 1 sucesso e 1 × 409
+- [x] 5.1 Atualizar a matriz do TDD §21 (RF-17 a RF-20, RN-01, RNF-04) e documentar no código o contrato dos eventos para a change 1d
+- [x] 5.2 Executar build, lint e todos os testes verdes no CI e conferir o critério do incremento 1c: janela de 2 meses e corrida concorrente com 1 sucesso e 1 × 409
 
 ## Workflow follow-up
 
