@@ -294,6 +294,19 @@ describe('tela do prontuário', () => {
       return a;
     };
 
+    it('evolução de outro médico não oferece a correção', async () => {
+      const a = apis();
+      a.prontuario.listar.mockResolvedValue([
+        evolucao({ id: 'e1' }),
+        evolucao({ id: 'e2', medicoId: 'm2', medicoNome: 'Dr. B' }),
+      ]);
+      const { el } = await abrir(a);
+
+      const botoes = [...el.querySelectorAll('ol > li')].map((li) => /Corrigir/.test(li.textContent ?? ''));
+
+      expect(botoes).toEqual([true, false]);
+    });
+
     it('abre pré-preenchida, envia com a versão lida, recarrega e avisa', async () => {
       const a = comEvolucao();
       const { f, el } = await abrir(a);
