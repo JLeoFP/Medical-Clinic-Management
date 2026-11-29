@@ -473,8 +473,8 @@ namespace Clinica.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Motivo")
                         .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
                         .HasColumnName("motivo");
 
                     b.Property<string>("Observacoes")

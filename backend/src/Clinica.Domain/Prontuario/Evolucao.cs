@@ -7,8 +7,8 @@ namespace Clinica.Domain.Prontuario;
 /// <summary>Evolução clínica de um paciente registrada por um médico (RF-04, CMP-03). Nunca é excluída (DT-15).</summary>
 public sealed class Evolucao : AggregateRoot, IAuditavel
 {
-    /// <summary>Tamanho máximo do motivo.</summary>
-    public const int MotivoMaximo = 500;
+    /// <summary>Tamanho máximo do motivo (igual ao dos demais textos, varchar(4000)).</summary>
+    public const int MotivoMaximo = 4000;
 
     /// <summary>Tamanho máximo de observações, medicamentos e indicações.</summary>
     public const int TextoMaximo = 4000;

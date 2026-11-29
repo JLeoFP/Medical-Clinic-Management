@@ -21,7 +21,7 @@ namespace Clinica.Infrastructure.Persistence.Migrations
                     medico_id = table.Column<Guid>(type: "uuid", nullable: false),
                     turno_id = table.Column<Guid>(type: "uuid", nullable: true),
                     data_atendimento = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                    motivo = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: false),
+                    motivo = table.Column<string>(type: "character varying(4000)", maxLength: 4000, nullable: false),
                     observacoes = table.Column<string>(type: "character varying(4000)", maxLength: 4000, nullable: true),
                     medicamentos = table.Column<string>(type: "character varying(4000)", maxLength: 4000, nullable: true),
                     indicacoes = table.Column<string>(type: "character varying(4000)", maxLength: 4000, nullable: true)
