@@ -74,7 +74,7 @@ public sealed class JobControlesTests
 
         var registro = await fabrica.ComoDonoAsync(db => db.Auditoria
             .Where(a => a.Entidade == "controles_futuros" && a.Acao == AcaoAuditoria.Alteracao && a.UsuarioId == null).SingleAsync());
-        JsonDocument.Parse(registro.DadosDepois!).RootElement.GetProperty("movidos").GetInt32().ShouldBe(3);
+        JsonElement.Parse(registro.DadosDepois!).GetProperty("movidos").GetInt32().ShouldBe(3);
     }
 
     [TestMethod]
