@@ -156,6 +156,7 @@ public sealed class TratadorDeExcecoes(IProblemDetailsService problemas, ILogger
             ValidationException => (StatusCodes.Status400BadRequest, "Dados inválidos", "validacao.invalida"),
             DomainException d => (StatusCodes.Status422UnprocessableEntity, "Regra de negócio violada", d.Codigo),
             NaoAutenticadoException n => (StatusCodes.Status401Unauthorized, "Não autenticado", n.Codigo),
+            ProibidoException p => (StatusCodes.Status403Forbidden, "Proibido", p.Codigo),
             ConflitoException c => (StatusCodes.Status409Conflict, "Conflito", c.Codigo),
             DbUpdateConcurrencyException => (StatusCodes.Status409Conflict, "Conflito de concorrência", "concorrencia.conflito"),
             DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } pg } =>
