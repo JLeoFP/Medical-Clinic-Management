@@ -6,6 +6,7 @@ import { ErroApi } from '../../core/erros/erro-api';
 import { CpfPipe, TelefonePipe } from '../../shared/pipes/formatos';
 import { Aviso } from '../../shared/ui/aviso';
 import { Botao } from '../../shared/ui/botao';
+import { rotuloStatus } from '../controles/controles.api';
 import { PacienteFicha, PacientesApi } from './pacientes.api';
 import { PacienteForm } from './paciente-form';
 
@@ -77,7 +78,11 @@ import { PacienteForm } from './paciente-form';
           <div>
             <dt class="font-medium">Próximo controle</dt>
             <dd>
-              {{ f.proximoControle ? (f.proximoControle | date: 'dd/MM/yyyy') : 'Nenhum controle futuro registrado.' }}
+              @if (f.proximoControle; as c) {
+                {{ c.dataPrevista | date: 'dd/MM/yyyy' }} · {{ rotuloStatus(c.status) }}
+              } @else {
+                Nenhum controle futuro registrado.
+              }
             </dd>
           </div>
         </dl>
@@ -100,6 +105,7 @@ export class FichaPaciente implements OnInit {
     (this.auth.usuario()?.perfis ?? []).some((p) => p === 'Administrador' || p === 'Recepcao'),
   );
 
+  protected readonly rotuloStatus = rotuloStatus;
   protected readonly ehMedico = computed(() => (this.auth.usuario()?.perfis ?? []).includes('Medico'));
 
   async ngOnInit(): Promise<void> {
