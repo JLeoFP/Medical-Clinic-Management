@@ -4,8 +4,8 @@
 
 ## 1. E-mail e infraestrutura de acesso
 
-- [ ] 1.1 Adicionar MailKit em `Directory.Packages.props`, a porta `IEmailSender` (confirmação, conta existente, redefinição) e `SmtpEmailSender` com `Smtp:*`, `Portal:UrlBase` e timeout de 10 s que só registra a falha em log; teste unitário de montagem dos links e de falha SMTP sem exceção propagada
-- [ ] 1.2 Configurar a API do `docker-compose.yml` e o `appsettings.Development.json` para o Mailpit; verificar `docker compose up` e um envio manual visível em `http://localhost:8025`
+- [x] 1.1 Adicionar MailKit em `Directory.Packages.props`, a porta `IEmailSender` (confirmação, conta existente, redefinição) e `SmtpEmailSender` com `Smtp:*`, `Portal:UrlBase` e timeout de 10 s que só registra a falha em log; teste unitário de montagem dos links e de falha SMTP sem exceção propagada
+- [x] 1.2 Configurar a API do `docker-compose.yml` e o `appsettings.Development.json` para o Mailpit; verificar `docker compose up` e um envio manual visível em `http://localhost:8025`
 - [ ] 1.3 Registrar o `EmailSenderFalso` no `ApiFactory` (guarda mensagens e links) e o rate limiter nativo com policy `acesso` (429 `seguranca.limite_excedido` + `Retry-After`, limite configurável e elevado nos testes); teste de integração com limite baixo em API-01 e de que endpoint não limitado nunca devolve 429
 - [ ] 1.4 Criar `RequisicaoInvalidaException` (400) mapeada no `TratadorDeExcecoes`, o provedor de token de confirmação de 24 h e `TokenLifespan` de 1 h na redefinição; teste unitário do mapeamento
 
