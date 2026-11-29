@@ -140,6 +140,14 @@ public sealed class TratadorDeExcecoes(IProblemDetailsService problemas, ILogger
         _ => "concorrencia.conflito",
     };
 
+    private static string MensagemDeUnicidade(string codigo) => codigo switch
+    {
+        "paciente.cpf_duplicado" => "Já existe um paciente com este CPF.",
+        "paciente.email_duplicado" => "Já existe um paciente com este e-mail.",
+        "turno.horario_ocupado" => "O horário já está ocupado para este médico.",
+        _ => "O registro foi alterado por outra pessoa. Recarregue e tente novamente.",
+    };
+
     /// <inheritdoc />
     public async ValueTask<bool> TryHandleAsync(HttpContext contexto, Exception excecao, CancellationToken ct)
     {
@@ -163,6 +171,7 @@ public sealed class TratadorDeExcecoes(IProblemDetailsService problemas, ILogger
 
         var detalhe = status == StatusCodes.Status500InternalServerError ? "Ocorreu um erro inesperado."
             : excecao is DbUpdateConcurrencyException ? "O registro foi alterado por outra pessoa. Recarregue e tente novamente."
+            : excecao is DbUpdateException ? MensagemDeUnicidade(codigo)
             : excecao.Message;
         var problema = new ProblemDetails { Status = status, Title = titulo, Detail = detalhe };
         problema.Extensions["code"] = codigo;
