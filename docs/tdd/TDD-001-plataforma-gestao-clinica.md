@@ -2077,7 +2077,7 @@ Não há backup automático (DT-43): o RNF-08 foi removido do PRD e o ambiente c
 |---|---|---|---|---|---|
 | 0 | Fundação técnica | — | RF-36 (parcial), RNF-02, RNF-03 (base), RNF-09 | `v0.1.0` | `fundacao-plataforma` |
 | 1 | MVP — Cadastros, agenda, prontuário e controles | MVP v1.0 | RF-01 a RF-20, RF-36, RF-37, HU-01 a HU-05 | `v1.0.0` | `cadastros-base`, `pacientes`, `agenda-turnos`, `prontuario`, `controles-futuros` |
-| 2 | Portal do paciente | v1.1 | RF-21 a RF-24, RN-13 a RN-17, HU-06, HU-07, HU-11 | `v1.1.0` | `portal-paciente` |
+| 2 | Portal do paciente | v1.1 | RF-21 a RF-24, RN-13 a RN-17, HU-06, HU-07, HU-11 | `v1.1.0` | `portal-conta-acesso`, `portal-turnos` |
 | 3 | Cobrança, caixa e relatórios | v1.2 | RF-25 a RF-35, HU-08 a HU-10 | `v1.2.0` | `cobranca-caixa-relatorios` |
 | 4 | Endurecimento e preparação do deploy | — | RNF-01 a RNF-05 (verificação final) | `v1.2.x` | `preparacao-deploy` |
 | 5 | Implantação na AWS e defesa | — | RT-02 | — | `implantacao-aws` |
@@ -2132,6 +2132,12 @@ Dividida em cinco incrementos (o 1d do plano original foi dividido em 1d-i e 1d-
   - Tabela `chaves_protecao_dados`; `SmtpEmailSender` com Mailpit em dev e Brevo configurável (CMP-11, DT-24).
   - Sincronização da conta ao alterar e-mail em API-14 (RN-17, CMP-02); `/portal/turnos*` com antecedência mínima (API-33 a API-36, RN-08).
   - Rate limiting de autenticação e cadastro (DT-22); área `/portal` responsiva a partir de 360 px (RNF-05).
+- **Incrementos:**
+
+| Incremento | Escopo | Componentes / endpoints | Testes que fecham o incremento |
+|---|---|---|---|
+| **2a Conta e acesso** (`portal-conta-acesso`) | Criação de conta, confirmação, vínculo, autocadastro, login do paciente, recuperação de senha, sincronização de e-mail, e-mail SMTP e rate limiting (RF-21, RF-24, RN-13 a RN-17) | CMP-01, CMP-02, CMP-11 · API-01, API-02, API-04 a API-06, API-14, API-47, API-48 · `/portal/entrar`, `/portal/cadastro`, `/portal/confirmar`, `/portal/completar-cadastro`, `/recuperar-senha`, `/redefinir-senha` | Cenários Gherkin da HU-11 (exceto "vê os turnos", que fecha no 2b) com fake `IEmailSender`; respostas idênticas para e-mail existente e inexistente; link vencido após 1 h e reuso |
+| **2b Turnos no portal** (`portal-turnos`) | Meus turnos, marcação, cancelamento e reprogramação com antecedência mínima (RF-22, RF-23, RN-08) | CMP-04 · API-33 a API-36 · `/portal/turnos*` | Cenários Gherkin de HU-06 e HU-07; **E2E fluxo 2** em 360 px |
 - **Critério de conclusão:** os cenários Gherkin de HU-06, HU-07 e HU-11 passam, incluindo respostas idênticas para e-mail existente e inexistente e o link vencido após 1 h; **E2E fluxo 2** em 360 px.
 
 ### 22.5 Fase 3 — Cobrança, caixa e relatórios (`v1.2.0`)
