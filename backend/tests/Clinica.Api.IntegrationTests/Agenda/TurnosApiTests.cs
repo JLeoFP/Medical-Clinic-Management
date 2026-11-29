@@ -255,7 +255,9 @@ public sealed class MarcacaoTests
         var respostas = await Task.WhenAll(Enumerable.Range(0, 2).Select(_ => c.MarcarAsync(inicio)));
 
         respostas.Select(r => (int)r.StatusCode).Order().ShouldBe([201, 409]);
-        (await CenarioAgenda.CodigoAsync(respostas.Single(r => r.StatusCode == HttpStatusCode.Conflict))).ShouldBe("turno.horario_ocupado");
+        var perdedora = await Navegador.JsonAsync(respostas.Single(r => r.StatusCode == HttpStatusCode.Conflict));
+        perdedora.GetProperty("code").GetString().ShouldBe("turno.horario_ocupado");
+        perdedora.GetProperty("detail").GetString().ShouldBe("O horário já está ocupado para este médico."); // mesma mensagem pelo índice ou pela checagem prévia
         (await c.Base.Fabrica.ComoDonoAsync(db => db.Turnos.CountAsync(t => t.Status != StatusTurno.Cancelado))).ShouldBe(1);
         c.Eventos.Eventos.Count.ShouldBe(1); // a marcação perdedora não publica evento
     }
