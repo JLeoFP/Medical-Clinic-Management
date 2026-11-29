@@ -97,7 +97,7 @@ test('Recepção marca e cancela um turno em tela de tablet, com foco no diálog
   await dialogo.getByRole('button', { name: 'Marcar', exact: true }).click();
 
   await expect(dialogo).toBeHidden();
-  await expect(page.getByText('Turno marcado.')).toBeVisible();
+  await expect(page.locator('app-aviso').getByText('Turno marcado.')).toBeVisible();
   await expect(page.getByRole('cell', { name: `${nomePaciente} Teste`, exact: true })).toBeVisible();
   await expect(marcar).toBeFocused();
 
@@ -107,6 +107,6 @@ test('Recepção marca e cancela um turno em tela de tablet, com foco no diálog
   // Cancelamento com confirmação: o turno continua listado, identificado por símbolo e texto.
   await page.getByRole('button', { name: /^Cancelar turno de/ }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Cancelar turno' }).click();
-  await expect(page.getByText('Turno cancelado.')).toBeVisible();
+  await expect(page.locator('app-aviso').getByText('Turno cancelado.')).toBeVisible();
   await expect(page.getByRole('cell', { name: '✕ Cancelado' })).toBeVisible();
 });
