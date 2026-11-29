@@ -67,7 +67,7 @@ function apis() {
   return {
     prontuario: {
       listar: vi.fn().mockResolvedValue([]),
-      registrar: vi.fn().mockResolvedValue({ id: 'novo' }),
+      registrar: vi.fn().mockResolvedValue({ id: 'novo', controle: null, sugestaoAgendamento: null }),
       corrigir: vi.fn().mockResolvedValue({ id: 'e1' }),
     },
     turnos: { listar: vi.fn().mockResolvedValue([]) },
@@ -237,9 +237,96 @@ describe('tela do prontuário', () => {
       observacoes: 'PA 130x85',
       medicamentos: null,
       indicacoes: null,
+      proximoControle: null,
     });
     expect(el.textContent).toContain('Evolução registrada.');
     expect((el.querySelector('#motivo') as HTMLInputElement).value).toBe('');
+  });
+
+  it('próximo controle por prazo é enviado e o controle criado aparece com a sugestão de horários', async () => {
+    const a = apis();
+    a.prontuario.registrar.mockResolvedValue({
+      id: 'novo',
+      controle: { id: 'c1', dataPrevista: '2026-12-18', status: 'NaJanela' },
+      sugestaoAgendamento: ['2026-12-21T08:00:00-03:00', '2026-12-21T08:30:00-03:00'],
+    });
+    const { f, el } = await abrir(a);
+    digitar(el, 'motivo', 'Controle');
+    digitar(el, 'controle', 'prazo');
+    await f.whenStable();
+    digitar(el, 'quantidade', '1');
+    digitar(el, 'unidade', 'Meses');
+
+    await enviar(f, el);
+    await f.whenStable();
+
+    expect(a.prontuario.registrar.mock.calls[0][1].proximoControle).toEqual({
+      quantidade: 1,
+      unidade: 'Meses',
+      dataAproximada: null,
+    });
+    expect(el.textContent).toContain('Previsto para 18/12/2026 · Na janela');
+    expect(el.textContent).toContain('21/12/2026 às 08:00');
+    expect(el.textContent).toContain('21/12/2026 às 08:30');
+  });
+
+  it('próximo controle por data aproximada é enviado e sem horários livres avisa a Recepção', async () => {
+    const a = apis();
+    a.prontuario.registrar.mockResolvedValue({
+      id: 'novo',
+      controle: { id: 'c1', dataPrevista: '2999-08-01', status: 'Pendente' },
+      sugestaoAgendamento: [],
+    });
+    const { f, el } = await abrir(a);
+    digitar(el, 'motivo', 'Controle');
+    digitar(el, 'controle', 'data');
+    await f.whenStable();
+    digitar(el, 'dataAproximada', '2999-08-01');
+
+    await enviar(f, el);
+    await f.whenStable();
+
+    expect(a.prontuario.registrar.mock.calls[0][1].proximoControle).toEqual({
+      quantidade: null,
+      unidade: null,
+      dataAproximada: '2999-08-01',
+    });
+    expect(el.textContent).toContain('Não há horários livres');
+  });
+
+  it('prazo inválido mostra o erro do bloco, leva o foco e não chama a API', async () => {
+    const a = apis();
+    const { f, el } = await abrir(a);
+    digitar(el, 'motivo', 'Controle');
+    digitar(el, 'controle', 'prazo');
+    await f.whenStable();
+    digitar(el, 'quantidade', '61');
+
+    await enviar(f, el);
+    await f.whenStable();
+
+    expect(el.querySelector('#controle-erro')!.textContent).toContain('de 1 a 60');
+    expect(document.activeElement?.id).toBe('controle');
+    expect(a.prontuario.registrar).not.toHaveBeenCalled();
+  });
+
+  it('erro 400 em proximoControle aparece no bloco do próximo controle', async () => {
+    const a = apis();
+    a.prontuario.registrar.mockRejectedValue(
+      new ErroApi(400, 'validacao.invalida', 'Um ou mais campos são inválidos.', {
+        proximoControle: ['A data aproximada não pode estar no passado.'],
+      }),
+    );
+    const { f, el } = await abrir(a);
+    digitar(el, 'motivo', 'Controle');
+    digitar(el, 'controle', 'data');
+    await f.whenStable();
+    digitar(el, 'dataAproximada', '2999-08-01');
+
+    await enviar(f, el);
+    await f.whenStable();
+
+    expect(el.querySelector('#controle-erro')!.textContent).toContain('não pode estar no passado');
   });
 
   it('erro do servidor por campo aparece no campo; turno inválido aparece no seletor', async () => {

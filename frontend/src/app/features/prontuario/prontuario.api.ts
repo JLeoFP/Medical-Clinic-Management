@@ -19,17 +19,32 @@ export interface Evolucao {
   versao: number;
 }
 
-/** Corpo do registro de evolução (API-16); `proximoControle` entra na change `controles-futuros`. */
+/** Próximo controle indicado na evolução: ou prazo (`quantidade` + `unidade`) ou `dataAproximada` (RF-07). */
+export interface ProximoControle {
+  quantidade: number | null;
+  unidade: 'Semanas' | 'Meses' | null;
+  dataAproximada: string | null;
+}
+
+/** Corpo do registro de evolução (API-16). */
 export interface DadosEvolucao {
   turnoId: string | null;
   motivo: string;
   observacoes: string | null;
   medicamentos: string | null;
   indicacoes: string | null;
+  proximoControle?: ProximoControle | null;
+}
+
+/** Resposta da API-16: o controle criado e, se ele nasceu na janela, até 5 horários livres sugeridos (fuso da clínica). */
+export interface EvolucaoRegistrada {
+  id: string;
+  controle: { id: string; dataPrevista: string; status: string } | null;
+  sugestaoAgendamento: string[] | null;
 }
 
 /** Corpo da correção de evolução (API-17); `versao` é a lida na história. */
-export interface DadosCorrecao extends Omit<DadosEvolucao, 'turnoId'> {
+export interface DadosCorrecao extends Omit<DadosEvolucao, 'turnoId' | 'proximoControle'> {
   versao: number;
 }
 
@@ -42,8 +57,8 @@ export class ProntuarioApi {
     return firstValueFrom(this.http.get<Evolucao[]>(`/api/v1/pacientes/${pacienteId}/evolucoes`));
   }
 
-  registrar(pacienteId: string, dados: DadosEvolucao): Promise<{ id: string }> {
-    return firstValueFrom(this.http.post<{ id: string }>(`/api/v1/pacientes/${pacienteId}/evolucoes`, dados));
+  registrar(pacienteId: string, dados: DadosEvolucao): Promise<EvolucaoRegistrada> {
+    return firstValueFrom(this.http.post<EvolucaoRegistrada>(`/api/v1/pacientes/${pacienteId}/evolucoes`, dados));
   }
 
   corrigir(id: string, dados: DadosCorrecao): Promise<{ id: string }> {
@@ -86,10 +101,11 @@ export class ProntuarioStore {
     }
   }
 
-  /** Registra a evolução e recarrega a história; propaga o `ErroApi` para o formulário mapear os campos. */
-  async registrar(pacienteId: string, medicoId: string | null, dados: DadosEvolucao): Promise<void> {
-    await this.api.registrar(pacienteId, dados);
+  /** Registra a evolução, recarrega a história e devolve o controle criado; propaga o `ErroApi` para o formulário. */
+  async registrar(pacienteId: string, medicoId: string | null, dados: DadosEvolucao): Promise<EvolucaoRegistrada> {
+    const registrada = await this.api.registrar(pacienteId, dados);
     await this.carregar(pacienteId, medicoId);
+    return registrada;
   }
 
   /** Corrige a evolução e recarrega a história (a `versao` muda); propaga o `ErroApi` para o formulário. */
