@@ -34,8 +34,8 @@
 
 ## 6. Rastreabilidade e verificação
 
-- [ ] 6.1 Atualizar o TDD: matriz §21 (RF-21, RF-24, RN-13 a RN-17 → testes reais), contratos de API-04 a API-06, API-47, API-48 com códigos de erro (`portal.link_invalido`, `auth.link_invalido`, `portal.cadastro_nao_concluido`, `seguranca.limite_excedido`) e configuração `Smtp:*`/`Portal:UrlBase`; conferir que nada contradiz o PRD
-- [ ] 6.2 Executar build, lint e todos os testes (backend, Vitest e E2E) verdes localmente e no CI; conferir os cenários Gherkin da HU-11 cobertos por este incremento
+- [x] 6.1 Atualizar o TDD: matriz §21 (RF-21, RF-24, RN-13 a RN-17 → testes reais), contratos de API-04 a API-06, API-47, API-48 com códigos de erro (`portal.link_invalido`, `auth.link_invalido`, `portal.cadastro_nao_concluido`, `seguranca.limite_excedido`) e configuração `Smtp:*`/`Portal:UrlBase`; conferir que nada contradiz o PRD
+- [x] 6.2 Executar build, lint e todos os testes (backend, Vitest e E2E) verdes localmente e no CI; conferir os cenários Gherkin da HU-11 cobertos por este incremento
 
 ## Workflow follow-up
 
