@@ -102,6 +102,22 @@ public sealed class PacienteTests
     }
 
     [TestMethod]
+    public void Autocadastro_nasce_vinculado_com_origem_portal_e_valida_os_dados()
+    {
+        var conta = Guid.CreateVersion7();
+        var hoje = new DateOnly(2026, 11, 24);
+
+        var p = Paciente.AutoCadastrar(conta, "Bruno", "Lima", Sexo.Homem, new DateOnly(1985, 3, 2), "123.456.789-09", "Bruno@Exemplo.com",
+            "11987654321", null, null, "Centro", "Rua A", "10", null, hoje);
+
+        p.OrigemCadastro.ShouldBe(OrigemCadastro.Portal);
+        p.UsuarioId.ShouldBe(conta);
+        p.Email.ShouldBe("bruno@exemplo.com");
+        Should.Throw<DomainException>(() => Paciente.AutoCadastrar(conta, "Bruno", "Lima", Sexo.Homem, new DateOnly(1985, 3, 2), "111", "b@b.com",
+            "11987654321", null, null, "C", "R", "1", null, hoje)).Codigo.ShouldBe("paciente.cpf_invalido");
+    }
+
+    [TestMethod]
     public void Atualizar_revalida_cpf()
     {
         var p = Novo(new DateOnly(1990, 5, 10), new DateOnly(2026, 11, 24));

@@ -1,5 +1,6 @@
 using Clinica.Application.Common;
 using Clinica.Application.Controles;
+using Clinica.Application.Portal;
 using Clinica.Domain.Pacientes;
 using FluentValidation;
 using MediatR;
@@ -63,6 +64,9 @@ public interface IPacientes
 
     /// <summary>Busca paginada por prefixo de nome/sobrenome ou de CPF, ordenada por nome.</summary>
     Task<(IReadOnlyList<Paciente> Itens, int Total)> BuscarAsync(string? termo, int pagina, int tamanho, CancellationToken ct);
+
+    /// <summary>Indica se a conta do portal já está vinculada a um paciente.</summary>
+    Task<bool> UsuarioVinculadoAsync(Guid usuarioId, CancellationToken ct);
 
     /// <summary>Informa a versão lida pelo cliente; a gravação falha com 409 se ela mudou.</summary>
     void InformarVersao(Paciente paciente, uint versao);
@@ -153,6 +157,11 @@ internal static class PacienteMapeamento
         Domain.Pacientes.Cpf.SoDigitos(d.Telefone), Opcional(d.TelefoneFamiliar, true), Opcional(d.ObraSocial),
         d.Bairro.Trim(), d.Logradouro.Trim(), d.Numero.Trim(), Opcional(d.Complemento), hoje);
 
+    internal static Paciente AutoCadastro(DadosPaciente d, Guid usuarioId, DateOnly hoje) => Paciente.AutoCadastrar(
+        usuarioId, d.Nome.Trim(), d.Sobrenome.Trim(), Enum.Parse<Sexo>(d.Sexo), d.DataNascimento, d.Cpf, d.Email,
+        Domain.Pacientes.Cpf.SoDigitos(d.Telefone), Opcional(d.TelefoneFamiliar, true), Opcional(d.ObraSocial),
+        d.Bairro.Trim(), d.Logradouro.Trim(), d.Numero.Trim(), Opcional(d.Complemento), hoje);
+
     private static string? Opcional(string? texto, bool telefone = false)
     {
         var t = telefone ? Domain.Pacientes.Cpf.SoDigitos(texto) : texto?.Trim();
@@ -183,7 +192,8 @@ public sealed record CadastrarPacienteCommand : DadosPaciente, ICommand<Paciente
 public sealed class CadastrarPacienteValidator(RelogioClinica relogio) : DadosPacienteValidator<CadastrarPacienteCommand>(relogio);
 
 /// <summary>Cadastra o paciente se CPF e e-mail estão livres.</summary>
-public sealed class CadastrarPacienteHandler(IPacientes pacientes, RelogioClinica relogio) : IRequestHandler<CadastrarPacienteCommand, PacienteFichaDto>
+public sealed class CadastrarPacienteHandler(IPacientes pacientes, IContasPortal contas, RelogioClinica relogio)
+    : IRequestHandler<CadastrarPacienteCommand, PacienteFichaDto>
 {
     /// <inheritdoc />
     public async Task<PacienteFichaDto> Handle(CadastrarPacienteCommand r, CancellationToken ct)
@@ -191,6 +201,8 @@ public sealed class CadastrarPacienteHandler(IPacientes pacientes, RelogioClinic
         await PacienteMapeamento.GarantirUnicidadeAsync(pacientes, r, null, ct);
         var paciente = PacienteMapeamento.Novo(r, relogio.Hoje);
         pacientes.Adicionar(paciente);
+        // Conta do portal já confirmada com este e-mail e sem cadastro passa a ser deste paciente (RN-14).
+        await contas.SincronizarContaAsync(paciente, ct);
         return PacienteFichaDto.De(paciente, relogio.Hoje);
     }
 }
@@ -208,8 +220,9 @@ public sealed record EditarPacienteCommand : DadosPaciente, ICommand<PacienteFic
 /// <summary>Valida a edição.</summary>
 public sealed class EditarPacienteValidator(RelogioClinica relogio) : DadosPacienteValidator<EditarPacienteCommand>(relogio);
 
-/// <summary>Aplica a edição com controle de versão; a sincronização da conta do portal entra na Fase 2 (RN-17).</summary>
-public sealed class EditarPacienteHandler(IPacientes pacientes, IControles controles, RelogioClinica relogio) : IRequestHandler<EditarPacienteCommand, PacienteFichaDto>
+/// <summary>Aplica a edição com controle de versão e sincroniza a conta do portal quando o e-mail muda (RN-17).</summary>
+public sealed class EditarPacienteHandler(IPacientes pacientes, IControles controles, IContasPortal contas, RelogioClinica relogio)
+    : IRequestHandler<EditarPacienteCommand, PacienteFichaDto>
 {
     /// <inheritdoc />
     public async Task<PacienteFichaDto> Handle(EditarPacienteCommand r, CancellationToken ct)
@@ -217,7 +230,13 @@ public sealed class EditarPacienteHandler(IPacientes pacientes, IControles contr
         var paciente = await pacientes.ObterAsync(r.Id, ct) ?? throw new NaoEncontradoException("Paciente não encontrado.");
         await PacienteMapeamento.GarantirUnicidadeAsync(pacientes, r, r.Id, ct);
         pacientes.InformarVersao(paciente, r.Versao);
+        var emailAnterior = paciente.Email;
         PacienteMapeamento.Aplicar(paciente, r, relogio.Hoje);
+        if (paciente.Email != emailAnterior)
+        {
+            await contas.SincronizarContaAsync(paciente, ct);
+        }
+
         return PacienteFichaDto.De(paciente, relogio.Hoje, await controles.ProximoDoPacienteAsync(paciente.Id, ct));
     }
 }

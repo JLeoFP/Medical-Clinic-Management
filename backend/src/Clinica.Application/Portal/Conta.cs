@@ -1,6 +1,8 @@
 using Clinica.Application.Common;
+using Clinica.Application.Pacientes;
 using Clinica.Domain.Auditoria;
 using Clinica.Domain.Pacientes;
+using Clinica.Domain.Shared;
 using FluentValidation;
 using MediatR;
 
@@ -50,6 +52,13 @@ public interface IContasPortal
     /// <returns>Se o cadastro do paciente ainda está pendente.</returns>
     /// <exception cref="RequisicaoInvalidaException"><c>portal.link_invalido</c> para token inválido, vencido ou conta inexistente.</exception>
     Task<ConfirmacaoEmailDto> ConfirmarEmailAsync(Guid usuarioId, string token, CancellationToken ct);
+
+    /// <summary>
+    /// Alinha a conta ao e-mail do paciente após cadastro ou edição pela equipe: troca o e-mail de login da conta vinculada
+    /// (revogando suas sessões) ou vincula a conta confirmada e pendente que usa esse e-mail (RN-14, RN-17).
+    /// </summary>
+    /// <exception cref="ConflitoException"><c>paciente.email_duplicado</c> quando o paciente tem conta e outra conta já usa o e-mail.</exception>
+    Task SincronizarContaAsync(Paciente paciente, CancellationToken ct);
 }
 
 /// <summary>API-06: cria a conta do portal. Não é transacional: o e-mail só sai depois de a conta estar gravada.</summary>
@@ -79,6 +88,40 @@ public sealed class CriarContaPortalHandler(IContasPortal contas, IAuditoria aud
         {
             await auditoria.RegistrarAsync(AcaoAuditoria.Criacao, "Conta", resultado.UsuarioId, "Paciente", resultado.UsuarioId, ct: ct);
         }
+    }
+}
+
+/// <summary>API-48: autocadastro do paciente com conta ainda sem cadastro (RN-16).</summary>
+public sealed record CompletarCadastroPortalCommand : DadosPaciente, ICommand<PacienteFichaDto>
+{
+    /// <summary>Conta que está se cadastrando; vem da sessão, nunca do corpo.</summary>
+    public Guid UsuarioId { get; init; }
+}
+
+/// <summary>Valida os dados do RF-01 com as mesmas regras do cadastro pela Recepção.</summary>
+public sealed class CompletarCadastroPortalValidator(RelogioClinica relogio) : DadosPacienteValidator<CompletarCadastroPortalCommand>(relogio);
+
+/// <summary>Cria o paciente com origem Portal; CPF ou e-mail já cadastrados viram uma mensagem genérica (RF-02, RN-13, RN-16).</summary>
+public sealed class CompletarCadastroPortalHandler(IPacientes pacientes, RelogioClinica relogio)
+    : IRequestHandler<CompletarCadastroPortalCommand, PacienteFichaDto>
+{
+    /// <inheritdoc />
+    public async Task<PacienteFichaDto> Handle(CompletarCadastroPortalCommand r, CancellationToken ct)
+    {
+        if (await pacientes.UsuarioVinculadoAsync(r.UsuarioId, ct))
+        {
+            throw new ConflitoException("portal.cadastro_ja_concluido", "O cadastro já foi concluído.");
+        }
+
+        if (await pacientes.BuscarPorCpfAsync(Cpf.Criar(r.Cpf).Valor, null, ct) is not null
+            || await pacientes.EmailEmUsoAsync(Domain.Pacientes.Email.Criar(r.Email).Valor, null, ct))
+        {
+            throw new DomainException("portal.cadastro_nao_concluido", "Não foi possível concluir o cadastro. Procure a recepção da clínica.");
+        }
+
+        var paciente = PacienteMapeamento.AutoCadastro(r, r.UsuarioId, relogio.Hoje);
+        pacientes.Adicionar(paciente);
+        return PacienteFichaDto.De(paciente, relogio.Hoje);
     }
 }
 

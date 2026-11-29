@@ -63,8 +63,8 @@ O sistema SHALL permitir que a conta Paciente com cadastro pendente envie os dad
 - **WHEN** um usuário Administrador, Médico ou Recepção chama API-48
 - **THEN** a resposta é 403
 
-### Requirement: Sincronização da conta ao alterar o e-mail do paciente
-Quando Administrador ou Recepção altera o e-mail de um paciente (API-14), o sistema SHALL, na mesma transação, atualizar o e-mail de login da conta vinculada ou, se o paciente não tem conta, vincular a conta Paciente confirmada e com cadastro pendente que usa o novo e-mail. O paciente MUST NOT alterar o próprio e-mail pelo portal. Origem: RN-14, RN-17, CMP-02.
+### Requirement: Sincronização da conta ao cadastrar ou alterar o e-mail do paciente
+Quando Administrador ou Recepção cadastra um paciente (API-12) ou altera o e-mail de um paciente (API-14), o sistema SHALL, na mesma transação, atualizar o e-mail de login da conta vinculada (revogando suas sessões) ou, se o paciente não tem conta, vincular a conta Paciente confirmada e com cadastro pendente que usa esse e-mail. O paciente MUST NOT alterar o próprio e-mail pelo portal. Origem: RN-14, RN-17, CMP-02.
 
 #### Scenario: Paciente com conta
 - **WHEN** a Recepção altera o e-mail de Ana, que tem conta vinculada, para "ana.souza@exemplo.com"
@@ -74,6 +74,10 @@ Quando Administrador ou Recepção altera o e-mail de um paciente (API-14), o si
 - **WHEN** existe conta confirmada e pendente "outro@exemplo.com" e a Recepção altera para esse e-mail o paciente com CPF 123.456.789-00, que não tem conta
 - **THEN** a conta fica vinculada a esse paciente e deixa de ter cadastro pendente
 
+#### Scenario: Cadastro novo com e-mail de conta pendente
+- **WHEN** existe a conta confirmada e pendente "bruno@exemplo.com" e a Recepção cadastra um paciente com esse e-mail
+- **THEN** a conta fica vinculada ao novo paciente e deixa de ter cadastro pendente
+
 #### Scenario: Novo e-mail usado por outra conta
-- **WHEN** o novo e-mail pertence a uma conta vinculada a outro paciente, a uma conta de usuário interno, ou a qualquer outra conta quando o paciente editado já tem conta
+- **WHEN** o paciente editado já tem conta e o novo e-mail pertence a outra conta
 - **THEN** a resposta é 409 com code `paciente.email_duplicado` e nada é alterado

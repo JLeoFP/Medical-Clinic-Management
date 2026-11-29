@@ -33,6 +33,9 @@ public static class ConfiguracaoApi
         /// <summary>Apenas Médico.</summary>
         public const string Medico = "Medico";
 
+        /// <summary>Apenas Paciente (portal).</summary>
+        public const string Paciente = "Paciente";
+
         /// <summary>Administrador ou Recepção.</summary>
         public const string AdministradorOuRecepcao = "AdministradorOuRecepcao";
 
@@ -70,7 +73,7 @@ public static class ConfiguracaoApi
             .AddPolicy(Policies.Administrador, p => p.RequireRole("Administrador"))
             .AddPolicy(Policies.Medico, p => p.RequireRole("Medico"))
             .AddPolicy(Policies.Recepcao, p => p.RequireRole("Recepcao"))
-            .AddPolicy("Paciente", p => p.RequireRole("Paciente"))
+            .AddPolicy(Policies.Paciente, p => p.RequireRole("Paciente"))
             .AddPolicy(Policies.AdministradorOuRecepcao, p => p.RequireRole("Administrador", "Recepcao"))
             .AddPolicy(Policies.HorariosLivres, p => p.RequireRole("Administrador", "Recepcao", "Paciente"))
             .AddPolicy(Policies.Interno, p => p.RequireRole("Administrador", "Medico", "Recepcao"))

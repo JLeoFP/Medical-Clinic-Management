@@ -118,7 +118,8 @@ public sealed class GestaoAcesso(UserManager<Usuario> usuarios, ClinicaDbContext
         return usuario is not null && !await usuarios.IsInRoleAsync(usuario, Perfil.Paciente) ? usuario : null;
     }
 
-    private Task<int> RevogarSessoesAsync(Guid usuarioId, CancellationToken ct) =>
+    /// <summary>Revoga todas as sessões abertas do usuário.</summary>
+    public Task<int> RevogarSessoesAsync(Guid usuarioId, CancellationToken ct) =>
         db.Sessoes.Where(s => s.UsuarioId == usuarioId && s.RevogadaEm == null)
             .ExecuteUpdateAsync(s => s.SetProperty(x => x.RevogadaEm, relogio.GetUtcNow()), ct);
 }
