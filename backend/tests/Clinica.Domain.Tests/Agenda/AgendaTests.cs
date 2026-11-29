@@ -49,6 +49,27 @@ public sealed class TurnoTests
     }
 
     [TestMethod]
+    public void Antecedencia_exata_e_aceita_e_um_minuto_antes_e_recusado()
+    {
+        var t = Novo(); // começa em Agora + 72 h
+
+        t.ExigirAntecedencia(Agora.AddHours(48), 24); // exatamente 24 h
+        var ex = Should.Throw<DomainException>(() => t.ExigirAntecedencia(Agora.AddHours(48).AddMinutes(1), 24));
+
+        ex.Codigo.ShouldBe("turno.antecedencia_insuficiente");
+        ex.Message.ShouldContain("clínica");
+    }
+
+    [TestMethod]
+    public void Antecedencia_zero_so_recusa_turno_ja_iniciado()
+    {
+        var t = Novo();
+
+        t.ExigirAntecedencia(Inicio, 0);
+        Should.Throw<DomainException>(() => t.ExigirAntecedencia(Inicio.AddMinutes(1), 0));
+    }
+
+    [TestMethod]
     public void Atendido_registra_evento()
     {
         var t = Novo();

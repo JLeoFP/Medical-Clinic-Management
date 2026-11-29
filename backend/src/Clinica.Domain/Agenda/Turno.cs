@@ -135,6 +135,18 @@ public sealed class Turno : AggregateRoot, IAuditavel
         Registrar(new TurnoAtendido(Id, PacienteId, MedicoId, agora));
     }
 
+    /// <summary>Exige que o início atual esteja a pelo menos <paramref name="horas"/> de <paramref name="agora"/> (RN-08); o limite é inclusivo.</summary>
+    /// <exception cref="DomainException"><c>turno.antecedencia_insuficiente</c> quando falta menos que a antecedência mínima.</exception>
+    public void ExigirAntecedencia(DateTimeOffset agora, int horas)
+    {
+        if (Inicio - agora < TimeSpan.FromHours(horas))
+        {
+            throw new DomainException(
+                "turno.antecedencia_insuficiente",
+                $"Só é possível alterar o turno com {horas} h de antecedência. Entre em contato com a clínica.");
+        }
+    }
+
     private void DefinirHorario(DateTimeOffset inicio, int duracaoMin) =>
         (Inicio, Fim) = (inicio.ToUniversalTime(), inicio.ToUniversalTime().AddMinutes(duracaoMin));
 
