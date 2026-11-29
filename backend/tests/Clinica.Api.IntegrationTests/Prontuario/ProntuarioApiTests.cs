@@ -78,7 +78,7 @@ public sealed class CenarioProntuario : IAsyncDisposable
 public sealed class RegistroDeEvolucaoTests
 {
     [TestMethod]
-    public async Task Evolucao_simples_devolve_201_e_entra_na_historia_com_contrato_reservado()
+    public async Task Evolucao_simples_devolve_201_e_entra_na_historia_com_o_controle_criado()
     {
         await using var c = await CenarioProntuario.IniciarAsync();
 
@@ -93,7 +93,7 @@ public sealed class RegistroDeEvolucaoTests
 
         r.StatusCode.ShouldBe(HttpStatusCode.Created);
         var corpo = await Navegador.JsonAsync(r);
-        corpo.GetProperty("controle").ValueKind.ShouldBe(JsonValueKind.Null);
+        corpo.GetProperty("controle").GetProperty("dataPrevista").GetString().ShouldBe("2027-05-18");
         corpo.GetProperty("sugestaoAgendamento").ValueKind.ShouldBe(JsonValueKind.Null);
         var lista = await c.ListarAsync(c.DrA);
         lista.Length.ShouldBe(1);

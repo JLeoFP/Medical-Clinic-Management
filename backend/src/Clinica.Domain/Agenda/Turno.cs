@@ -34,7 +34,9 @@ public enum OrigemTurno
 /// <param name="MedicoId">Médico do turno.</param>
 /// <param name="Inicio">Início (UTC).</param>
 /// <param name="OcorridoEm">Instante UTC do evento.</param>
-public sealed record TurnoAgendado(Guid TurnoId, Guid PacienteId, Guid MedicoId, DateTimeOffset Inicio, DateTimeOffset OcorridoEm) : IDomainEvent;
+/// <param name="ControleId">Controle futuro que a Recepção quer vincular ao turno (opcional, RF-13).</param>
+public sealed record TurnoAgendado(
+    Guid TurnoId, Guid PacienteId, Guid MedicoId, DateTimeOffset Inicio, DateTimeOffset OcorridoEm, Guid? ControleId = null) : IDomainEvent;
 
 /// <summary>Evento: turno cancelado (mesma transação, antes do commit).</summary>
 /// <param name="TurnoId">Turno cancelado.</param>
@@ -97,11 +99,14 @@ public sealed class Turno : AggregateRoot, IAuditavel
     /// <param name="duracaoMin">Duração da faixa da agenda, em minutos.</param>
     /// <param name="origem">Canal de marcação.</param>
     /// <param name="agora">Instante atual (UTC).</param>
-    public Turno(Guid pacienteId, Guid medicoId, Guid tipoAtendimentoId, DateTimeOffset inicio, int duracaoMin, OrigemTurno origem, DateTimeOffset agora)
+    /// <param name="controleId">Controle futuro a vincular, quando a Recepção o informa; só viaja no evento, o turno não o guarda.</param>
+    public Turno(
+        Guid pacienteId, Guid medicoId, Guid tipoAtendimentoId, DateTimeOffset inicio, int duracaoMin, OrigemTurno origem, DateTimeOffset agora,
+        Guid? controleId = null)
     {
         (PacienteId, MedicoId, TipoAtendimentoId, Origem, Status) = (pacienteId, medicoId, tipoAtendimentoId, origem, StatusTurno.Agendado);
         DefinirHorario(inicio, duracaoMin);
-        Registrar(new TurnoAgendado(Id, PacienteId, MedicoId, Inicio, agora));
+        Registrar(new TurnoAgendado(Id, PacienteId, MedicoId, Inicio, agora, controleId));
     }
 
     /// <summary>Move o mesmo turno para outro horário (mantém o vínculo com o controle da 1d).</summary>

@@ -1,4 +1,5 @@
 using Clinica.Application.Common;
+using Clinica.Application.Controles;
 using Clinica.Domain.Pacientes;
 using FluentValidation;
 using MediatR;
@@ -22,17 +23,17 @@ namespace Clinica.Application.Pacientes;
 /// <param name="Numero">Número.</param>
 /// <param name="Complemento">Complemento.</param>
 /// <param name="OrigemCadastro">Recepcao ou Portal.</param>
-/// <param name="ProximoControle">Reservado para a change 1d (controles futuros); sempre nulo até lá.</param>
+/// <param name="ProximoControle">Controle ativo mais próximo (data e status), sem conteúdo clínico.</param>
 /// <param name="Versao">Versão para controle de concorrência (<c>xmin</c>); releia após gravar.</param>
 public sealed record PacienteFichaDto(
     Guid Id, string Nome, string Sobrenome, string Sexo, DateOnly DataNascimento, int Idade, string Cpf, string Email,
     string Telefone, string? TelefoneFamiliar, string? ObraSocial, string Bairro, string Logradouro, string Numero,
-    string? Complemento, string OrigemCadastro, DateOnly? ProximoControle, uint Versao)
+    string? Complemento, string OrigemCadastro, ProximoControlePacienteDto? ProximoControle, uint Versao)
 {
-    internal static PacienteFichaDto De(Paciente p, DateOnly hoje) => new(
+    internal static PacienteFichaDto De(Paciente p, DateOnly hoje, ProximoControlePacienteDto? proximoControle = null) => new(
         p.Id, p.Nome, p.Sobrenome, p.Sexo.ToString(), p.DataNascimento, p.IdadeEm(hoje), p.Cpf, p.Email, p.Telefone,
         p.TelefoneFamiliar, p.ObraSocial, p.Bairro, p.Logradouro, p.Numero, p.Complemento, p.OrigemCadastro.ToString(),
-        ProximoControle: null, p.Versao);
+        proximoControle, p.Versao);
 }
 
 /// <summary>Item da busca (API-11).</summary>
@@ -208,7 +209,7 @@ public sealed record EditarPacienteCommand : DadosPaciente, ICommand<PacienteFic
 public sealed class EditarPacienteValidator(RelogioClinica relogio) : DadosPacienteValidator<EditarPacienteCommand>(relogio);
 
 /// <summary>Aplica a edição com controle de versão; a sincronização da conta do portal entra na Fase 2 (RN-17).</summary>
-public sealed class EditarPacienteHandler(IPacientes pacientes, RelogioClinica relogio) : IRequestHandler<EditarPacienteCommand, PacienteFichaDto>
+public sealed class EditarPacienteHandler(IPacientes pacientes, IControles controles, RelogioClinica relogio) : IRequestHandler<EditarPacienteCommand, PacienteFichaDto>
 {
     /// <inheritdoc />
     public async Task<PacienteFichaDto> Handle(EditarPacienteCommand r, CancellationToken ct)
@@ -217,7 +218,7 @@ public sealed class EditarPacienteHandler(IPacientes pacientes, RelogioClinica r
         await PacienteMapeamento.GarantirUnicidadeAsync(pacientes, r, r.Id, ct);
         pacientes.InformarVersao(paciente, r.Versao);
         PacienteMapeamento.Aplicar(paciente, r, relogio.Hoje);
-        return PacienteFichaDto.De(paciente, relogio.Hoje);
+        return PacienteFichaDto.De(paciente, relogio.Hoje, await controles.ProximoDoPacienteAsync(paciente.Id, ct));
     }
 }
 
@@ -275,9 +276,12 @@ public sealed record ObterFichaPacienteQuery(Guid Id) : IQuery<PacienteFichaDto>
 }
 
 /// <summary>Monta a ficha com a idade do dia.</summary>
-public sealed class ObterFichaPacienteHandler(IPacientes pacientes, RelogioClinica relogio) : IRequestHandler<ObterFichaPacienteQuery, PacienteFichaDto>
+public sealed class ObterFichaPacienteHandler(IPacientes pacientes, IControles controles, RelogioClinica relogio)
+    : IRequestHandler<ObterFichaPacienteQuery, PacienteFichaDto>
 {
     /// <inheritdoc />
     public async Task<PacienteFichaDto> Handle(ObterFichaPacienteQuery r, CancellationToken ct) =>
-        PacienteFichaDto.De(await pacientes.ObterAsync(r.Id, ct) ?? throw new NaoEncontradoException("Paciente não encontrado."), relogio.Hoje);
+        PacienteFichaDto.De(
+            await pacientes.ObterAsync(r.Id, ct) ?? throw new NaoEncontradoException("Paciente não encontrado."),
+            relogio.Hoje, await controles.ProximoDoPacienteAsync(r.Id, ct));
 }
