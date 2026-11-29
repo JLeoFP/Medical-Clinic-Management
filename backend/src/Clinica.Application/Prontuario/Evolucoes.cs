@@ -1,7 +1,9 @@
 using Clinica.Application.Agenda;
 using Clinica.Application.Cadastros;
 using Clinica.Application.Common;
+using Clinica.Application.Controles;
 using Clinica.Application.Pacientes;
+using Clinica.Domain.Controles;
 using Clinica.Domain.Prontuario;
 using Clinica.Domain.Shared;
 using FluentValidation;
@@ -24,14 +26,11 @@ public sealed record EvolucaoDto(
     Guid Id, Guid? TurnoId, DateTimeOffset DataAtendimento, Guid MedicoId, string MedicoNome,
     string Motivo, string? Observacoes, string? Medicamentos, string? Indicacoes, uint Versao);
 
-/// <summary>
-/// Resposta da API-16. <c>Controle</c> e <c>SugestaoAgendamento</c> já fazem parte do contrato, mas só são
-/// preenchidos pela change <c>controles-futuros</c> (por ora sempre nulos).
-/// </summary>
+/// <summary>Resposta da API-16 e da correção.</summary>
 /// <param name="Id">Evolução criada.</param>
-/// <param name="Controle">Próximo controle (reservado).</param>
-/// <param name="SugestaoAgendamento">Sugestão de horário (reservada).</param>
-public sealed record EvolucaoRegistradaDto(Guid Id, object? Controle = null, object? SugestaoAgendamento = null);
+/// <param name="Controle">Próximo controle criado, quando indicado.</param>
+/// <param name="SugestaoAgendamento">Até 5 horários livres do médico quando o controle nasce na janela; nulo se não nasce.</param>
+public sealed record EvolucaoRegistradaDto(Guid Id, ControleCriadoDto? Controle = null, IReadOnlyList<DateTimeOffset>? SugestaoAgendamento = null);
 
 /// <summary>Persistência de evoluções; as alterações são gravadas pela transação do comando.</summary>
 public interface IEvolucoes
@@ -79,20 +78,49 @@ public sealed class ConteudoEvolucaoValidator<T> : AbstractValidator<T> where T 
     }
 }
 
-/// <summary>API-16: registra uma evolução do médico da sessão; o <c>proximoControle</c> do contrato é tratado em <c>controles-futuros</c>.</summary>
+/// <summary>API-16: registra uma evolução do médico da sessão e, se indicado, o próximo controle (RF-07).</summary>
 /// <param name="PacienteId">Paciente (vem da rota).</param>
 /// <param name="TurnoId">Turno <c>Agendado</c> do mesmo paciente e médico, opcional.</param>
 /// <param name="Motivo">Motivo da consulta (obrigatório).</param>
 /// <param name="Observacoes">Observações clínicas.</param>
 /// <param name="Medicamentos">Medicamentos prescritos.</param>
 /// <param name="Indicacoes">Indicações ao paciente.</param>
+/// <param name="ProximoControle">Próximo controle (prazo ou data aproximada), opcional.</param>
 public sealed record RegistrarEvolucaoCommand(
-    Guid PacienteId, Guid? TurnoId, string? Motivo, string? Observacoes, string? Medicamentos, string? Indicacoes)
+    Guid PacienteId, Guid? TurnoId, string? Motivo, string? Observacoes, string? Medicamentos, string? Indicacoes, ProximoControleDto? ProximoControle = null)
     : ICommand<EvolucaoRegistradaDto>, IConteudoEvolucao;
+
+/// <summary>Valida <c>proximoControle</c>: exatamente uma forma (prazo ou data), quantidade de 1 a 60 e data não passada.</summary>
+public sealed class ProximoControleValidator : AbstractValidator<RegistrarEvolucaoCommand>
+{
+    /// <summary>Cria o validador.</summary>
+    public ProximoControleValidator(RelogioClinica relogio) =>
+        RuleFor(x => x.ProximoControle).Custom((p, ctx) =>
+        {
+            if (p is null)
+            {
+                return;
+            }
+
+            var temPrazo = p.Quantidade is not null || p.Unidade is not null;
+            if (temPrazo == (p.DataAproximada is not null))
+            {
+                ctx.AddFailure("Informe o prazo (quantidade e unidade) ou a data aproximada, e não os dois.");
+            }
+            else if (temPrazo && (p.Quantidade is not (>= PrazoControle.Minimo and <= PrazoControle.Maximo) || p.Prazo is null))
+            {
+                ctx.AddFailure($"Informe a quantidade de {PrazoControle.Minimo} a {PrazoControle.Maximo} e a unidade (Semanas ou Meses).");
+            }
+            else if (p.DataAproximada is { } d && d < relogio.Hoje)
+            {
+                ctx.AddFailure("A data aproximada não pode estar no passado.");
+            }
+        });
+}
 
 /// <summary>Grava a evolução e, havendo turno, marca-o como atendido na mesma transação.</summary>
 public sealed class RegistrarEvolucaoHandler(
-    IPacientes pacientes, IMedicos medicos, ITurnos turnos, IEvolucoes evolucoes, IUsuarioAtual atual, RelogioClinica relogio)
+    IPacientes pacientes, IMedicos medicos, ITurnos turnos, IEvolucoes evolucoes, CriadorDeControle criador, IUsuarioAtual atual, RelogioClinica relogio)
     : IRequestHandler<RegistrarEvolucaoCommand, EvolucaoRegistradaDto>
 {
     /// <inheritdoc />
@@ -107,7 +135,13 @@ public sealed class RegistrarEvolucaoHandler(
 
         var evolucao = new Evolucao(r.PacienteId, medico.Id, turno, r.Motivo!, r.Observacoes, r.Medicamentos, r.Indicacoes, relogio.AgoraUtc);
         evolucoes.Adicionar(evolucao);
-        return new EvolucaoRegistradaDto(evolucao.Id);
+        if (r.ProximoControle is null)
+        {
+            return new EvolucaoRegistradaDto(evolucao.Id);
+        }
+
+        var (controle, sugestao) = await criador.CriarAsync(r.PacienteId, medico.Id, evolucao.Id, r.ProximoControle, ct);
+        return new EvolucaoRegistradaDto(evolucao.Id, controle, sugestao);
     }
 }
 

@@ -27,6 +27,8 @@ public static class DependencyInjection
         // Validador genérico não é descoberto pelo scan do assembly.
         servicos.AddTransient<IValidator<Prontuario.RegistrarEvolucaoCommand>, Prontuario.ConteudoEvolucaoValidator<Prontuario.RegistrarEvolucaoCommand>>();
         servicos.AddTransient<IValidator<Prontuario.CorrigirEvolucaoCommand>, Prontuario.ConteudoEvolucaoValidator<Prontuario.CorrigirEvolucaoCommand>>();
+        servicos.AddScoped<Controles.SugestorHorarios>();
+        servicos.AddScoped<Controles.CriadorDeControle>();
         servicos.AddSingleton(TimeProvider.System);
         servicos.AddSingleton<RelogioClinica>();
         return servicos;

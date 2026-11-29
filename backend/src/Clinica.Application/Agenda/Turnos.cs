@@ -93,7 +93,9 @@ public sealed class ObterHorariosLivresHandler(IMedicos medicos, ITurnos turnos,
 /// <param name="MedicoId">Médico.</param>
 /// <param name="TipoAtendimentoId">Tipo de atendimento.</param>
 /// <param name="Inicio">Início, com deslocamento (use o valor devolvido pela API-28).</param>
-public sealed record MarcarTurnoCommand(Guid PacienteId, Guid MedicoId, Guid TipoAtendimentoId, DateTimeOffset Inicio) : ICommand<TurnoResumoDto>;
+/// <param name="ControleId">Controle futuro a vincular (opcional); sem ele, vale o controle elegível mais antigo do paciente e médico.</param>
+public sealed record MarcarTurnoCommand(Guid PacienteId, Guid MedicoId, Guid TipoAtendimentoId, DateTimeOffset Inicio, Guid? ControleId = null)
+    : ICommand<TurnoResumoDto>;
 
 /// <summary>Valida o formato da marcação.</summary>
 public sealed class MarcarTurnoValidator : AbstractValidator<MarcarTurnoCommand>
@@ -136,7 +138,7 @@ public sealed class MarcarTurnoHandler(
             throw new ConflitoException("turno.horario_ocupado", "O horário já está ocupado para este médico.");
         }
 
-        var turno = new Turno(r.PacienteId, r.MedicoId, r.TipoAtendimentoId, r.Inicio, duracao, OrigemTurno.Recepcao, relogio.AgoraUtc);
+        var turno = new Turno(r.PacienteId, r.MedicoId, r.TipoAtendimentoId, r.Inicio, duracao, OrigemTurno.Recepcao, relogio.AgoraUtc, r.ControleId);
         turnos.Adicionar(turno);
         return TurnoResumoDto.De(turno);
     }

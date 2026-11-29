@@ -5,6 +5,7 @@ using Clinica.Application.Common;
 using Clinica.Infrastructure;
 using Clinica.Infrastructure.Persistence;
 using Clinica.Infrastructure.Seed;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Serilog;
 using Serilog.Formatting.Compact;
 
@@ -29,6 +30,13 @@ builder.Host.UseSerilog((contexto, servicos, configuracao) =>
 builder.Services.AddAplicacao(builder.Configuration["MediatR:LicenseKey"]);
 builder.Services.AddInfraestrutura();
 builder.Services.AddApi();
+
+// Relógio deslocável só em Development, para o E2E avançar o tempo (TDD §17); nos demais ambientes o endpoint nem existe.
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddSingleton<RelogioDeslocavel>();
+    builder.Services.Replace(ServiceDescriptor.Singleton<TimeProvider>(sp => sp.GetRequiredService<RelogioDeslocavel>()));
+}
 
 var app = builder.Build();
 
@@ -73,6 +81,11 @@ api.MapCadastros();
 api.MapPacientes();
 api.MapTurnos();
 api.MapProntuario();
+api.MapControles();
+if (app.Environment.IsDevelopment())
+{
+    api.MapDev();
+}
 
 await SemearAdministradorAsync(app);
 await app.RunAsync();
