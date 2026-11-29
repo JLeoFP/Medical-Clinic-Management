@@ -131,7 +131,7 @@ public sealed class ListarEvolucoesHandler(IPacientes pacientes, IEvolucoes evol
     }
 }
 
-/// <summary>API-17: corrige uma evolução (não existe exclusão, DT-15).</summary>
+/// <summary>API-17: corrige uma evolução, somente a do próprio autor (não existe exclusão, DT-15).</summary>
 /// <param name="Id">Evolução (vem da rota).</param>
 /// <param name="Motivo">Motivo da consulta (obrigatório).</param>
 /// <param name="Observacoes">Observações clínicas.</param>
@@ -142,13 +142,24 @@ public sealed record CorrigirEvolucaoCommand(
     Guid Id, string? Motivo, string? Observacoes, string? Medicamentos, string? Indicacoes, uint Versao)
     : ICommand<EvolucaoRegistradaDto>, IConteudoEvolucao;
 
-/// <summary>Aplica a correção; o interceptor de auditoria grava as colunas alteradas (antes/depois).</summary>
-public sealed class CorrigirEvolucaoHandler(IEvolucoes evolucoes) : IRequestHandler<CorrigirEvolucaoCommand, EvolucaoRegistradaDto>
+/// <summary>
+/// Aplica a correção, negada (403 <c>evolucao.somente_autor</c>) a quem não é o médico autor; o interceptor de auditoria
+/// grava as colunas alteradas (antes/depois).
+/// </summary>
+public sealed class CorrigirEvolucaoHandler(IEvolucoes evolucoes, IMedicos medicos, IUsuarioAtual atual)
+    : IRequestHandler<CorrigirEvolucaoCommand, EvolucaoRegistradaDto>
 {
     /// <inheritdoc />
     public async Task<EvolucaoRegistradaDto> Handle(CorrigirEvolucaoCommand r, CancellationToken ct)
     {
+        var medico = await medicos.ObterPorUsuarioAsync(atual.Id ?? Guid.Empty, ct)
+            ?? throw new DomainException("medico.nao_cadastrado", "O usuário não possui cadastro de médico.");
         var evolucao = await evolucoes.ObterAsync(r.Id, ct) ?? throw new NaoEncontradoException("Evolução não encontrada.");
+        if (evolucao.MedicoId != medico.Id)
+        {
+            throw new ProibidoException("evolucao.somente_autor", "Somente o médico autor pode corrigir esta evolução.");
+        }
+
         evolucoes.InformarVersao(evolucao, r.Versao);
         evolucao.Corrigir(r.Motivo!, r.Observacoes, r.Medicamentos, r.Indicacoes);
         return new EvolucaoRegistradaDto(evolucao.Id);

@@ -299,9 +299,44 @@ public sealed class CorrecaoDeEvolucaoTests
         var versao = (await c.ListarAsync(c.DrA)).Single().GetProperty("versao").GetUInt32();
         (await c.DrA.EnviarAsync(HttpMethod.Put, $"/api/v1/evolucoes/{id}", new { motivo = "Ajuste", versao })).StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        (await c.DrB.EnviarAsync(HttpMethod.Put, $"/api/v1/evolucoes/{id}", new { motivo = "Outro", versao })).StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        (await c.DrA.EnviarAsync(HttpMethod.Put, $"/api/v1/evolucoes/{id}", new { motivo = "Outro", versao })).StatusCode.ShouldBe(HttpStatusCode.Conflict);
         (await c.DrA.EnviarAsync(HttpMethod.Put, $"/api/v1/evolucoes/{id}", new { motivo = "", versao })).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         (await c.DrA.EnviarAsync(HttpMethod.Put, $"/api/v1/evolucoes/{Guid.NewGuid()}", new { motivo = "x", versao = 1 })).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [TestMethod]
+    public async Task Somente_o_autor_corrige_a_evolucao_e_a_de_outro_medico_fica_intacta()
+    {
+        await using var c = await CenarioProntuario.IniciarAsync();
+        var id = await c.RegistrarOkAsync(c.DrA, "Consulta", "obs do Dr. A");
+        var versao = (await c.ListarAsync(c.DrA)).Single().GetProperty("versao").GetUInt32();
+
+        var r = await c.DrB.EnviarAsync(HttpMethod.Put, $"/api/v1/evolucoes/{id}", new { motivo = "Adulterado", observacoes = "obs do Dr. B", versao });
+
+        r.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        (await CenarioAgenda.CodigoAsync(r)).ShouldBe("evolucao.somente_autor");
+        var atual = (await c.ListarAsync(c.DrB)).Single();
+        atual.GetProperty("motivo").GetString().ShouldBe("Consulta");
+        atual.GetProperty("observacoes").GetString().ShouldBe("obs do Dr. A");
+        (await c.Agenda.Base.Fabrica.ComoDonoAsync(db =>
+            db.Auditoria.CountAsync(a => a.Acao == AcaoAuditoria.Alteracao && a.Entidade == "Evolucao"))).ShouldBe(0);
+        (await c.DrA.EnviarAsync(HttpMethod.Put, $"/api/v1/evolucoes/{id}", new { motivo = "Consulta", observacoes = "corrigida pelo autor", versao }))
+            .StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+
+    [TestMethod]
+    public async Task Medico_sem_cadastro_nao_corrige_e_recebe_422()
+    {
+        await using var c = await CenarioProntuario.IniciarAsync();
+        var id = await c.RegistrarOkAsync(c.DrA, "Consulta");
+        await c.Agenda.Base.CriarUsuarioAsync("Medico", "semcadastro2@clinica.test");
+        var semCadastro = c.Agenda.Base.Fabrica.NovoNavegador();
+        (await semCadastro.EntrarAsync("semcadastro2@clinica.test", Cenario.Senha)).StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        var r = await semCadastro.EnviarAsync(HttpMethod.Put, $"/api/v1/evolucoes/{id}", new { motivo = "x", versao = 1 });
+
+        r.StatusCode.ShouldBe(HttpStatusCode.UnprocessableEntity);
+        (await CenarioAgenda.CodigoAsync(r)).ShouldBe("medico.nao_cadastrado");
     }
 
     [TestMethod]
