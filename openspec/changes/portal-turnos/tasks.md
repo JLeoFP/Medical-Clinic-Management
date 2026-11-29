@@ -6,7 +6,7 @@
 
 - [x] 1.1 Adicionar `Turno.ExigirAntecedencia(agora, horas)` (limite inclusivo `≥`, erro `turno.antecedencia_insuficiente` com orientação de contatar a clínica); testes unitários no limite exato, 1 minuto antes e com antecedência 0
 - [x] 1.2a Antes de refatorar, escrever testes de caracterização de API-30/API-31 que fixem o comportamento atual: médico inativo com horário ocupado → `turno.medico_inativo`; reprogramar para o horário que o turno já ocupa não dá 409 (`excetoId`); marcação com controle `NaJanela` do mesmo médico → controle `Agendado`; rodá-los verdes contra o código atual
-- [ ] 1.2 Extrair só a validação do novo horário (slot/janela/passado e ocupação com `excetoId`) para `ValidarNovoHorarioAsync(medico, inicio, excetoId)` e usá-la nos handlers de API-30/API-31, sem mover carga de entidades, checagem de ativos, `InformarVersao` nem transação; a `OrigemTurno` passa a ser informada na criação do turno; testes de 1.2a e os existentes de API-28 a API-32 verdes sem alteração
+- [x] 1.2 Extrair só a validação do novo horário (slot/janela/passado e ocupação com `excetoId`) para `ValidarNovoHorarioAsync(medico, inicio, excetoId)` e usá-la nos handlers de API-30/API-31, sem mover carga de entidades, checagem de ativos, `InformarVersao` nem transação; a `OrigemTurno` passa a ser informada na criação do turno; testes de 1.2a e os existentes de API-28 a API-32 verdes sem alteração
 - [ ] 1.3 Adicionar `IPacientes.ObterPorUsuarioAsync` e `ITurnos.ListarPorPacienteAsync` (com nomes de médico e tipo) na infraestrutura; testes de repositório/integração
 
 ## 2. API do portal (API-33 a API-36 e API-49)

@@ -29,6 +29,7 @@ public static class DependencyInjection
         servicos.AddTransient<IValidator<Prontuario.CorrigirEvolucaoCommand>, Prontuario.ConteudoEvolucaoValidator<Prontuario.CorrigirEvolucaoCommand>>();
         servicos.AddScoped<Controles.SugestorHorarios>();
         servicos.AddScoped<Controles.CriadorDeControle>();
+        servicos.AddScoped<Agenda.ValidadorHorarioTurno>();
         servicos.AddSingleton(TimeProvider.System);
         servicos.AddSingleton<RelogioClinica>();
         return servicos;

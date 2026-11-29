@@ -88,6 +88,28 @@ public sealed class ObterHorariosLivresHandler(IMedicos medicos, ITurnos turnos,
     }
 }
 
+/// <summary>Regras do novo horário compartilhadas por Recepção e portal (RF-17, RF-19): slot, janela, passado e ocupação.</summary>
+public sealed class ValidadorHorarioTurno(ITurnos turnos, IParametros parametros, RelogioClinica relogio)
+{
+    /// <summary>Valida o início contra a agenda do médico e a ocupação; devolve a duração da faixa em minutos.</summary>
+    /// <param name="medico">Médico com a agenda carregada.</param>
+    /// <param name="inicio">Início pedido, com deslocamento.</param>
+    /// <param name="excetoId">Turno que está sendo reprogramado (não conflita consigo mesmo); nulo na marcação.</param>
+    /// <param name="ct">Cancelamento.</param>
+    /// <exception cref="ConflitoException"><c>turno.horario_ocupado</c> quando outro turno ativo ocupa o horário.</exception>
+    public async Task<int> ValidarAsync(Medico medico, DateTimeOffset inicio, Guid? excetoId, CancellationToken ct)
+    {
+        var duracao = CalculadoraHorarios.ValidarMarcacao(
+            medico.Agenda, RelogioClinica.ParaLocal(inicio).DateTime, relogio.Agora.DateTime, (await parametros.ObterAsync(ct)).JanelaAgendaMeses);
+        if (await turnos.HorarioOcupadoAsync(medico.Id, inicio.ToUniversalTime(), excetoId, ct))
+        {
+            throw new ConflitoException("turno.horario_ocupado", "O horário já está ocupado para este médico.");
+        }
+
+        return duracao;
+    }
+}
+
 /// <summary>API-30: marca um turno (Administrador e Recepção).</summary>
 /// <param name="PacienteId">Paciente.</param>
 /// <param name="MedicoId">Médico.</param>
@@ -112,7 +134,7 @@ public sealed class MarcarTurnoValidator : AbstractValidator<MarcarTurnoCommand>
 
 /// <summary>Valida janela, grade e disponibilidade; a unicidade final é garantida pelo índice parcial (DT-14).</summary>
 public sealed class MarcarTurnoHandler(
-    IPacientes pacientes, IMedicos medicos, ITiposAtendimento tipos, ITurnos turnos, IParametros parametros, RelogioClinica relogio)
+    IPacientes pacientes, IMedicos medicos, ITiposAtendimento tipos, ITurnos turnos, ValidadorHorarioTurno validador, RelogioClinica relogio)
     : IRequestHandler<MarcarTurnoCommand, TurnoResumoDto>
 {
     /// <inheritdoc />
@@ -131,13 +153,7 @@ public sealed class MarcarTurnoHandler(
             throw new DomainException("turno.tipo_inativo", "O tipo de atendimento está inativo.");
         }
 
-        var duracao = CalculadoraHorarios.ValidarMarcacao(
-            medico.Agenda, RelogioClinica.ParaLocal(r.Inicio).DateTime, relogio.Agora.DateTime, (await parametros.ObterAsync(ct)).JanelaAgendaMeses);
-        if (await turnos.HorarioOcupadoAsync(r.MedicoId, r.Inicio.ToUniversalTime(), null, ct))
-        {
-            throw new ConflitoException("turno.horario_ocupado", "O horário já está ocupado para este médico.");
-        }
-
+        var duracao = await validador.ValidarAsync(medico, r.Inicio, null, ct);
         var turno = new Turno(r.PacienteId, r.MedicoId, r.TipoAtendimentoId, r.Inicio, duracao, OrigemTurno.Recepcao, relogio.AgoraUtc, r.ControleId);
         turnos.Adicionar(turno);
         return TurnoResumoDto.De(turno);
@@ -158,7 +174,7 @@ public sealed class ReprogramarTurnoValidator : AbstractValidator<ReprogramarTur
 }
 
 /// <summary>Aplica as mesmas regras da marcação; em conflito o turno original permanece (a transação desfaz tudo).</summary>
-public sealed class ReprogramarTurnoHandler(IMedicos medicos, ITurnos turnos, IParametros parametros, RelogioClinica relogio)
+public sealed class ReprogramarTurnoHandler(IMedicos medicos, ITurnos turnos, ValidadorHorarioTurno validador)
     : IRequestHandler<ReprogramarTurnoCommand, TurnoResumoDto>
 {
     /// <inheritdoc />
@@ -171,12 +187,7 @@ public sealed class ReprogramarTurnoHandler(IMedicos medicos, ITurnos turnos, IP
             throw new DomainException("turno.medico_inativo", "O médico está inativo.");
         }
 
-        var duracao = CalculadoraHorarios.ValidarMarcacao(
-            medico.Agenda, RelogioClinica.ParaLocal(r.Inicio).DateTime, relogio.Agora.DateTime, (await parametros.ObterAsync(ct)).JanelaAgendaMeses);
-        if (await turnos.HorarioOcupadoAsync(turno.MedicoId, r.Inicio.ToUniversalTime(), turno.Id, ct))
-        {
-            throw new ConflitoException("turno.horario_ocupado", "O horário já está ocupado para este médico.");
-        }
+        var duracao = await validador.ValidarAsync(medico, r.Inicio, turno.Id, ct);
 
         turnos.InformarVersao(turno, r.Versao);
         turno.Reprogramar(r.Inicio, duracao);
