@@ -9,7 +9,17 @@ namespace Clinica.Api.Endpoints;
 /// <param name="Senha">Senha.</param>
 public sealed record LoginRequisicao(string Email, string Senha);
 
-/// <summary>API-01 a API-03: login, restauração de sessão e logout.</summary>
+/// <summary>Corpo de API-04.</summary>
+/// <param name="Email">E-mail da conta.</param>
+public sealed record EsqueciSenhaRequisicao(string Email);
+
+/// <summary>Corpo de API-05.</summary>
+/// <param name="UsuarioId">Conta do link (<c>u</c>).</param>
+/// <param name="Token">Token do link.</param>
+/// <param name="NovaSenha">Nova senha.</param>
+public sealed record RedefinirSenhaRequisicao(Guid UsuarioId, string Token, string NovaSenha);
+
+/// <summary>API-01 a API-05: login, restauração de sessão, logout e recuperação de senha.</summary>
 public static class AuthEndpoints
 {
     /// <summary>Mapeia <c>/auth</c> no grupo da API.</summary>
@@ -31,6 +41,18 @@ public static class AuthEndpoints
             ValidacaoAntiforgeryFilter.EmitirToken(http, af);
             return usuario is null ? Results.NoContent() : Results.Ok(usuario);
         }).AllowAnonymous();
+
+        grupo.MapPost("/esqueci-senha", async (EsqueciSenhaRequisicao corpo, ISender mediador, CancellationToken ct) =>
+        {
+            await mediador.Send(new SolicitarRecuperacaoSenhaCommand(corpo.Email), ct);
+            return Results.Accepted(value: new SolicitacaoAceitaDto(MensagensRecuperacao.Solicitada));
+        }).AllowAnonymous().RequireRateLimiting(ConfiguracaoApi.PoliticaLimiteAcesso);
+
+        grupo.MapPost("/redefinir-senha", async (RedefinirSenhaRequisicao corpo, ISender mediador, CancellationToken ct) =>
+        {
+            await mediador.Send(new RedefinirSenhaCommand(corpo.UsuarioId, corpo.Token, corpo.NovaSenha), ct);
+            return Results.NoContent();
+        }).AllowAnonymous().RequireRateLimiting(ConfiguracaoApi.PoliticaLimiteAcesso);
 
         grupo.MapPost("/logout", async (ISender mediador, IAntiforgery af, HttpContext http, CancellationToken ct) =>
         {
