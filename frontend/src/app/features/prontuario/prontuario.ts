@@ -8,13 +8,24 @@ import { Aviso } from '../../shared/ui/aviso';
 import { Botao } from '../../shared/ui/botao';
 import { Campo } from '../../shared/ui/campo';
 import { focarPrimeiroErro } from '../../shared/ui/foco';
-import { formatarData, horaDe } from '../agenda/datas';
+import { formatarData, hojeIso, horaDe } from '../agenda/datas';
+import { rotuloStatus } from '../controles/controles.api';
 import { PacientesApi } from '../pacientes/pacientes.api';
 import { CorrecaoEvolucao } from './correcao-evolucao';
-import { ProntuarioStore } from './prontuario.api';
+import { EvolucaoRegistrada, ProntuarioStore, ProximoControle } from './prontuario.api';
 
 const CAMPOS = ['motivo', 'observacoes', 'medicamentos', 'indicacoes'] as const;
-const VAZIO = { turnoId: '', motivo: '', observacoes: '', medicamentos: '', indicacoes: '' };
+const VAZIO = {
+  turnoId: '',
+  motivo: '',
+  observacoes: '',
+  medicamentos: '',
+  indicacoes: '',
+  controle: 'nenhum',
+  quantidade: '',
+  unidade: 'Meses',
+  dataAproximada: '',
+};
 const opcional = (v: string) => (v.trim() === '' ? null : v.trim());
 
 /** Prontuário do paciente (`/app/pacientes/:id/prontuario`): história clínica e nova evolução; só o Médico (RF-04 a RF-06). */
@@ -134,8 +145,73 @@ const opcional = (v: string) => (v.trim() === '' ? null : v.trim());
           class="rounded-campo border border-borda p-2"
         ></textarea>
       </app-campo>
+      <fieldset class="flex flex-col gap-3">
+        <legend class="font-medium">Próximo controle</legend>
+        <app-campo para="controle" rotulo="Indicar próximo controle?" [erros]="erroControle() ? [erroControle()!] : []">
+          <select
+            id="controle"
+            [formField]="formulario.controle"
+            aria-describedby="controle-erro"
+            class="rounded-campo border border-borda p-2"
+          >
+            <option value="nenhum">Sem próximo controle</option>
+            <option value="prazo">Em um prazo (semanas ou meses)</option>
+            <option value="data">Em uma data aproximada</option>
+          </select>
+        </app-campo>
+        @if (formulario.controle().value() === 'prazo') {
+          <div class="flex flex-wrap gap-3">
+            <app-campo para="quantidade" rotulo="Quantidade (1 a 60)">
+              <input
+                id="quantidade"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                [formField]="formulario.quantidade"
+                class="w-24 rounded-campo border border-borda p-2"
+              />
+            </app-campo>
+            <app-campo para="unidade" rotulo="Unidade">
+              <select id="unidade" [formField]="formulario.unidade" class="rounded-campo border border-borda p-2">
+                <option value="Semanas">Semanas</option>
+                <option value="Meses">Meses</option>
+              </select>
+            </app-campo>
+          </div>
+        }
+        @if (formulario.controle().value() === 'data') {
+          <app-campo para="dataAproximada" rotulo="Data aproximada">
+            <input
+              id="dataAproximada"
+              type="date"
+              [formField]="formulario.dataAproximada"
+              class="rounded-campo border border-borda p-2"
+            />
+          </app-campo>
+        }
+      </fieldset>
       <app-aviso [mensagem]="erroGeral()" />
       <app-aviso tipo="sucesso" [mensagem]="sucesso()" />
+      @if (registrada(); as r) {
+        @if (r.controle; as c) {
+          <section aria-labelledby="titulo-controle" class="rounded-campo border border-borda bg-superficie p-3">
+            <h3 id="titulo-controle" class="font-medium">Próximo controle registrado</h3>
+            <p>Previsto para {{ data(c.dataPrevista) }} · {{ rotuloStatus(c.status) }}</p>
+            @if (r.sugestaoAgendamento !== null) {
+              @if (r.sugestaoAgendamento.length === 0) {
+                <p>Não há horários livres na janela da agenda; a Recepção entrará em contato.</p>
+              } @else {
+                <p class="mt-1">Sugestão de horários para a Recepção marcar:</p>
+                <ul class="list-disc pl-5">
+                  @for (h of r.sugestaoAgendamento; track h) {
+                    <li>{{ data(h.slice(0, 10)) }} às {{ horaDe(h) }}</li>
+                  }
+                </ul>
+              }
+            }
+          </section>
+        }
+      }
       <div><app-botao tipo="submit" [carregando]="formulario().submitting()">Registrar evolução</app-botao></div>
     </form>
   `,
@@ -153,6 +229,12 @@ export class Prontuario implements OnInit {
   protected readonly nome = signal('');
   protected readonly erroGeral = signal<string | null>(null);
   protected readonly sucesso = signal<string | null>(null);
+  /** Erro do bloco "Próximo controle" (validação local ou `proximoControle` da API). */
+  protected readonly erroControle = signal<string | null>(null);
+  /** Resposta do último registro, com o controle criado e a sugestão de horários. */
+  protected readonly registrada = signal<EvolucaoRegistrada | null>(null);
+  protected readonly rotuloStatus = rotuloStatus;
+  protected readonly data = formatarData;
   /** Evolução em correção (uma por vez). */
   protected readonly editandoId = signal<string | null>(null);
   protected readonly horaDe = horaDe;
@@ -163,20 +245,33 @@ export class Prontuario implements OnInit {
     submission: {
       action: async (campo) => {
         this.erroGeral.set(null);
+        this.erroControle.set(null);
         this.sucesso.set(null);
+        this.registrada.set(null);
         const v = campo().value();
+        const proximo = this.proximoControle(v);
+        if (proximo === 'invalido') {
+          this.focarErro();
+          return undefined;
+        }
+
         try {
-          await this.store.registrar(this.id(), this.auth.usuario()?.medicoId ?? null, {
-            turnoId: opcional(v.turnoId),
-            motivo: v.motivo.trim(),
-            observacoes: opcional(v.observacoes),
-            medicamentos: opcional(v.medicamentos),
-            indicacoes: opcional(v.indicacoes),
-          });
+          this.registrada.set(
+            await this.store.registrar(this.id(), this.auth.usuario()?.medicoId ?? null, {
+              turnoId: opcional(v.turnoId),
+              motivo: v.motivo.trim(),
+              observacoes: opcional(v.observacoes),
+              medicamentos: opcional(v.medicamentos),
+              indicacoes: opcional(v.indicacoes),
+              proximoControle: proximo,
+            }),
+          );
         } catch (e) {
           const erro = e instanceof ErroApi ? e : new ErroApi(0, null, 'Ocorreu um erro inesperado. Tente novamente.');
           const porCampo = errosDeCampo(erro, CAMPOS, { 'evolucao.turno_invalido': 'turnoId' });
-          if (porCampo.length === 0) this.erroGeral.set(erro.message);
+          const doControle = erro.erros['proximoControle']?.[0];
+          if (doControle) this.erroControle.set(doControle);
+          else if (porCampo.length === 0) this.erroGeral.set(erro.message);
           this.focarErro();
           return porCampo.length > 0
             ? porCampo.map((x) => ({
@@ -200,6 +295,26 @@ export class Prontuario implements OnInit {
       .then((p) => this.nome.set(`${p.nome} ${p.sobrenome}`))
       .catch(() => undefined); // o nome é só contexto; a falha relevante aparece na história
     await Promise.all([this.store.carregar(this.id(), this.auth.usuario()?.medicoId ?? null), carregarNome]);
+  }
+
+  /** Monta o `proximoControle` do formulário; `'invalido'` quando a validação local falha (a mensagem fica em `erroControle`). */
+  private proximoControle(v: typeof VAZIO): ProximoControle | null | 'invalido' {
+    if (v.controle === 'prazo') {
+      const quantidade = Number(v.quantidade);
+      if (!Number.isInteger(quantidade) || quantidade < 1 || quantidade > 60) {
+        this.erroControle.set('Informe a quantidade do prazo, de 1 a 60.');
+        return 'invalido';
+      }
+      return { quantidade, unidade: v.unidade === 'Semanas' ? 'Semanas' : 'Meses', dataAproximada: null };
+    }
+    if (v.controle === 'data') {
+      if (!v.dataAproximada || v.dataAproximada < hojeIso()) {
+        this.erroControle.set('Informe uma data aproximada de hoje em diante.');
+        return 'invalido';
+      }
+      return { quantidade: null, unidade: null, dataAproximada: v.dataAproximada };
+    }
+    return null;
   }
 
   /** Só o médico autor corrige a própria evolução (a API reaplica a regra). */
