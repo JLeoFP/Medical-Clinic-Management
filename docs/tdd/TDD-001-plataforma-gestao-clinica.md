@@ -2027,6 +2027,22 @@ Não há backup automático (DT-43): o RNF-08 foi removido do PRD e o ambiente c
 
 > Notas: `inicio`/`fim` trafegam com o deslocamento da clínica (`-03:00`) e são gravados em UTC; o horário livre devolvido pela API-28 é reenviado como está na marcação. A `versao` (`xmin`) só vale na leitura e é exigida na reprogramação. Mudar a agenda do médico não move turnos já marcados. A API-28 aceita também o perfil Paciente (policy `HorariosLivres`) para o portal da Fase 2.
 
+### 21.5 Incremento 1d-i concluído (change `prontuario`)
+
+| Requisito | Entregue no incremento 1d-i | Testes |
+|---|---|---|
+| RF-04 | `Evolucao` (`IAuditavel`, sem exclusão) com motivo obrigatório, observações, medicamentos e indicações; registro (API-16) pelo médico da sessão e correção (API-17) com `versao` (`xmin`); a correção não tem interface na SPA neste incremento | Unit de domínio; integração (evolução simples, motivo vazio → 400, Médico sem cadastro → 422 `medico.nao_cadastrado`, versão antiga → 409, inexistente → 404) |
+| RF-04 / DT-14 | Evolução vinculada a turno `Agendado` do mesmo paciente e médico marca o turno `Atendido` na mesma transação (evento `TurnoAtendido`); `ux_evolucoes_turno` impede segunda evolução; falha → 422 `evolucao.turno_invalido` sem gravar nada | Unit (outro paciente/médico, turno atendido ou cancelado); integração (vínculo, segunda evolução rejeitada, turno de outro médico/paciente/inexistente) |
+| RF-05 / HU-04 | Leitura da história (API-15) por qualquer Médico, em ordem cronológica e com o autor; lista vazia → 200 | Integração (Dr. B lê o que o Dr. A registrou) |
+| RF-06 / RN-07 / RNF-01 | Policy `ConteudoClinico` nos três endpoints: Administrador, Recepção e Paciente → 403, sem login → 401; nenhuma resposta de ficha, busca ou turnos carrega campo clínico | Integração (cada célula ❌ da matriz §13.2; busca textual de campos e conteúdo nas respostas da Recepção) |
+| RNF-03 / DT-19 | `Evolucao` é `IAuditavel` (correção com `dados_antes`/`dados_depois` só das colunas alteradas); `ListarEvolucoesQuery` é `[AuditarLeitura("Evolucao")]` com `paciente_id` | Integração de auditoria |
+| DT-28 | O conteúdo clínico não aparece nos logs | Integração (sink em memória) |
+| RNF-04 | `/app/pacientes/:id/prontuario` (história + formulário em Signal Forms, vínculo opcional com os turnos de hoje) só para o Médico; `/app/inicio` do Médico lista os turnos do dia (API-29) | Vitest (guard sem chamar a API, store, história, formulário, erros por campo, início) |
+
+**Contrato da API-16 (para a 1d-ii):** o corpo atual aceita `turnoId`, `motivo`, `observacoes`, `medicamentos` e `indicacoes`; o campo `proximoControle` do contrato (§10.3) é ignorado até a `controles-futuros` implementá-lo. A resposta `201` já devolve `{ id, controle: null, sugestaoAgendamento: null }`; a 1d-ii preenche `controle` e `sugestaoAgendamento` sem mudar nomes nem o status.
+
+> Notas: a sessão (API-01/02) passou a devolver `medicoId` para o Médico (antes sempre `null`), usado pelo início da SPA. `data_atendimento` é o instante do registro; a data-base do controle segue a DT-51. A correção sobrescreve o conteúdo (sem versionamento próprio no MVP); o histórico fica na auditoria.
+
 ## 22. Roadmap de implementação
 
 > Ordem de construção derivada do plano de entregas do PRD (§14) e das dependências técnicas entre componentes. As fases não têm datas: o prazo depende do calendário do TCC. A única restrição temporal é a **Fase 5**, que deve começar perto da defesa por causa da validade dos créditos do AWS Free plan (RT-02, DT-41). Cada incremento pode virar um change do OpenSpec (`/opsx:propose <nome>`).
