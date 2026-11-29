@@ -3,12 +3,13 @@ import { RouterLink } from '@angular/router';
 import { AuthStore } from '../../core/auth/auth.store';
 import { Aviso } from '../../shared/ui/aviso';
 import { hojeIso, horaDe } from '../agenda/datas';
+import { ListaTrabalho } from '../controles/lista-trabalho';
 import { mensagem, Turno, TurnosApi } from '../agenda/turnos.api';
 
-/** Página inicial: para o Médico, os turnos de hoje com acesso direto ao prontuário; os demais perfis veem só o título. */
+/** Página inicial: o Médico vê os turnos de hoje com acesso ao prontuário; a Recepção, a lista de trabalho de controles; os demais, só o título. */
 @Component({
   selector: 'app-inicio',
-  imports: [RouterLink, Aviso],
+  imports: [RouterLink, Aviso, ListaTrabalho],
   template: `
     <h1 class="text-2xl font-semibold">Início</h1>
     @if (medicoId()) {
@@ -41,6 +42,9 @@ import { mensagem, Turno, TurnosApi } from '../agenda/turnos.api';
         }
       </section>
     }
+    @if (ehRecepcao()) {
+      <div class="mt-4"><app-lista-trabalho /></div>
+    }
   `,
 })
 export class Inicio implements OnInit {
@@ -48,6 +52,7 @@ export class Inicio implements OnInit {
   private readonly auth = inject(AuthStore);
 
   protected readonly medicoId = computed(() => this.auth.usuario()?.medicoId ?? null);
+  protected readonly ehRecepcao = computed(() => (this.auth.usuario()?.perfis ?? []).includes('Recepcao'));
   protected readonly turnos = signal<Turno[]>([]);
   protected readonly carregando = signal(false);
   protected readonly erro = signal<string | null>(null);

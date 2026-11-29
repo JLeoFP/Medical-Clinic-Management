@@ -32,8 +32,8 @@ export interface PacienteFicha {
   numero: string;
   complemento: string | null;
   origemCadastro: string;
-  /** Reservado para o incremento 1d; sempre nulo até lá. */
-  proximoControle: string | null;
+  /** Controle ativo mais próximo (data e status), sem conteúdo clínico; nulo quando não há. */
+  proximoControle: { dataPrevista: string; status: string } | null;
   versao: number;
 }
 

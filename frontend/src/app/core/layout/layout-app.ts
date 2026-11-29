@@ -15,6 +15,8 @@ export interface ItemNavegacao {
 export const NAVEGACAO: readonly ItemNavegacao[] = [
   { rota: '/app/pacientes', rotulo: 'Pacientes', perfis: ['Administrador', 'Medico', 'Recepcao'] },
   { rota: '/app/agenda', rotulo: 'Agenda', perfis: ['Administrador', 'Medico', 'Recepcao'] },
+  { rota: '/app/controles', rotulo: 'Controles', perfis: ['Administrador', 'Recepcao'] },
+  { rota: '/app/controles/todos', rotulo: 'Todos os controles', perfis: ['Administrador', 'Medico', 'Recepcao'] },
   { rota: '/app/admin/usuarios', rotulo: 'Usuários', perfis: ['Administrador'] },
   { rota: '/app/admin/medicos', rotulo: 'Médicos', perfis: ['Administrador'] },
   { rota: '/app/admin/tipos-atendimento', rotulo: 'Tipos de atendimento', perfis: ['Administrador'] },

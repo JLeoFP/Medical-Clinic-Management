@@ -331,6 +331,19 @@ describe('ficha do paciente', () => {
     expect(texto).not.toMatch(/evolu|prontu|diagn/i);
   });
 
+  it('mostra a data e o status do próximo controle, sem conteúdo clínico', async () => {
+    provedores(['Recepcao'], {
+      obter: vi
+        .fn()
+        .mockResolvedValue({ ...ficha, proximoControle: { dataPrevista: '2027-05-18', status: 'NaJanela' } }),
+    });
+    const f = TestBed.createComponent(FichaPaciente);
+    f.componentRef.setInput('id', 'p1');
+    await f.whenStable();
+
+    expect((f.nativeElement as HTMLElement).textContent).toContain('18/05/2027 · Na janela');
+  });
+
   it('Recepção vê o botão de edição e Médico não', async () => {
     expect(await abrir(['Recepcao'])).toContain('Editar dados');
     TestBed.resetTestingModule();

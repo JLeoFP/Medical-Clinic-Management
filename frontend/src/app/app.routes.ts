@@ -26,6 +26,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/agenda/agenda').then((m) => m.Agenda),
       },
       {
+        path: 'controles',
+        canMatch: [algumPerfilGuard('Administrador', 'Medico', 'Recepcao')],
+        loadChildren: () => import('./features/controles/controles.routes').then((m) => m.controlesRoutes),
+      },
+      {
         path: 'admin',
         canMatch: [administradorGuard],
         loadChildren: () => import('./features/admin/admin.routes').then((m) => m.adminRoutes),
