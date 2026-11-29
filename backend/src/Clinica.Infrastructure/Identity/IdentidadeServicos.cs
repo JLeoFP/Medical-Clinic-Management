@@ -53,7 +53,8 @@ public sealed class SenhaComLetraEDigitoValidator : IPasswordValidator<Usuario>
 public sealed class ServicoAutenticacao(
     UserManager<Usuario> usuarios,
     SignInManager<Usuario> entrada,
-    IHttpContextAccessor http) : IServicoAutenticacao
+    IHttpContextAccessor http,
+    ClinicaDbContext db) : IServicoAutenticacao
 {
     /// <inheritdoc />
     public async Task<UsuarioSessaoDto?> EntrarAsync(string email, string senha, CancellationToken ct)
@@ -84,8 +85,11 @@ public sealed class ServicoAutenticacao(
         return usuario is { Ativo: true } ? await ParaDtoAsync(usuario) : null;
     }
 
-    private async Task<UsuarioSessaoDto> ParaDtoAsync(Usuario u) =>
-        new(u.Id, u.Nome, [.. await usuarios.GetRolesAsync(u)], PacienteId: null, MedicoId: null,
+    private async Task<UsuarioSessaoDto> ParaDtoAsync(Usuario u)
+    {
+        var medicoId = await db.Medicos.AsNoTracking().Where(m => m.UsuarioId == u.Id).Select(m => (Guid?)m.Id).FirstOrDefaultAsync();
+        return new(u.Id, u.Nome, [.. await usuarios.GetRolesAsync(u)], PacienteId: null, MedicoId: medicoId,
             CadastroPendente: false, u.TrocaSenhaObrigatoria);
+    }
 }
 

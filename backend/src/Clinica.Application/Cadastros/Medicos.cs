@@ -36,6 +36,9 @@ public interface IMedicos
     /// <summary>Obtém o médico rastreado, opcionalmente com a agenda.</summary>
     Task<Medico?> ObterAsync(Guid id, bool comAgenda, CancellationToken ct);
 
+    /// <summary>Obtém o médico vinculado ao usuário (sem rastreamento), se houver.</summary>
+    Task<Medico?> ObterPorUsuarioAsync(Guid usuarioId, CancellationToken ct);
+
     /// <summary>Marca o médico para inserção.</summary>
     void Adicionar(Medico medico);
 
