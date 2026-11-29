@@ -31,6 +31,9 @@ public static class ConfiguracaoApi
         /// <summary>Administrador ou Recepção.</summary>
         public const string AdministradorOuRecepcao = "AdministradorOuRecepcao";
 
+        /// <summary>Administrador, Recepção ou Paciente (horários livres, API-28).</summary>
+        public const string HorariosLivres = "HorariosLivres";
+
         /// <summary>Administrador, Médico ou Recepção.</summary>
         public const string Interno = "Interno";
 
@@ -64,6 +67,7 @@ public static class ConfiguracaoApi
             .AddPolicy(Policies.Recepcao, p => p.RequireRole("Recepcao"))
             .AddPolicy("Paciente", p => p.RequireRole("Paciente"))
             .AddPolicy(Policies.AdministradorOuRecepcao, p => p.RequireRole("Administrador", "Recepcao"))
+            .AddPolicy(Policies.HorariosLivres, p => p.RequireRole("Administrador", "Recepcao", "Paciente"))
             .AddPolicy(Policies.Interno, p => p.RequireRole("Administrador", "Medico", "Recepcao"))
             .AddPolicy(Policies.ConteudoClinico, p => p.RequireRole("Medico"));
 
@@ -132,6 +136,7 @@ public sealed class TratadorDeExcecoes(IProblemDetailsService problemas, ILogger
     {
         not null when indice.Contains("pacientes", StringComparison.Ordinal) && indice.Contains("cpf", StringComparison.Ordinal) => "paciente.cpf_duplicado",
         not null when indice.Contains("pacientes", StringComparison.Ordinal) && indice.Contains("email", StringComparison.Ordinal) => "paciente.email_duplicado",
+        not null when indice.Contains("turnos_medico_inicio", StringComparison.Ordinal) => "turno.horario_ocupado",
         _ => "concorrencia.conflito",
     };
 

@@ -1,7 +1,9 @@
 using System.Text.Json;
 using Clinica.Application.Common;
 using Clinica.Domain.Auditoria;
+using Clinica.Domain.Shared;
 using Clinica.Infrastructure.Persistence;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -95,8 +97,11 @@ public sealed class AuditoriaServico(IDbContextFactory<ClinicaDbContext> fabrica
     }
 }
 
-/// <summary>Transação única por command (DT-02).</summary>
-public sealed class TransacaoEf(ClinicaDbContext db) : ITransacao
+/// <summary>
+/// Transação única por command (DT-02). Depois de gravar, publica os eventos de domínio das raízes rastreadas
+/// (MediatR) ainda dentro da transação e antes do commit: falha em qualquer handler desfaz tudo (DT-50).
+/// </summary>
+public sealed class TransacaoEf(ClinicaDbContext db, IPublisher publicador) : ITransacao
 {
     /// <inheritdoc />
     public async Task<T> ExecutarAsync<T>(Func<Task<T>> acao, CancellationToken ct)
@@ -104,7 +109,24 @@ public sealed class TransacaoEf(ClinicaDbContext db) : ITransacao
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         var resultado = await acao();
         await db.SaveChangesAsync(ct);
+        await DespacharEventosAsync(ct);
         await tx.CommitAsync(ct);
         return resultado;
+    }
+
+    private async Task DespacharEventosAsync(CancellationToken ct)
+    {
+        // Handlers podem alterar agregados e levantar novos eventos; repete até não restar nenhum.
+        while (db.ChangeTracker.Entries<AggregateRoot>().Select(e => e.Entity).Where(r => r.EventosDeDominio.Count > 0).ToList() is { Count: > 0 } raizes)
+        {
+            var eventos = raizes.SelectMany(r => r.EventosDeDominio).ToList();
+            raizes.ForEach(r => r.LimparEventos());
+            foreach (var evento in eventos)
+            {
+                await publicador.Publish(EventoPublicado.De(evento), ct);
+            }
+
+            await db.SaveChangesAsync(ct);
+        }
     }
 }

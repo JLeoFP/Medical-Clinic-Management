@@ -71,6 +71,7 @@ var api = app.MapGroup("/api/v1").AddEndpointFilter<ValidacaoAntiforgeryFilter>(
 api.MapAuth();
 api.MapCadastros();
 api.MapPacientes();
+api.MapTurnos();
 
 await SemearAdministradorAsync(app);
 await app.RunAsync();
