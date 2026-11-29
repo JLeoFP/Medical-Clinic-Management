@@ -96,6 +96,7 @@ public sealed class SmtpEmailSender(IOptions<OpcoesSmtp> smtp, IOptions<OpcoesPo
     public Task EnviarRedefinicaoAsync(string destinatario, Guid usuarioId, string token, CancellationToken ct) =>
         EnviarAsync(destinatario, "redefinição de senha", ModelosEmail.Redefinicao(ModelosEmail.LinkRedefinicao(portal.Value.UrlBase, usuarioId, token)), ct);
 
+    // shortcut: o envio é síncrono, então o tempo de resposta de API-04/API-06 pode revelar se o e-mail existe; enfileirar o envio se a sondagem virar risco (TDD §23).
     private async Task EnviarAsync(string destinatario, string tipo, MensagemEmail mensagem, CancellationToken ct)
     {
         var o = smtp.Value;
