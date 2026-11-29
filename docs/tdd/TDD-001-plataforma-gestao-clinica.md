@@ -626,17 +626,17 @@ Legenda de perfis: **Adm** Administrador, **Med** Médico, **Rec** Recepção, *
 | ID | Método | Rota (`/api/v1` …) | Descrição | Perfis autorizados | Requisitos |
 |---|---|---|---|---|---|
 | API-01 | POST | `/auth/login` | Login; cria a sessão, define o cookie de sessão e um novo token anti-CSRF; retorna os dados do usuário | Anon | RF-21, RF-36 |
-| API-02 | GET | `/auth/sessao` | Retorna o usuário da sessão (id, nome, perfis, `pacienteId`/`medicoId`, `cadastroPendente`) ou 204 se não houver sessão; sempre emite o cookie `__Host-XSRF-TOKEN` | Anon | RF-36, RNF-02 |
+| API-02 | GET | `/auth/sessao` | Retorna o usuário da sessão (id, nome, e-mail, perfis, `pacienteId`/`medicoId`, `cadastroPendente`) ou 204 se não houver sessão; sempre emite o cookie `__Host-XSRF-TOKEN` | Anon | RF-36, RNF-02 |
 | API-03 | POST | `/auth/logout` | Revoga a sessão atual, remove o cookie e emite novo token anti-CSRF | Autenticado | RNF-02 |
-| API-04 | POST | `/auth/esqueci-senha` | Envia e-mail de redefinição (resposta sempre 202) | Anon | RF-24 |
-| API-05 | POST | `/auth/redefinir-senha` | Redefine senha com token | Anon | RF-24 |
+| API-04 | POST | `/auth/esqueci-senha` | Envia e-mail de redefinição, só para conta ativa e confirmada (resposta sempre 202) | Anon | RF-24 |
+| API-05 | POST | `/auth/redefinir-senha` | Redefine senha com `usuarioId`, `token` e `novaSenha`; revoga as sessões da conta | Anon | RF-24 |
 | API-06 | POST | `/portal/cadastro` | Recebe e-mail e senha; cria conta não confirmada e envia link de confirmação, ou envia aviso "você já possui conta" (resposta sempre 202) | Anon | RF-21, RN-13, RN-14 |
 | API-07 | GET | `/usuarios` | Lista usuários internos | Adm | RF-37 |
 | API-08 | POST | `/usuarios` | Cria usuário interno com perfil | Adm | RF-36, RF-37 |
 | API-09 | PUT | `/usuarios/{id}` | Edita usuário/perfil | Adm | RF-37 |
 | API-10 | POST | `/usuarios/{id}/desativar` | Desativa usuário e revoga suas sessões | Adm | RF-37 |
 | API-11 | GET | `/pacientes?busca=` | Busca por nome, sobrenome ou CPF | Adm, Med, Rec | RF-03 |
-| API-12 | POST | `/pacientes` | Cadastra paciente | Adm, Rec | RF-01, RF-02, RF-02a |
+| API-12 | POST | `/pacientes` | Cadastra paciente; vincula a conta do portal confirmada e pendente que usa o mesmo e-mail (RN-14) | Adm, Rec | RF-01, RF-02, RF-02a |
 | API-13 | GET | `/pacientes/{id}` | Ficha (dados, idade, próximo controle) | Adm, Med, Rec | RF-01, RF-02a, HU-04 |
 | API-14 | PUT | `/pacientes/{id}` | Edita paciente; alteração de e-mail sincroniza a conta do portal (CMP-02) | Adm, Rec | RF-01, RF-02, RN-17 |
 | API-15 | GET | `/pacientes/{id}/evolucoes` | Prontuário em ordem cronológica | Med | RF-05, RF-06 |
@@ -1770,6 +1770,8 @@ Não há backup automático (DT-43): o RNF-08 foi removido do PRD e o ambiente c
 - CPF duplicado no autocadastro → mensagem genérica orientando procurar a recepção (RF-02, RN-16).
 - Alteração de e-mail apenas pela Recepção, sincronizando a conta (RN-17, CMP-02).
 - Rate limiting nos endpoints de cadastro e confirmação (DT-22).
+- Novo cadastro com o e-mail de uma conta **ainda não confirmada** substitui a senha pela última informada e reenvia a confirmação: assim, quem se cadastrou primeiro com o e-mail de outra pessoa não mantém uma senha conhecida depois que o dono confirmar (pré-sequestro da conta). A troca de senha muda o security stamp e invalida os links anteriores.
+- Conta não confirmada não recebe link de redefinição (API-04) e não faz login; o caminho dela é o link de confirmação.
 
 **Justificativa:** cumpre RN-13 a RN-17 sem regras de comparação de dados pessoais e usa apenas recursos nativos do Identity.
 
@@ -2067,6 +2069,27 @@ Não há backup automático (DT-43): o RNF-08 foi removido do PRD e o ambiente c
 
 > Notas: a lista de trabalho é global (todos os médicos); a SPA da Recepção não filtra por médico no MVP. A Recepção não escolhe o `controleId` na SPA (o vínculo automático cobre o fluxo do PRD §9.2); o campo existe na API para o portal da Fase 2. O E2E fluxo 1 avança o relógio compartilhado do ambiente `Development` e o devolve ao horário real ao terminar.
 
+### 21.7 Incremento 2a concluído (change `portal-conta-acesso`)
+
+| Requisito | Entregue no incremento 2a | Testes |
+|---|---|---|
+| RF-21 / RN-13 / DT-44 | API-06: e-mail e senha, sempre 202 com o mesmo corpo; conta nova, conta não confirmada (a senha passa a ser a última informada, links antigos invalidados) e conta confirmada ("você já possui conta") são indistinguíveis na resposta; política de senha validada antes de consultar o e-mail | Integração HU-11 (corpos 202 idênticos, senha fraca → 400 igual para e-mail novo e existente, conta não confirmada assume a última senha) |
+| RF-21 / RN-14 | API-47: confirma o e-mail (link de 24 h) e vincula a conta ao paciente de mesmo e-mail sem conta; sem esse paciente, `cadastroPendente: true`; link inválido ou vencido → 400 `portal.link_invalido`; login de Paciente exige e-mail confirmado (mesmo 401 das credenciais inválidas) | Integração HU-11 (Ana vinculada, Bruno pendente, token inválido, conta inexistente, link vencido, login sem confirmação) |
+| RF-21 / RN-16 | API-48: cria o paciente com origem `Portal` e o e-mail **da sessão** (o corpo não decide); CPF ou e-mail já cadastrados → 422 `portal.cadastro_nao_concluido` genérico; conta já vinculada → 409 `portal.cadastro_ja_concluido`; perfis internos → 403 | Integração HU-11 (autocadastro, CPF duplicado genérico, 409, 403/401, 400 por campo) |
+| RN-14 / RN-17 / CMP-02 | API-12 e API-14 chamam `IContasPortal.SincronizarContaAsync` na transação: e-mail alterado troca o login da conta vinculada e revoga suas sessões (409 `paciente.email_duplicado` se outra conta o usa); sem conta, vincula a conta confirmada e pendente com o mesmo e-mail | Integração HU-11 (CPF já cadastrado com outro e-mail → Recepção troca o e-mail → vínculo; cadastro novo com e-mail pendente; e-mail de outra conta → 409) |
+| RF-24 / RN-15 | API-04 (sempre 202; só envia para conta ativa e confirmada) e API-05 (link de 1 h e uso único; revoga sessões, zera bloqueio e a troca obrigatória); senha fraca não consome o link | Integração HU-11 (link vencido, reuso, sessão revogada, bloqueio encerrado, token de outra conta, senha fraca); E2E (recuperação) |
+| DT-24 / CMP-11 | `IEmailSender` com `SmtpEmailSender` (MailKit 5.0, timeout de 10 s; falha só vira log, sem token nem destinatário); Mailpit no docker-compose; `Smtp:*` e `Portal:UrlBase` por configuração | Unit (links, falha de conexão, SMTP desligado); envio real verificado no Mailpit; E2E |
+| DT-22 | Política `acesso` (janela fixa por IP; `Seguranca:LimiteAcesso:Permitidas` = 10 e `JanelaSegundos` = 60 por padrão) em API-01, API-04, API-05, API-06 e API-47 → 429 `seguranca.limite_excedido` com `Retry-After`; tentativas barradas não contam para o bloqueio da conta | Integração (429 no login, `AccessFailedCount` só das tentativas executadas, endpoints fora da política) |
+| RNF-05 / RNF-09 | Área `/portal` lazy e mobile-first (`LayoutPortal`), guards por perfil (Paciente ↔ `/portal`, internos ↔ `/app`), login que leva ao início de cada perfil, `returnUrl` só dentro da área; telas públicas `/recuperar-senha` e `/redefinir-senha` | Vitest (guards, destino do login, telas); E2E fluxo 2 (conta) em 360 px sem rolagem horizontal |
+
+**Contrato da sessão (API-01/API-02):** `UsuarioSessaoDto` ganha `email` (aditivo). Para Paciente com cadastro vinculado, `nome` é o do cadastro (`nome sobrenome`) e `pacienteId` é preenchido; sem vínculo, `pacienteId` é `null`, `cadastroPendente` é `true` e `nome` é a parte local do e-mail.
+
+**Contratos de erro novos:** `portal.link_invalido` (400, API-47), `auth.link_invalido` (400, API-05), `portal.cadastro_nao_concluido` (422), `portal.cadastro_ja_concluido` (409), `seguranca.limite_excedido` (429), `paciente.conta_ja_vinculada` (422, regra de domínio).
+
+**Configuração:** `Smtp:{Host,Porta,Usuario,Senha,Remetente,UsarTls,TimeoutSegundos}` (sem `Host` nenhum e-mail sai, com aviso no log), `Portal:UrlBase` e `Seguranca:LimiteAcesso:{Permitidas,JanelaSegundos}`. O `docker-compose.yml` aponta para o Mailpit e sobe o limite para 1000, porque o E2E entra muitas vezes pelo mesmo IP.
+
+> Notas: o Identity mede a validade dos tokens com o relógio do sistema (não com o `TimeProvider`), então os testes de link vencido encurtam o `TokenLifespan` para 1 s e as validades de 1 h e 24 h são verificadas pela configuração (`TokensContaTests`). O passo da HU-11 "ela vê no portal os turnos marcados pela clínica" fecha no incremento 2b (`portal-turnos`), junto com o E2E fluxo 2 completo.
+
 ## 22. Roadmap de implementação
 
 > Ordem de construção derivada do plano de entregas do PRD (§14) e das dependências técnicas entre componentes. As fases não têm datas: o prazo depende do calendário do TCC. A única restrição temporal é a **Fase 5**, que deve começar perto da defesa por causa da validade dos créditos do AWS Free plan (RT-02, DT-41). Cada incremento pode virar um change do OpenSpec (`/opsx:propose <nome>`).
@@ -2185,6 +2208,8 @@ Dividida em cinco incrementos (o 1d do plano original foi dividido em 1d-i e 1d-
 | Fuso/data incorretos nas regras de janela e caixa | Média | Alto | `RelogioClinica` centralizado; testes com datas do PRD e virada de dia |
 | `<input type="date">` exibe a data no formato do idioma do navegador, fora de DD/MM/AAAA (RNF-09) | Baixa | Baixo | Navegadores da clínica em pt-BR; se necessário, trocar por campo de texto com máscara como controle customizado do Signal Forms (DT-46, DT-47) |
 | DTOs do frontend divergem da API (cliente manual, DT-10) | Média | Baixo | Revisão do OpenAPI no PR; E2E nos fluxos críticos |
+| Dívida: o tempo de resposta de API-04 e API-06 pode revelar se o e-mail existe (o envio do e-mail é síncrono) | Baixa | Baixo | Rate limiting por IP (DT-22) limita a sondagem; se necessário, enfileirar o envio e responder antes (`shortcut` em `SmtpEmailSender`/`ContasPortal`) |
+| Dívida: o rate limiting por IP atrás do CloudFront veria o IP do proxy | Média | Médio | Configurar `ForwardedHeaders` na Fase 4/5 antes da implantação; até lá, o limite vale por IP direto (local e docker-compose) |
 | Dívida: sem homologação nem APM | — | Médio | Reavaliar após a v1.2 ou se houver uso real contínuo |
 
 ## 24. Suposições
