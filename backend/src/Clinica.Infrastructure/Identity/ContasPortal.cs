@@ -2,8 +2,6 @@ using Clinica.Application.Common;
 using Clinica.Application.Portal;
 using Clinica.Domain.Pacientes;
 using Clinica.Infrastructure.Persistence;
-using FluentValidation;
-using FluentValidation.Results;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,7 +17,7 @@ public sealed class ContasPortal(UserManager<Usuario> usuarios, ClinicaDbContext
     {
         var endereco = Domain.Pacientes.Email.Criar(emailBruto).Valor;
         // Antes de consultar o e-mail: a resposta de senha fraca não pode depender de ele existir (RN-13).
-        await ValidarSenhaAsync(senha, "Senha");
+        await PoliticaSenha.ValidarAsync(usuarios, senha, "Senha");
 
         var conta = await usuarios.FindByEmailAsync(endereco);
         var criadaAgora = false;
@@ -126,20 +124,5 @@ public sealed class ContasPortal(UserManager<Usuario> usuarios, ClinicaDbContext
         var existente = await usuarios.FindByEmailAsync(endereco)
             ?? throw new InvalidOperationException("Não foi possível criar nem localizar a conta do portal.");
         return (existente, false);
-    }
-
-    private async Task ValidarSenhaAsync(string senha, string campo)
-    {
-        var erros = new List<ValidationFailure>();
-        foreach (var validador in usuarios.PasswordValidators)
-        {
-            var resultado = await validador.ValidateAsync(usuarios, new Usuario(), senha);
-            erros.AddRange(resultado.Errors.Select(e => new ValidationFailure(campo, e.Description)));
-        }
-
-        if (erros.Count > 0)
-        {
-            throw new ValidationException(erros);
-        }
     }
 }

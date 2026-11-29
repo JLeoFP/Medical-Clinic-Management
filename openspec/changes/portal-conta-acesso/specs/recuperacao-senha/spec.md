@@ -21,6 +21,10 @@ O sistema SHALL aceitar, sem autenticação, um e-mail em `POST /api/v1/auth/esq
 - **WHEN** o e-mail pertence a um usuário desativado
 - **THEN** a resposta é 202 com o mesmo corpo e nenhum e-mail é enviado
 
+#### Scenario: Conta ainda não confirmada
+- **WHEN** o e-mail pertence a uma conta cujo e-mail ainda não foi confirmado
+- **THEN** a resposta é 202 com o mesmo corpo e nenhum e-mail é enviado, pois o caminho dessa conta é o link de confirmação
+
 ### Requirement: Redefinição por link de uso único
 O sistema SHALL redefinir a senha em `POST /api/v1/auth/redefinir-senha` (API-05) com o identificador e o token do link e a nova senha, que segue a política de senha. O link MUST valer 1 hora e MUST ser rejeitado após o primeiro uso. A redefinição SHALL revogar as sessões abertas e encerrar o bloqueio por falhas. Origem: RF-24, RN-15, DT-44, DT-45.
 

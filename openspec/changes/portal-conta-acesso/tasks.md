@@ -22,7 +22,7 @@
 
 ## 4. Recuperação de senha (API-04, API-05)
 
-- [ ] 4.1 Implementar API-04 (`POST /auth/esqueci-senha`, sempre 202) e API-05 (`POST /auth/redefinir-senha`, revoga sessões e zera lockout) com auditoria; testes de integração: e-mail ativo recebe link, e-mail inexistente e usuário desativado → mesmo 202 sem envio, redefinição válida (nova senha entra, antiga não), reuso → 400 `auth.link_invalido`, link com mais de 1 h → 400, sessão aberta → 401, senha fraca → 400 e link ainda válido
+- [x] 4.1 Implementar API-04 (`POST /auth/esqueci-senha`, sempre 202) e API-05 (`POST /auth/redefinir-senha`, revoga sessões e zera lockout) com auditoria; testes de integração: e-mail ativo recebe link, e-mail inexistente e usuário desativado → mesmo 202 sem envio, redefinição válida (nova senha entra, antiga não), reuso → 400 `auth.link_invalido`, link vencido → 400 (validade encurtada para 1 s, como em 2.2), conta não confirmada → 202 sem envio, sessão aberta → 401 e bloqueio por falhas encerrado, senha fraca → 400 e link ainda válido, token de outra conta → 400
 
 ## 5. Frontend do portal
 

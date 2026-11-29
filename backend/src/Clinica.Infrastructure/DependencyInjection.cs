@@ -87,6 +87,7 @@ public static class DependencyInjection
         servicos.AddOptions<OpcoesPortal>().BindConfiguration("Portal");
         servicos.AddScoped<IEmailSender, SmtpEmailSender>();
         servicos.AddScoped<IContasPortal, ContasPortal>();
+        servicos.AddScoped<IRecuperacaoSenha, RecuperacaoSenha>();
 
         servicos.AddHttpContextAccessor();
         servicos.AddScoped<IServicoAutenticacao, ServicoAutenticacao>();
