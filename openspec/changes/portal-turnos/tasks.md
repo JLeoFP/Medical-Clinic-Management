@@ -23,11 +23,11 @@
 - [x] 3.2 Criar `/portal/turnos` (próximos e anteriores, ações só quando `podeAlterar`, orientação de contato fora do prazo, cancelar com `DialogoService`) e atualizar `InicioPortal` (próximo turno e atalhos); testes Vitest incluindo a lista vazia e 422 de antecedência
 - [x] 3.3 Criar `/portal/turnos/novo` em passos (médico, tipo, data, horário, confirmação) com tratamento de 409 `turno.horario_ocupado` (recarrega horários) e de data sem horários; testes Vitest dos cenários de HU-06
 - [x] 3.4 Criar `/portal/turnos/:id/reprogramar` reutilizando o seletor de data/horário; testes Vitest dos cenários de HU-07
-- [ ] 3.5 Registrar as rotas lazy sob `LayoutPortal` com `autenticadoPortalGuard`, `pacienteGuard` e `cadastroCompletoGuard`; verificar foco, rótulos, `LiveAnnouncer` e ausência de rolagem horizontal em 360 px
+- [x] 3.5 Registrar as rotas lazy sob `LayoutPortal` com `autenticadoPortalGuard`, `pacienteGuard` e `cadastroCompletoGuard`; verificar foco, rótulos, `LiveAnnouncer` e ausência de rolagem horizontal em 360 px
 
 ## 4. E2E e rastreabilidade
 
-- [ ] 4.1 Escrever o E2E Playwright `portal-turnos.spec.ts` (**fluxo 2**, viewport 360 px): criar conta, confirmar pelo Mailpit, completar cadastro, marcar turno, vê-lo em "Meus turnos", reprogramar e cancelar; e a recusa de cancelar um turno a menos de 24 h
+- [x] 4.1 Escrever o E2E Playwright `portal-turnos.spec.ts` (**fluxo 2**, viewport 360 px): criar conta, confirmar pelo Mailpit, completar cadastro, marcar turno, vê-lo em "Meus turnos", reprogramar e cancelar; e a recusa de cancelar um turno a menos de 24 h
 - [ ] 4.2 Atualizar o TDD: API-49 na tabela de interfaces, contratos de API-33 a API-36, nota do incremento 2b em §22.4 e matriz §21 (RF-22, RF-23, RN-08, HU-06, HU-07, HU-11 → testes reais); conferir que nada contradiz o PRD
 - [ ] 4.3 Executar build, lint e todos os testes (backend, Vitest e E2E) verdes localmente e no CI; conferir os cenários Gherkin de HU-06, HU-07 e o passo "vê os turnos" da HU-11
 
