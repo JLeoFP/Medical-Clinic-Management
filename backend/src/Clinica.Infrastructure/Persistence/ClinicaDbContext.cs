@@ -5,6 +5,7 @@ using Clinica.Domain.Auditoria;
 using Clinica.Domain.Cadastros;
 using Clinica.Domain.Configuracao;
 using Clinica.Domain.Pacientes;
+using Clinica.Domain.Prontuario;
 using Clinica.Infrastructure.Identity;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
@@ -42,6 +43,9 @@ public sealed class ClinicaDbContext(DbContextOptions<ClinicaDbContext> opcoes)
 
     /// <summary>Turnos.</summary>
     public DbSet<Turno> Turnos => Set<Turno>();
+
+    /// <summary>Evoluções clínicas.</summary>
+    public DbSet<Evolucao> Evolucoes => Set<Evolucao>();
 
     /// <summary>Trilha de auditoria.</summary>
     public DbSet<RegistroAuditoria> Auditoria => Set<RegistroAuditoria>();
@@ -192,6 +196,25 @@ public sealed class ClinicaDbContext(DbContextOptions<ClinicaDbContext> opcoes)
             e.HasIndex(x => new { x.MedicoId, x.Inicio }).IsUnique().HasDatabaseName("ux_turnos_medico_inicio").HasFilter("status <> 'Cancelado'");
             e.HasIndex(x => new { x.PacienteId, x.Inicio });
             e.HasIndex(x => x.Inicio);
+        });
+
+        b.Entity<Evolucao>(e =>
+        {
+            e.ToTable("evolucoes");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Motivo).HasMaxLength(Evolucao.MotivoMaximo);
+            e.Property(x => x.Observacoes).HasMaxLength(Evolucao.TextoMaximo);
+            e.Property(x => x.Medicamentos).HasMaxLength(Evolucao.TextoMaximo);
+            e.Property(x => x.Indicacoes).HasMaxLength(Evolucao.TextoMaximo);
+            e.Property(x => x.Versao).HasColumnName("xmin").HasColumnType("xid").IsRowVersion();
+            e.Ignore(x => x.EventosDeDominio);
+            e.HasOne<Paciente>().WithMany().HasForeignKey(x => x.PacienteId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Medico>().WithMany().HasForeignKey(x => x.MedicoId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Turno>().WithMany().HasForeignKey(x => x.TurnoId).OnDelete(DeleteBehavior.Restrict);
+            // Uma evolução por turno (a unicidade ignora as evoluções sem turno).
+            e.HasIndex(x => x.TurnoId).IsUnique().HasDatabaseName("ux_evolucoes_turno");
+            e.HasIndex(x => new { x.PacienteId, x.DataAtendimento });
         });
 
         b.Entity<RegistroAuditoria>(e =>

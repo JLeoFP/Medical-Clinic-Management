@@ -29,8 +29,8 @@ public sealed class PersistenciaTests
         var tabelas = await EscalarAsync<long>(dono,
             "select count(*) from information_schema.tables where (table_schema, table_name) in " +
             "(('identidade','usuarios'),('identidade','perfis'),('identidade','usuarios_perfis'),('identidade','sessoes')," +
-            "('identidade','chaves_protecao_dados'),('clinica','parametros'),('clinica','auditoria'))");
-        tabelas.ShouldBe(7);
+            "('identidade','chaves_protecao_dados'),('clinica','parametros'),('clinica','auditoria'),('clinica','evolucoes'))");
+        tabelas.ShouldBe(8);
         (await EscalarAsync<long>(dono, "select count(*) from identidade.perfis")).ShouldBe(4);
         (await EscalarAsync<string>(dono, "select valor from clinica.parametros where chave = 'janela_agenda_meses'")).ShouldBe("2");
         (await EscalarAsync<string>(dono, "select valor from clinica.parametros where chave = 'desconto_dinheiro_percentual'")).ShouldBe("10");
