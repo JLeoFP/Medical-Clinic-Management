@@ -331,6 +331,131 @@ namespace Clinica.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Clinica.Domain.Controles.ControleFuturo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateOnly>("DataPrevista")
+                        .HasColumnType("date")
+                        .HasColumnName("data_prevista");
+
+                    b.Property<Guid?>("EvolucaoOrigemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("evolucao_origem_id");
+
+                    b.Property<Guid>("MedicoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("medico_id");
+
+                    b.Property<string>("MotivoCancelamento")
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)")
+                        .HasColumnName("motivo_cancelamento");
+
+                    b.Property<Guid>("PacienteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("paciente_id");
+
+                    b.Property<short?>("PrazoQuantidade")
+                        .HasColumnType("smallint")
+                        .HasColumnName("prazo_quantidade");
+
+                    b.Property<string>("PrazoUnidade")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("prazo_unidade");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid?>("TurnoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("turno_id");
+
+                    b.Property<uint>("Versao")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EvolucaoOrigemId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_controles_futuros_evolucao");
+
+                    b.HasIndex("PacienteId");
+
+                    b.HasIndex("TurnoId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_controles_futuros_turno");
+
+                    b.HasIndex("MedicoId", "Status");
+
+                    b.HasIndex("Status", "DataPrevista");
+
+                    b.ToTable("controles_futuros", "clinica", t =>
+                        {
+                            t.HasCheckConstraint("ck_controles_futuros_prazo_unidade", "prazo_unidade in ('Semanas','Meses')");
+
+                            t.HasCheckConstraint("ck_controles_futuros_status", "status in ('Pendente','NaJanela','Contatado','Agendado','Realizado','Cancelado')");
+                        });
+                });
+
+            modelBuilder.Entity("Clinica.Domain.Controles.TentativaContato", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Canal")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)")
+                        .HasColumnName("canal");
+
+                    b.Property<Guid>("ControleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("controle_id");
+
+                    b.Property<Guid>("FuncionarioId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("funcionario_id");
+
+                    b.Property<string>("Observacao")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("observacao");
+
+                    b.Property<DateTimeOffset>("RealizadaEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("realizada_em");
+
+                    b.Property<string>("Resultado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("resultado");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FuncionarioId");
+
+                    b.HasIndex("ControleId", "RealizadaEm");
+
+                    b.ToTable("tentativas_contato", "clinica", t =>
+                        {
+                            t.HasCheckConstraint("ck_tentativas_contato_canal", "canal in ('Telefone','WhatsApp','Email','Presencial')");
+
+                            t.HasCheckConstraint("ck_tentativas_contato_resultado", "resultado in ('Agendou','NaoAtendeu','RetornarDepois','NumeroInvalido','Recusou')");
+                        });
+                });
+
             modelBuilder.Entity("Clinica.Domain.Pacientes.Paciente", b =>
                 {
                     b.Property<Guid>("Id")
@@ -880,6 +1005,46 @@ namespace Clinica.Infrastructure.Persistence.Migrations
                     b.HasOne("Clinica.Infrastructure.Identity.Usuario", null)
                         .WithOne()
                         .HasForeignKey("Clinica.Domain.Cadastros.Medico", "UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Clinica.Domain.Controles.ControleFuturo", b =>
+                {
+                    b.HasOne("Clinica.Domain.Prontuario.Evolucao", null)
+                        .WithMany()
+                        .HasForeignKey("EvolucaoOrigemId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Clinica.Domain.Cadastros.Medico", null)
+                        .WithMany()
+                        .HasForeignKey("MedicoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Clinica.Domain.Pacientes.Paciente", null)
+                        .WithMany()
+                        .HasForeignKey("PacienteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Clinica.Domain.Agenda.Turno", null)
+                        .WithMany()
+                        .HasForeignKey("TurnoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Clinica.Domain.Controles.TentativaContato", b =>
+                {
+                    b.HasOne("Clinica.Domain.Controles.ControleFuturo", null)
+                        .WithMany()
+                        .HasForeignKey("ControleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Clinica.Infrastructure.Identity.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("FuncionarioId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

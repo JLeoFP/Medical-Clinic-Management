@@ -4,6 +4,7 @@ using Clinica.Domain.Agenda;
 using Clinica.Domain.Auditoria;
 using Clinica.Domain.Cadastros;
 using Clinica.Domain.Configuracao;
+using Clinica.Domain.Controles;
 using Clinica.Domain.Pacientes;
 using Clinica.Domain.Prontuario;
 using Clinica.Infrastructure.Identity;
@@ -46,6 +47,12 @@ public sealed class ClinicaDbContext(DbContextOptions<ClinicaDbContext> opcoes)
 
     /// <summary>Evoluções clínicas.</summary>
     public DbSet<Evolucao> Evolucoes => Set<Evolucao>();
+
+    /// <summary>Controles futuros.</summary>
+    public DbSet<ControleFuturo> Controles => Set<ControleFuturo>();
+
+    /// <summary>Tentativas de contato.</summary>
+    public DbSet<TentativaContato> TentativasContato => Set<TentativaContato>();
 
     /// <summary>Trilha de auditoria.</summary>
     public DbSet<RegistroAuditoria> Auditoria => Set<RegistroAuditoria>();
@@ -215,6 +222,49 @@ public sealed class ClinicaDbContext(DbContextOptions<ClinicaDbContext> opcoes)
             // Uma evolução por turno (a unicidade ignora as evoluções sem turno).
             e.HasIndex(x => x.TurnoId).IsUnique().HasDatabaseName("ux_evolucoes_turno");
             e.HasIndex(x => new { x.PacienteId, x.DataAtendimento });
+        });
+
+        b.Entity<ControleFuturo>(e =>
+        {
+            e.ToTable("controles_futuros", t =>
+            {
+                t.HasCheckConstraint("ck_controles_futuros_status", "status in ('Pendente','NaJanela','Contatado','Agendado','Realizado','Cancelado')");
+                t.HasCheckConstraint("ck_controles_futuros_prazo_unidade", "prazo_unidade in ('Semanas','Meses')");
+            });
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.PrazoQuantidade).HasColumnType("smallint");
+            e.Property(x => x.PrazoUnidade).HasConversion<string>().HasMaxLength(10);
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(12);
+            e.Property(x => x.MotivoCancelamento).HasMaxLength(ControleFuturo.MotivoMaximo);
+            e.Property(x => x.Versao).HasColumnName("xmin").HasColumnType("xid").IsRowVersion();
+            e.Ignore(x => x.EventosDeDominio);
+            e.HasOne<Paciente>().WithMany().HasForeignKey(x => x.PacienteId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Medico>().WithMany().HasForeignKey(x => x.MedicoId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Evolucao>().WithMany().HasForeignKey(x => x.EvolucaoOrigemId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Turno>().WithMany().HasForeignKey(x => x.TurnoId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => x.EvolucaoOrigemId).IsUnique().HasDatabaseName("ux_controles_futuros_evolucao");
+            e.HasIndex(x => x.TurnoId).IsUnique().HasDatabaseName("ux_controles_futuros_turno");
+            e.HasIndex(x => new { x.Status, x.DataPrevista });
+            e.HasIndex(x => new { x.MedicoId, x.Status });
+            e.HasIndex(x => x.PacienteId);
+        });
+
+        b.Entity<TentativaContato>(e =>
+        {
+            e.ToTable("tentativas_contato", t =>
+            {
+                t.HasCheckConstraint("ck_tentativas_contato_canal", "canal in ('Telefone','WhatsApp','Email','Presencial')");
+                t.HasCheckConstraint("ck_tentativas_contato_resultado", "resultado in ('Agendou','NaoAtendeu','RetornarDepois','NumeroInvalido','Recusou')");
+            });
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Canal).HasConversion<string>().HasMaxLength(15);
+            e.Property(x => x.Resultado).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Observacao).HasMaxLength(TentativaContato.ObservacaoMaxima);
+            e.HasOne<ControleFuturo>().WithMany().HasForeignKey(x => x.ControleId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Usuario>().WithMany().HasForeignKey(x => x.FuncionarioId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => new { x.ControleId, x.RealizadaEm });
         });
 
         b.Entity<RegistroAuditoria>(e =>
