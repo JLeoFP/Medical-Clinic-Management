@@ -52,11 +52,16 @@ public static class DependencyInjection
                 o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
                 o.Lockout.AllowedForNewUsers = true;
                 o.User.RequireUniqueEmail = true;
+                o.Tokens.EmailConfirmationTokenProvider = ConfirmacaoEmailTokenProviderOptions.NomeProvedor;
             })
             .AddEntityFrameworkStores<ClinicaDbContext>()
+            .AddDefaultTokenProviders()
+            .AddTokenProvider<ConfirmacaoEmailTokenProvider>(ConfirmacaoEmailTokenProviderOptions.NomeProvedor)
             .AddClaimsPrincipalFactory<ClinicaClaimsPrincipalFactory>()
             .AddPasswordValidator<SenhaComLetraEDigitoValidator>();
 
+        // Redefinição de senha: link de 1 h (RN-15); a confirmação de e-mail usa o provedor próprio de 24 h.
+        servicos.Configure<DataProtectionTokenProviderOptions>(o => o.TokenLifespan = ConfirmacaoEmailTokenProviderOptions.ValidadeRedefinicao);
         servicos.AddDataProtection().SetApplicationName("Clinica").PersistKeysToDbContext<ClinicaDbContext>();
 
         servicos.AddSingleton<SessaoTicketStore>();
