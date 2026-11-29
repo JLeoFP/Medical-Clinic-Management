@@ -23,7 +23,7 @@ public static class AuthEndpoints
             // O token é vinculado ao usuário: reemite após a sessão ser criada (HttpContext.User já é o novo usuário).
             ValidacaoAntiforgeryFilter.EmitirToken(http, af);
             return Results.Ok(usuario);
-        }).AllowAnonymous();
+        }).AllowAnonymous().RequireRateLimiting(ConfiguracaoApi.PoliticaLimiteAcesso);
 
         grupo.MapGet("/sessao", async (ISender mediador, IAntiforgery af, HttpContext http, CancellationToken ct) =>
         {

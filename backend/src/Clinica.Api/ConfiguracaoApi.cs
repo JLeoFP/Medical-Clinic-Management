@@ -1,4 +1,6 @@
 using System.Security.Claims;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 using Clinica.Application.Auth;
 using Clinica.Application.Common;
 using Clinica.Domain.Shared;
@@ -16,6 +18,9 @@ namespace Clinica.Api;
 /// <summary>Registro dos serviços específicos da API.</summary>
 public static class ConfiguracaoApi
 {
+    /// <summary>Política de limite por IP dos endpoints anônimos de acesso (DT-22): login, cadastro, confirmação e senha.</summary>
+    public const string PoliticaLimiteAcesso = "acesso";
+
     /// <summary>Perfis e policies de autorização (TDD §10.1).</summary>
     public static class Policies
     {
@@ -70,6 +75,42 @@ public static class ConfiguracaoApi
             .AddPolicy(Policies.HorariosLivres, p => p.RequireRole("Administrador", "Recepcao", "Paciente"))
             .AddPolicy(Policies.Interno, p => p.RequireRole("Administrador", "Medico", "Recepcao"))
             .AddPolicy(Policies.ConteudoClinico, p => p.RequireRole("Medico"));
+
+        servicos.AddRateLimiter(o =>
+        {
+            o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            o.AddPolicy(PoliticaLimiteAcesso, http =>
+            {
+                // Lido quando o limiter do IP é criado; os testes ajustam o limite pela configuração do host.
+                var config = http.RequestServices.GetRequiredService<IConfiguration>().GetSection("Seguranca:LimiteAcesso");
+                var ip = http.Connection.RemoteIpAddress?.ToString() ?? "desconhecido";
+                return RateLimitPartition.GetFixedWindowLimiter(ip, _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = config.GetValue("Permitidas", 10),
+                    Window = TimeSpan.FromSeconds(config.GetValue("JanelaSegundos", 60)),
+                    QueueLimit = 0,
+                });
+            });
+            o.OnRejected = async (contexto, ct) =>
+            {
+                var resposta = contexto.HttpContext.Response;
+                if (contexto.Lease.TryGetMetadata(MetadataName.RetryAfter, out var espera))
+                {
+                    resposta.Headers.RetryAfter = ((int)Math.Ceiling(espera.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                }
+
+                resposta.StatusCode = StatusCodes.Status429TooManyRequests;
+                await resposta.WriteAsJsonAsync(
+                    new ProblemDetails
+                    {
+                        Status = StatusCodes.Status429TooManyRequests,
+                        Title = "Muitas tentativas",
+                        Detail = "Muitas tentativas em pouco tempo. Aguarde um instante e tente novamente.",
+                        Extensions = { ["code"] = "seguranca.limite_excedido", ["traceId"] = contexto.HttpContext.TraceIdentifier },
+                    },
+                    options: null, contentType: "application/problem+json", cancellationToken: ct);
+            };
+        });
 
         servicos.AddScoped<IUsuarioAtual, UsuarioAtualHttp>();
         servicos.AddOpenApi();
@@ -155,6 +196,7 @@ public sealed class TratadorDeExcecoes(IProblemDetailsService problemas, ILogger
         {
             ValidationException => (StatusCodes.Status400BadRequest, "Dados inválidos", "validacao.invalida"),
             DomainException d => (StatusCodes.Status422UnprocessableEntity, "Regra de negócio violada", d.Codigo),
+            RequisicaoInvalidaException r => (StatusCodes.Status400BadRequest, "Requisição inválida", r.Codigo),
             NaoAutenticadoException n => (StatusCodes.Status401Unauthorized, "Não autenticado", n.Codigo),
             ProibidoException p => (StatusCodes.Status403Forbidden, "Proibido", p.Codigo),
             ConflitoException c => (StatusCodes.Status409Conflict, "Conflito", c.Codigo),
