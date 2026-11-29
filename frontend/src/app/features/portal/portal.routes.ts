@@ -45,6 +45,24 @@ export const portalRoutes: Routes = [
         canMatch: [autenticadoPortalGuard, pacienteGuard, cadastroCompletoGuard],
         loadComponent: () => import('./inicio-portal').then((m) => m.InicioPortal),
       },
+      {
+        path: 'turnos',
+        title: 'Meus turnos',
+        canMatch: [autenticadoPortalGuard, pacienteGuard, cadastroCompletoGuard],
+        loadComponent: () => import('./meus-turnos').then((m) => m.MeusTurnos),
+      },
+      {
+        path: 'turnos/novo',
+        title: 'Marcar turno',
+        canMatch: [autenticadoPortalGuard, pacienteGuard, cadastroCompletoGuard],
+        loadComponent: () => import('./novo-turno').then((m) => m.NovoTurno),
+      },
+      {
+        path: 'turnos/:id/reprogramar',
+        title: 'Reprogramar turno',
+        canMatch: [autenticadoPortalGuard, pacienteGuard, cadastroCompletoGuard],
+        loadComponent: () => import('./reprogramar-turno').then((m) => m.ReprogramarTurno),
+      },
     ],
   },
 ];
