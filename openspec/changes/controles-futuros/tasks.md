@@ -33,8 +33,8 @@
 
 ## 6. E2E e rastreabilidade
 
-- [ ] 6.1 Escrever o **E2E fluxo 1** com Playwright (1280 px): o médico registra a evolução com controle de 6 meses, o relógio avança para 2027-03-18, o controle aparece na lista da Recepção, a recepção registra contato, marca o turno (`Agendado`) e o médico registra o atendimento (`Realizado`); executar contra o docker-compose
-- [ ] 6.2 Atualizar a matriz do TDD §21 (RF-07 a RF-15, RN-02, RN-03, HU-01 a HU-03) e documentar o contrato de `controleId`
+- [x] 6.1 Escrever o **E2E fluxo 1** com Playwright (1280 px): o médico registra a evolução com controle de 6 meses, o relógio avança para 2027-03-18, o controle aparece na lista da Recepção, a recepção registra contato, marca o turno (`Agendado`) e o médico registra o atendimento (`Realizado`); executar contra o docker-compose
+- [x] 6.2 Atualizar a matriz do TDD §21 (RF-07 a RF-15, RN-02, RN-03, HU-01 a HU-03) e documentar o contrato de `controleId`
 - [ ] 6.3 Executar build, lint e todos os testes verdes no CI e conferir o critério de conclusão da Fase 1 (TDD §22.3): cenários Gherkin de HU-01 a HU-05 automatizados e fluxo do PRD §9.1 funcionando ponta a ponta
 
 ## Workflow follow-up
