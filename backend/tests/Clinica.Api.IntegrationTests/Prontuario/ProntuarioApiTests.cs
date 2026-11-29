@@ -137,6 +137,25 @@ public sealed class RegistroDeEvolucaoTests
     }
 
     [TestMethod]
+    public async Task Duas_evolucoes_simultaneas_para_o_mesmo_turno_gravam_apenas_uma()
+    {
+        await using var c = await CenarioProntuario.IniciarAsync();
+        var turnoId = await c.MarcarComoAsync(c.MedicoAId, "08:00");
+
+        var respostas = await Task.WhenAll(
+            c.RegistrarAsync(c.DrA, new { turnoId, motivo = "Primeira" }),
+            c.RegistrarAsync(c.DrA, new { turnoId, motivo = "Segunda" }));
+
+        respostas.Count(r => r.StatusCode == HttpStatusCode.Created).ShouldBe(1);
+        var perdedora = respostas.Single(r => r.StatusCode != HttpStatusCode.Created);
+        // A concorrência otimista do turno (xmin) vence antes do índice único de turno_id, que fica como defesa final.
+        perdedora.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        (await CenarioAgenda.CodigoAsync(perdedora)).ShouldBe("concorrencia.conflito");
+        (await c.ListarAsync(c.DrA)).Length.ShouldBe(1);
+        (await c.StatusDoTurnoAsync(c.MedicoAId)).ShouldBe("Atendido");
+    }
+
+    [TestMethod]
     public async Task Turno_de_outro_paciente_da_422()
     {
         await using var c = await CenarioProntuario.IniciarAsync();
