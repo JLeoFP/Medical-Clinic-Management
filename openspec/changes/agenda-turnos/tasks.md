@@ -4,22 +4,22 @@
 
 ## 1. Domínio
 
-- [ ] 1.1 Criar o agregado `Turno` (`IAuditavel`, estados `Agendado`/`Cancelado`/`Atendido`, `Cancelar`, `Reprogramar`, `MarcarAtendido`) com os eventos `TurnoAgendado`, `TurnoCancelado` e `TurnoAtendido`; testes unitários de todas as transições válidas e inválidas (`turno.status_invalido`)
-- [ ] 1.2 Criar o serviço de domínio `CalculadoraHorarios` (slots da faixa, último slot inteiro, desconto de ocupados, corte de hora passada); testes unitários com `FakeTimeProvider`: faixa 08:00–10:00/30 min com turno às 08:30, faixa não múltipla da duração, dia sem agenda
-- [ ] 1.3 Implementar regras de janela e grade (`turno.fora_da_janela`, `turno.horario_invalido`, `turno.no_passado`) com testes de limite: último dia da janela, janela alterada por parâmetro, fuso `America/Sao_Paulo`
+- [x] 1.1 Criar o agregado `Turno` (`IAuditavel`, estados `Agendado`/`Cancelado`/`Atendido`, `Cancelar`, `Reprogramar`, `MarcarAtendido`) com os eventos `TurnoAgendado`, `TurnoCancelado` e `TurnoAtendido`; testes unitários de todas as transições válidas e inválidas (`turno.status_invalido`)
+- [x] 1.2 Criar o serviço de domínio `CalculadoraHorarios` (slots da faixa, último slot inteiro, desconto de ocupados, corte de hora passada); testes unitários com `FakeTimeProvider`: faixa 08:00–10:00/30 min com turno às 08:30, faixa não múltipla da duração, dia sem agenda
+- [x] 1.3 Implementar regras de janela e grade (`turno.fora_da_janela`, `turno.horario_invalido`, `turno.no_passado`) com testes de limite: último dia da janela, janela alterada por parâmetro, fuso `America/Sao_Paulo`
 
 ## 2. Persistência e eventos
 
-- [ ] 2.1 Mapear `Turno` no EF e criar a migration aditiva `turnos` com FKs `restrict`, `CHECK`s de status/origem, `xmin`, índice único parcial `ux_turnos_medico_inicio` e índices `(paciente_id, inicio)` e `(inicio)`; teste de integração: índice rejeita duplicata ativa e aceita sobre turno cancelado
-- [ ] 2.2 Implementar o despachante de eventos de domínio (MediatR `INotification`) executado dentro da transação antes do commit; testes: evento publicado no sucesso, descartado em falha do commit, handler com exceção desfaz a transação
+- [x] 2.1 Mapear `Turno` no EF e criar a migration aditiva `turnos` com FKs `restrict`, `CHECK`s de status/origem, `xmin`, índice único parcial `ux_turnos_medico_inicio` e índices `(paciente_id, inicio)` e `(inicio)`; teste de integração: índice rejeita duplicata ativa e aceita sobre turno cancelado
+- [x] 2.2 Implementar o despachante de eventos de domínio (MediatR `INotification`) executado dentro da transação antes do commit; testes: evento publicado no sucesso, descartado em falha do commit, handler com exceção desfaz a transação
 
 ## 3. API
 
-- [ ] 3.1 Implementar `ObterHorariosLivresQuery` (API-28) com policies Administrador/Recepção/Paciente; testes de integração: slots, cancelamento libera, data além da janela, dia sem agenda
-- [ ] 3.2 Implementar `MarcarTurnoCommand` (API-30) com validações (paciente, médico e tipo ativos) e tradução do `23505` para 409 `turno.horario_ocupado`; testes de integração: marcação válida, fora da janela, fora da grade, passado, inativos, 403 para Médico e **corrida concorrente → 1×201 e 1×409** (RF-19)
-- [ ] 3.3 Implementar `ReprogramarTurnoCommand` e `CancelarTurnoCommand` (API-31, API-32); testes: mesmo id após reprogramar, horário antigo livre, conflito preserva o turno original, cancelar já cancelado/atendido → 422, sem exigência de antecedência para a Recepção
-- [ ] 3.4 Implementar `ListarTurnosQuery` (API-29) por data/intervalo e médico, com leitura para Médico; testes: ordenação, cancelados visíveis, 403 de escrita para Médico e Paciente
-- [ ] 3.5 Registrar `turnos` na auditoria (criação, alteração e cancelamento com antes/depois); teste de integração da trilha
+- [x] 3.1 Implementar `ObterHorariosLivresQuery` (API-28) com policies Administrador/Recepção/Paciente; testes de integração: slots, cancelamento libera, data além da janela, dia sem agenda
+- [x] 3.2 Implementar `MarcarTurnoCommand` (API-30) com validações (paciente, médico e tipo ativos) e tradução do `23505` para 409 `turno.horario_ocupado`; testes de integração: marcação válida, fora da janela, fora da grade, passado, inativos, 403 para Médico e **corrida concorrente → 1×201 e 1×409** (RF-19)
+- [x] 3.3 Implementar `ReprogramarTurnoCommand` e `CancelarTurnoCommand` (API-31, API-32); testes: mesmo id após reprogramar, horário antigo livre, conflito preserva o turno original, cancelar já cancelado/atendido → 422, sem exigência de antecedência para a Recepção
+- [x] 3.4 Implementar `ListarTurnosQuery` (API-29) por data/intervalo e médico, com leitura para Médico; testes: ordenação, cancelados visíveis, 403 de escrita para Médico e Paciente
+- [x] 3.5 Registrar `turnos` na auditoria (criação, alteração e cancelamento com antes/depois); teste de integração da trilha
 
 ## 4. Frontend
 

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using Clinica.Domain.Agenda;
 using Clinica.Domain.Auditoria;
 using Clinica.Domain.Cadastros;
 using Clinica.Domain.Configuracao;
@@ -38,6 +39,9 @@ public sealed class ClinicaDbContext(DbContextOptions<ClinicaDbContext> opcoes)
 
     /// <summary>Pacientes.</summary>
     public DbSet<Paciente> Pacientes => Set<Paciente>();
+
+    /// <summary>Turnos.</summary>
+    public DbSet<Turno> Turnos => Set<Turno>();
 
     /// <summary>Trilha de auditoria.</summary>
     public DbSet<RegistroAuditoria> Auditoria => Set<RegistroAuditoria>();
@@ -165,6 +169,29 @@ public sealed class ClinicaDbContext(DbContextOptions<ClinicaDbContext> opcoes)
             e.HasIndex(x => x.Email).IsUnique();
             e.HasIndex(x => x.UsuarioId).IsUnique();
             e.HasOne<Usuario>().WithOne().HasForeignKey<Paciente>(x => x.UsuarioId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<Turno>(e =>
+        {
+            e.ToTable("turnos", t =>
+            {
+                t.HasCheckConstraint("ck_turnos_status", "status in ('Agendado','Cancelado','Atendido')");
+                t.HasCheckConstraint("ck_turnos_origem", "origem in ('Recepcao','Portal')");
+            });
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(15);
+            e.Property(x => x.Origem).HasConversion<string>().HasMaxLength(10);
+            e.Property(x => x.MotivoCancelamento).HasMaxLength(Turno.MotivoMaximo);
+            e.Property(x => x.Versao).HasColumnName("xmin").HasColumnType("xid").IsRowVersion();
+            e.Ignore(x => x.EventosDeDominio);
+            e.HasOne<Paciente>().WithMany().HasForeignKey(x => x.PacienteId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Medico>().WithMany().HasForeignKey(x => x.MedicoId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<TipoAtendimento>().WithMany().HasForeignKey(x => x.TipoAtendimentoId).OnDelete(DeleteBehavior.Restrict);
+            // Garantia final de RF-19: dois turnos não cancelados nunca no mesmo horário do mesmo médico.
+            e.HasIndex(x => new { x.MedicoId, x.Inicio }).IsUnique().HasDatabaseName("ux_turnos_medico_inicio").HasFilter("status <> 'Cancelado'");
+            e.HasIndex(x => new { x.PacienteId, x.Inicio });
+            e.HasIndex(x => x.Inicio);
         });
 
         b.Entity<RegistroAuditoria>(e =>

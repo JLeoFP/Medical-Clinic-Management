@@ -24,6 +24,80 @@ namespace Clinica.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Clinica.Domain.Agenda.Turno", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("CanceladoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("cancelado_em");
+
+                    b.Property<DateTimeOffset>("Fim")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fim");
+
+                    b.Property<DateTimeOffset>("Inicio")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("inicio");
+
+                    b.Property<Guid>("MedicoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("medico_id");
+
+                    b.Property<string>("MotivoCancelamento")
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)")
+                        .HasColumnName("motivo_cancelamento");
+
+                    b.Property<string>("Origem")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("origem");
+
+                    b.Property<Guid>("PacienteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("paciente_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TipoAtendimentoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tipo_atendimento_id");
+
+                    b.Property<uint>("Versao")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Inicio");
+
+                    b.HasIndex("TipoAtendimentoId");
+
+                    b.HasIndex("MedicoId", "Inicio")
+                        .IsUnique()
+                        .HasDatabaseName("ux_turnos_medico_inicio")
+                        .HasFilter("status <> 'Cancelado'");
+
+                    b.HasIndex("PacienteId", "Inicio");
+
+                    b.ToTable("turnos", "clinica", t =>
+                        {
+                            t.HasCheckConstraint("ck_turnos_origem", "origem in ('Recepcao','Portal')");
+
+                            t.HasCheckConstraint("ck_turnos_status", "status in ('Agendado','Cancelado','Atendido')");
+                        });
+                });
+
             modelBuilder.Entity("Clinica.Domain.Auditoria.RegistroAuditoria", b =>
                 {
                     b.Property<Guid>("Id")
@@ -707,6 +781,27 @@ namespace Clinica.Infrastructure.Persistence.Migrations
                     b.HasKey("UserId", "LoginProvider", "Name");
 
                     b.ToTable("usuarios_tokens", "identidade");
+                });
+
+            modelBuilder.Entity("Clinica.Domain.Agenda.Turno", b =>
+                {
+                    b.HasOne("Clinica.Domain.Cadastros.Medico", null)
+                        .WithMany()
+                        .HasForeignKey("MedicoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Clinica.Domain.Pacientes.Paciente", null)
+                        .WithMany()
+                        .HasForeignKey("PacienteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Clinica.Domain.Cadastros.TipoAtendimento", null)
+                        .WithMany()
+                        .HasForeignKey("TipoAtendimentoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Clinica.Domain.Cadastros.FaixaAgenda", b =>
