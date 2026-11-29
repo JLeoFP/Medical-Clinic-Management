@@ -20,6 +20,8 @@ CMP-03 (TDD §8.3) e a policy `ConteudoClinico` definem o comportamento. Ao inic
 4. **Autorização (TDD §13.2):** todos os endpoints com `ConteudoClinico`; testes cobrem cada célula ❌. DTOs de ficha e de outros módulos não carregam texto clínico — teste que falha se expuserem campos de `Evolucao` (RNF-01).
 5. **Auditoria (DT-19):** `evolucoes` é `IAuditavel`; a query do prontuário é `[AuditarLeitura]` com `paciente_id`.
 6. **Frontend (DT-09, DT-47):** `ProntuarioStore` (evoluções em signals) e `ProntuarioApi`; formulário em Signal Forms; início do Médico usa `GET /turnos` (1c) filtrado pelo médico da sessão e pela data de hoje.
+7. **Limites e contrato (decididos na implementação):** motivo, observações, medicamentos e indicações são `varchar(4000)` (TDD §8, tabela `evolucoes`); o campo `proximoControle` do corpo da API-16 é ignorado (não rejeitado) até a `controles-futuros`. Em disputa pelo mesmo turno, a concorrência otimista do turno (`xmin`) responde 409 `concorrencia.conflito` antes do índice único `ux_evolucoes_turno`, que fica como defesa final.
+8. **Correção na SPA:** cada evolução tem "Corrigir" (API-17) com formulário inline; a lista de evoluções não é substituída por "Carregando…" durante recargas, para o formulário poder emitir `salvo`.
 
 ## Risks / Trade-offs
 

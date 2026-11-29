@@ -505,10 +505,10 @@ Sessões de autenticação gravadas pelo `SessaoTicketStore` (DT-45).
 | medico_id | uuid | Não | FK → medicos (restrict) | |
 | turno_id | uuid | Sim | FK → turnos, UNIQUE | |
 | data_atendimento | timestamptz | Não | | |
-| motivo | text | Não | | RF-04 |
-| observacoes | text | Sim | | |
-| medicamentos | text | Sim | | |
-| indicacoes | text | Sim | | |
+| motivo | varchar(4000) | Não | | RF-04 |
+| observacoes | varchar(4000) | Sim | | |
+| medicamentos | varchar(4000) | Sim | | |
+| indicacoes | varchar(4000) | Sim | | |
 
 **Índices:** `(paciente_id, data_atendimento)` (RF-05).  
 **Regras:** sem exclusão; toda alteração auditada com antes/depois (DT-19).
