@@ -54,11 +54,15 @@ O sistema MUST restringir leitura, registro e correção de evoluções ao perfi
 - **THEN** vê dados pessoais e a data do próximo controle, mas nenhum campo de evolução
 
 ### Requirement: Correção de evolução
-O sistema SHALL permitir ao Médico corrigir uma evolução (API-17), sem excluí-la, registrando na auditoria os valores anteriores e novos. Origem: RF-04, RF-06, DT-15, DT-19.
+O sistema SHALL permitir ao Médico autor de uma evolução corrigi-la (API-17), sem excluí-la, registrando na auditoria os valores anteriores e novos; outro Médico MUST receber 403 e a evolução permanece intacta. Origem: RF-04, RF-06, DT-15, DT-19.
 
 #### Scenario: Correção auditada
 - **WHEN** o Médico altera as observações de uma evolução
 - **THEN** a alteração é gravada e a auditoria contém `dados_antes` e `dados_depois` apenas das colunas alteradas
+
+#### Scenario: Outro médico não corrige
+- **WHEN** o Dr. B tenta corrigir uma evolução registrada pelo Dr. A
+- **THEN** a resposta é 403 com `code` `evolucao.somente_autor`, o conteúdo não muda e não há registro de alteração na auditoria
 
 #### Scenario: Exclusão não existe
 - **WHEN** se procura uma rota de exclusão de evolução

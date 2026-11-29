@@ -641,7 +641,7 @@ Legenda de perfis: **Adm** Administrador, **Med** Médico, **Rec** Recepção, *
 | API-14 | PUT | `/pacientes/{id}` | Edita paciente; alteração de e-mail sincroniza a conta do portal (CMP-02) | Adm, Rec | RF-01, RF-02, RN-17 |
 | API-15 | GET | `/pacientes/{id}/evolucoes` | Prontuário em ordem cronológica | Med | RF-05, RF-06 |
 | API-16 | POST | `/pacientes/{id}/evolucoes` | Registra evolução e, opcionalmente, próximo controle | Med | RF-04, RF-07, RF-08 |
-| API-17 | PUT | `/evolucoes/{id}` | Corrige evolução (auditada) | Med | RF-04, RF-06 |
+| API-17 | PUT | `/evolucoes/{id}` | Corrige evolução (auditada; só o médico autor) | Med | RF-04, RF-06 |
 | API-18 | GET | `/controles/lista-trabalho` | Controles NaJanela/Contatado sem turno | Adm, Rec | RF-11, RF-15 |
 | API-19 | GET | `/controles?medicoId=&status=&de=&ate=` | Consulta geral de controles | Adm, Med, Rec | RF-14 |
 | API-20 | POST | `/controles/{id}/tentativas-contato` | Registra tentativa de contato | Adm, Rec | RF-12 |
@@ -752,6 +752,7 @@ Códigos `code` do ProblemDetails (DT-39) introduzidos pela Fase 1. Erros de val
 | `turno.status_invalido` | 422 | API-31, API-32 | Operação não permitida no status atual do turno |
 | `turno.antecedencia_insuficiente` | 422 | API-35, API-36 | Antecedência mínima do paciente (Fase 2, RN-08) |
 | `evolucao.turno_invalido` | 422 | API-16 | Turno de outro paciente ou médico, ou fora do status `Agendado` |
+| `evolucao.somente_autor` | 403 | API-17 | Médico que não é o autor tentou corrigir a evolução |
 | `controle.transicao_invalida` | 422 | API-20, API-21 | Transição fora da máquina de estados |
 | `controle.nao_vinculavel` | 422 | API-30 | `controleId` de outro paciente ou fora de `NaJanela`/`Contatado` |
 
@@ -2031,7 +2032,7 @@ Não há backup automático (DT-43): o RNF-08 foi removido do PRD e o ambiente c
 
 | Requisito | Entregue no incremento 1d-i | Testes |
 |---|---|---|
-| RF-04 | `Evolucao` (`IAuditavel`, sem exclusão) com motivo obrigatório, observações, medicamentos e indicações; registro (API-16) pelo médico da sessão e correção (API-17) com `versao` (`xmin`); a correção não tem interface na SPA neste incremento | Unit de domínio; integração (evolução simples, motivo vazio → 400, Médico sem cadastro → 422 `medico.nao_cadastrado`, versão antiga → 409, inexistente → 404) |
+| RF-04 | `Evolucao` (`IAuditavel`, sem exclusão) com motivo obrigatório, observações, medicamentos e indicações; registro (API-16) pelo médico da sessão e correção (API-17) com `versao` (`xmin`), permitida só ao médico autor (outro Médico → 403 `evolucao.somente_autor`); a SPA mostra "Corrigir" apenas nas evoluções do próprio médico | Unit de domínio; integração (evolução simples, motivo vazio → 400, Médico sem cadastro → 422 `medico.nao_cadastrado`, versão antiga → 409, inexistente → 404) |
 | RF-04 / DT-14 | Evolução vinculada a turno `Agendado` do mesmo paciente e médico marca o turno `Atendido` na mesma transação (evento `TurnoAtendido`); `ux_evolucoes_turno` impede segunda evolução; falha → 422 `evolucao.turno_invalido` sem gravar nada | Unit (outro paciente/médico, turno atendido ou cancelado); integração (vínculo, segunda evolução rejeitada, turno de outro médico/paciente/inexistente) |
 | RF-05 / HU-04 | Leitura da história (API-15) por qualquer Médico, em ordem cronológica e com o autor; lista vazia → 200 | Integração (Dr. B lê o que o Dr. A registrou) |
 | RF-06 / RN-07 / RNF-01 | Policy `ConteudoClinico` nos três endpoints: Administrador, Recepção e Paciente → 403, sem login → 401; nenhuma resposta de ficha, busca ou turnos carrega campo clínico | Integração (cada célula ❌ da matriz §13.2; busca textual de campos e conteúdo nas respostas da Recepção) |
@@ -2041,7 +2042,7 @@ Não há backup automático (DT-43): o RNF-08 foi removido do PRD e o ambiente c
 
 **Contrato da API-16 (para a 1d-ii):** o corpo atual aceita `turnoId`, `motivo`, `observacoes`, `medicamentos` e `indicacoes`; o campo `proximoControle` do contrato (§10.3) é ignorado até a `controles-futuros` implementá-lo. A resposta `201` já devolve `{ id, controle: null, sugestaoAgendamento: null }`; a 1d-ii preenche `controle` e `sugestaoAgendamento` sem mudar nomes nem o status.
 
-> Notas: a sessão (API-01/02) passou a devolver `medicoId` para o Médico (antes sempre `null`), usado pelo início da SPA. `data_atendimento` é o instante do registro; a data-base do controle segue a DT-51. A correção sobrescreve o conteúdo (sem versionamento próprio no MVP); o histórico fica na auditoria.
+> Notas: a sessão (API-01/02) passou a devolver `medicoId` para o Médico (antes sempre `null`), usado pelo início da SPA. `data_atendimento` é o instante do registro; a data-base do controle segue a DT-51. A correção sobrescreve o conteúdo (sem versionamento próprio no MVP); o histórico fica na auditoria. A leitura continua aberta a qualquer Médico (RN-07); só a alteração é restrita ao autor.
 
 ## 22. Roadmap de implementação
 
