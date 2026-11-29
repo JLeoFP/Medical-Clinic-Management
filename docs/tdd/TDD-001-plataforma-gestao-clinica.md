@@ -2044,6 +2044,29 @@ Não há backup automático (DT-43): o RNF-08 foi removido do PRD e o ambiente c
 
 > Notas: a sessão (API-01/02) passou a devolver `medicoId` para o Médico (antes sempre `null`), usado pelo início da SPA. `data_atendimento` é o instante do registro; a data-base do controle segue a DT-51. A correção sobrescreve o conteúdo (sem versionamento próprio no MVP); o histórico fica na auditoria. A leitura continua aberta a qualquer Médico (RN-07); só a alteração é restrita ao autor.
 
+### 21.6 Incremento 1d-ii concluído (change `controles-futuros`)
+
+| Requisito | Entregue no incremento 1d-ii | Testes |
+|---|---|---|
+| RF-07 / DT-51 | `PrazoControle` (1 a 60 semanas ou meses; data-base = data local do registro) ou `dataAproximada` (≥ hoje), mutuamente exclusivos; API-16 cria o `ControleFuturo` na mesma transação da evolução; 400 com erro em `proximoControle` | Unit (6 meses → 2027-05-18; 3 semanas → 2026-12-09; data passada); integração HU-01 (prazo e data juntos, quantidade 0/61, unidade inválida) |
+| RF-08 | Controle que nasce `NaJanela` devolve em `sugestaoAgendamento` até 5 horários livres do médico a partir da data prevista, dentro da janela (`SugestorHorarios` sobre `CalculadoraHorarios`); sem horários → lista vazia; `Pendente` → `null` | Integração HU-01 (1 mês → 2026-12-21 08:00 a 2026-12-28 08:00; médico sem agenda) |
+| RF-09 | Máquina de estados em `ControleFuturo`; transição inválida → 422 `controle.transicao_invalida`; cancelamento com motivo (API-21, Adm/Med/Rec) | Unit (todas as transições válidas e inválidas); integração (motivo vazio → 400, status final → 422, inexistente → 404) |
+| RF-10 / RN-02 / DT-23 | `JobsEmSegundoPlano.AtualizarControlesAsync` (JOB-01): `UPDATE` condicional `Pendente → NaJanela` com `data_prevista ≤ hoje + janela`, na inicialização e às 00:05 (America/Sao_Paulo); auditoria agregada `Alteracao` sem usuário (`{"job":"JOB-01","movidos":N}`); falha → `Error` e nova tentativa em 1 h | Integração com `FakeTimeProvider` (2027-03-17 permanece, 2027-03-18 entra; idempotência; reinício; janela alterada; falha transitória); E2E fluxo 1 |
+| RF-11 / RF-15 / RN-03 | API-18: `NaJanela`/`Contatado` sem turno, por data prevista, com telefone, e-mail e telefone do familiar e `vencido = data_prevista < hoje`; só Adm/Rec; SPA destaca vencidos com ícone e texto | Integração HU-02 (contatos, vencido/no prazo, sem campos clínicos, Médico → 403); Vitest (lista, vencido, estado vazio) |
+| RF-12 | API-20 grava `tentativas_contato` (funcionário da sessão, instante, canal, resultado, observação); a primeira leva o controle a `Contatado`; `GET /controles/{id}/tentativas-contato` lista o histórico (da mais antiga à mais recente) | Integração HU-02 (não atendeu mantém na lista; canal/resultado inválidos → 400; fora da janela → 422; Médico → 403) |
+| RF-13 / DT-50 | `ControleEmEventosDeTurno` reage a `TurnoAgendado`, `TurnoCancelado` e `TurnoAtendido` na transação do turno; falha desfaz o turno | Integração HU-03 (`Contatado → Agendado → Realizado`; cancelamento volta a `NaJanela`; `controleId` inválido → 422 `controle.nao_vinculavel` sem turno; sem controle elegível → turno normal) |
+| RF-14 | API-19: filtros `medicoId`, `status`, `de`, `ate`, paginada por data prevista (Adm/Med/Rec), sem conteúdo clínico | Integração (filtros, intervalo inclusivo, paginação, status inválido → 400, sem login → 401) |
+| RF-02a | `proximoControle` da ficha (API-13/14) passa de `null` para `{ dataPrevista, status }` do controle ativo mais próximo (Pendente, NaJanela, Contatado ou Agendado) | Integração (Recepção vê data e status, sem `motivo`); Vitest da ficha |
+| RNF-03 | `ControleFuturo` e `TentativaContato` são `IAuditavel` | Integração de auditoria |
+| RNF-04 / RNF-09 | `/app/controles` (Adm/Rec), `/app/controles/todos` (Adm/Med/Rec), `/app/inicio` da Recepção com a lista; campo "Próximo controle" na evolução; vencidos com ícone Lucide e texto | Vitest (guards, stores, componentes); E2E fluxo 1 |
+| TDD §17 | `POST /api/v1/dev/relogio` (`definirPara` ou `avancarDias`) desloca o relógio (`RelogioDeslocavel`) e executa o ciclo dos jobs; registrado só quando o ambiente é `Development` | Integração (404 em `Testing`, 200 em `Development`); E2E fluxo 1 |
+
+**Contrato do `controleId` (API-30):** `POST /turnos` aceita `controleId` opcional. Informado, o controle deve ser do mesmo paciente do turno e estar `NaJanela` ou `Contatado`; caso contrário, 422 `controle.nao_vinculavel` e nenhum turno é criado. Ausente, vincula-se o controle `NaJanela`/`Contatado` mais antigo (por `data_prevista`) do mesmo paciente e médico; sem elegível, o turno é marcado normalmente. O `controleId` viaja no evento `TurnoAgendado` (último parâmetro, opcional) e não é gravado no turno; o vínculo fica em `controles_futuros.turno_id`. Reprogramar o turno mantém o vínculo.
+
+**Contrato da API-16:** a resposta `201` traz `controle` (`{ id, dataPrevista, status }`) e `sugestaoAgendamento` (lista de instantes com deslocamento `-03:00`, ou `null` quando o controle nasce `Pendente` ou não há `proximoControle`).
+
+> Notas: a lista de trabalho é global (todos os médicos); a SPA da Recepção não filtra por médico no MVP. A Recepção não escolhe o `controleId` na SPA (o vínculo automático cobre o fluxo do PRD §9.2); o campo existe na API para o portal da Fase 2. O E2E fluxo 1 avança o relógio compartilhado do ambiente `Development` e o devolve ao horário real ao terminar.
+
 ## 22. Roadmap de implementação
 
 > Ordem de construção derivada do plano de entregas do PRD (§14) e das dependências técnicas entre componentes. As fases não têm datas: o prazo depende do calendário do TCC. A única restrição temporal é a **Fase 5**, que deve começar perto da defesa por causa da validade dos créditos do AWS Free plan (RT-02, DT-41). Cada incremento pode virar um change do OpenSpec (`/opsx:propose <nome>`).
