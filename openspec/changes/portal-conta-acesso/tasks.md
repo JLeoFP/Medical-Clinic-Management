@@ -26,11 +26,11 @@
 
 ## 5. Frontend do portal
 
-- [ ] 5.1 Criar `pacienteGuard` e `internoGuard`, tornar `autenticadoGuard` e o 401 do `errorInterceptor` cientes da área (`/entrar` × `/portal/entrar`) e fazer `Entrar` navegar pelo perfil; testes Vitest dos guards (Paciente em `/app` → `/portal/inicio`, interno em `/portal` → `/app/inicio`, pendente → completar cadastro) e do destino do login
-- [ ] 5.2 Criar `portalRoutes` lazy com layout mobile-first, `/portal/entrar`, `/portal/cadastro` (mensagem genérica) e `/portal/confirmar` (pendente × vinculado × link inválido) e `/portal/inicio`; testes Vitest das três telas com `HttpTestingController`
-- [ ] 5.3 Extrair a definição de campos/validadores de `paciente-form.ts` e criar `/portal/completar-cadastro` (e-mail só leitura; 201 → `AuthStore.restaurar()` → `/portal/inicio`; 422 genérico); testes Vitest e regressão do formulário interno
-- [ ] 5.4 Criar `/recuperar-senha` e `/redefinir-senha` com links nos dois logins; testes Vitest (mensagem idêntica, sucesso, `auth.link_invalido`)
-- [ ] 5.5 Verificar acessibilidade (rótulos, foco no primeiro erro, `LiveAnnouncer`) e ausência de rolagem horizontal em 360 px com um E2E Playwright `portal-conta.spec.ts`: cria conta, lê o link do Mailpit, confirma, completa o cadastro e chega a `/portal/inicio` em viewport 360 px
+- [x] 5.1 Criar `pacienteGuard` e `internoGuard`, tornar `autenticadoGuard` e o 401 do `errorInterceptor` cientes da área (`/entrar` × `/portal/entrar`) e fazer `Entrar` navegar pelo perfil; testes Vitest dos guards (Paciente em `/app` → `/portal/inicio`, interno em `/portal` → `/app/inicio`, pendente → completar cadastro) e do destino do login
+- [x] 5.2 Criar `portalRoutes` lazy com layout mobile-first, `/portal/entrar`, `/portal/cadastro` (mensagem genérica) e `/portal/confirmar` (pendente × vinculado × link inválido) e `/portal/inicio`; testes Vitest das três telas com `HttpTestingController`
+- [x] 5.3 Extrair a definição de campos/validadores de `paciente-form.ts` e criar `/portal/completar-cadastro` (e-mail só leitura; 201 → `AuthStore.restaurar()` → `/portal/inicio`; 422 genérico); testes Vitest e regressão do formulário interno
+- [x] 5.4 Criar `/recuperar-senha` e `/redefinir-senha` com links nos dois logins; testes Vitest (mensagem idêntica, sucesso, `auth.link_invalido`)
+- [x] 5.5 Verificar acessibilidade (rótulos, foco no primeiro erro, `LiveAnnouncer`) e ausência de rolagem horizontal em 360 px com um E2E Playwright `portal-conta.spec.ts`: cria conta, lê o link do Mailpit, confirma, completa o cadastro e chega a `/portal/inicio` em viewport 360 px
 
 ## 6. Rastreabilidade e verificação
 
