@@ -10,6 +10,7 @@ import { Campo } from '../../shared/ui/campo';
 import { focarPrimeiroErro } from '../../shared/ui/foco';
 import { formatarData, horaDe } from '../agenda/datas';
 import { PacientesApi } from '../pacientes/pacientes.api';
+import { CorrecaoEvolucao } from './correcao-evolucao';
 import { ProntuarioStore } from './prontuario.api';
 
 const CAMPOS = ['motivo', 'observacoes', 'medicamentos', 'indicacoes'] as const;
@@ -19,7 +20,7 @@ const opcional = (v: string) => (v.trim() === '' ? null : v.trim());
 /** Prontuário do paciente (`/app/pacientes/:id/prontuario`): história clínica e nova evolução; só o Médico (RF-04 a RF-06). */
 @Component({
   selector: 'app-prontuario',
-  imports: [FormField, FormRoot, RouterLink, Campo, Botao, Aviso],
+  imports: [FormField, FormRoot, RouterLink, Campo, Botao, Aviso, CorrecaoEvolucao],
   providers: [ProntuarioStore],
   template: `
     <a [routerLink]="['/app/pacientes', id()]" class="underline">← Voltar à ficha</a>
@@ -28,7 +29,8 @@ const opcional = (v: string) => (v.trim() === '' ? null : v.trim());
 
     <section aria-labelledby="titulo-historia" class="mt-6">
       <h2 id="titulo-historia" class="text-xl font-semibold">História clínica</h2>
-      @if (store.carregando()) {
+      <!-- A lista permanece durante as recargas: destruí-la descartaria o formulário de correção antes de ele emitir "salvo". -->
+      @if (store.carregando() && store.evolucoes().length === 0) {
         <p role="status">Carregando…</p>
       } @else if (store.evolucoes().length === 0) {
         <p>Nenhuma evolução registrada.</p>
@@ -40,15 +42,29 @@ const opcional = (v: string) => (v.trim() === '' ? null : v.trim());
                 <time [attr.datetime]="e.dataAtendimento">{{ dataHora(e.dataAtendimento) }}</time>
                 · {{ e.medicoNome }}
               </p>
-              <p class="mt-1"><span class="font-medium">Motivo:</span> {{ e.motivo }}</p>
-              @if (e.observacoes) {
-                <p><span class="font-medium">Observações:</span> {{ e.observacoes }}</p>
-              }
-              @if (e.medicamentos) {
-                <p><span class="font-medium">Medicamentos:</span> {{ e.medicamentos }}</p>
-              }
-              @if (e.indicacoes) {
-                <p><span class="font-medium">Indicações:</span> {{ e.indicacoes }}</p>
+              @if (editandoId() === e.id) {
+                <app-correcao-evolucao
+                  [evolucao]="e"
+                  [pacienteId]="id()"
+                  (salvo)="aoCorrigir()"
+                  (cancelado)="editandoId.set(null)"
+                />
+              } @else {
+                <p class="mt-1"><span class="font-medium">Motivo:</span> {{ e.motivo }}</p>
+                @if (e.observacoes) {
+                  <p><span class="font-medium">Observações:</span> {{ e.observacoes }}</p>
+                }
+                @if (e.medicamentos) {
+                  <p><span class="font-medium">Medicamentos:</span> {{ e.medicamentos }}</p>
+                }
+                @if (e.indicacoes) {
+                  <p><span class="font-medium">Indicações:</span> {{ e.indicacoes }}</p>
+                }
+                <div class="mt-2">
+                  <app-botao variante="secundario" (clicar)="editandoId.set(e.id)">
+                    Corrigir<span class="sr-only"> evolução de {{ dataHora(e.dataAtendimento) }}</span>
+                  </app-botao>
+                </div>
               }
             </li>
           }
@@ -135,6 +151,8 @@ export class Prontuario implements OnInit {
   protected readonly nome = signal('');
   protected readonly erroGeral = signal<string | null>(null);
   protected readonly sucesso = signal<string | null>(null);
+  /** Evolução em correção (uma por vez). */
+  protected readonly editandoId = signal<string | null>(null);
   protected readonly horaDe = horaDe;
 
   private readonly modelo = signal({ ...VAZIO });
@@ -180,6 +198,11 @@ export class Prontuario implements OnInit {
       .then((p) => this.nome.set(`${p.nome} ${p.sobrenome}`))
       .catch(() => undefined); // o nome é só contexto; a falha relevante aparece na história
     await Promise.all([this.store.carregar(this.id(), this.auth.usuario()?.medicoId ?? null), carregarNome]);
+  }
+
+  protected aoCorrigir(): void {
+    this.editandoId.set(null);
+    this.sucesso.set('Evolução corrigida.');
   }
 
   /** `2026-11-23T08:30:00-03:00` → `23/11/2026 08:30` (já no fuso da clínica). */
