@@ -2,9 +2,21 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, UrlTree } from '@angular/router';
 import { AuthStore } from '../../core/auth/auth.store';
-import { autenticadoGuard } from '../../core/auth/guards';
+import {
+  autenticadoGuard,
+  autenticadoPortalGuard,
+  cadastroCompletoGuard,
+  cadastroPendenteGuard,
+  internoGuard,
+  pacienteGuard,
+  visitanteGuard,
+} from '../../core/auth/guards';
 import { ErroApi } from '../../core/erros/erro-api';
 import { Entrar } from './entrar';
+
+const interno = { perfis: ['Recepcao'], cadastroPendente: false };
+const paciente = { perfis: ['Paciente'], cadastroPendente: false };
+const pendente = { perfis: ['Paciente'], cadastroPendente: true };
 
 function preencher(el: HTMLElement, email: string, senha: string): void {
   for (const [id, v] of [
@@ -28,6 +40,21 @@ describe('Entrar', () => {
     });
   });
 
+  /** Faz o login com o usuário simulado e devolve o espião de navegação. */
+  async function entrarComo(usuario: unknown, returnUrl?: string) {
+    entrar.mockResolvedValue(usuario);
+    const nav = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const f = TestBed.createComponent(Entrar);
+    if (returnUrl) f.componentRef.setInput('returnUrl', returnUrl);
+    await f.whenStable();
+    const el = f.nativeElement as HTMLElement;
+    preencher(el, 'a@b.com', 'Senha123');
+    await f.whenStable();
+    el.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await f.whenStable();
+    return nav;
+  }
+
   it('401 mostra mensagem em pt-BR e mantém o e-mail digitado', async () => {
     entrar.mockRejectedValue(new ErroApi(401, 'auth.credenciais_invalidas', 'E-mail ou senha incorretos.'));
     const f = TestBed.createComponent(Entrar);
@@ -44,17 +71,19 @@ describe('Entrar', () => {
   });
 
   it('login válido navega para o returnUrl', async () => {
-    entrar.mockResolvedValue({});
-    const nav = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
-    const f = TestBed.createComponent(Entrar);
-    f.componentRef.setInput('returnUrl', '/app/pacientes');
-    await f.whenStable();
-    const el = f.nativeElement as HTMLElement;
-    preencher(el, 'a@b.com', 'Senha123');
-    await f.whenStable();
-    el.querySelector('form')!.dispatchEvent(new Event('submit'));
-    await f.whenStable();
-    expect(nav).toHaveBeenCalledWith('/app/pacientes');
+    expect(await entrarComo(interno, '/app/pacientes')).toHaveBeenCalledWith('/app/pacientes');
+  });
+
+  it('paciente vinculado vai ao início do portal', async () => {
+    expect(await entrarComo(paciente)).toHaveBeenCalledWith('/portal/inicio');
+  });
+
+  it('paciente com cadastro pendente vai a completar o cadastro', async () => {
+    expect(await entrarComo(pendente)).toHaveBeenCalledWith('/portal/completar-cadastro');
+  });
+
+  it('returnUrl de outra área é ignorado', async () => {
+    expect(await entrarComo(paciente, '/app/pacientes')).toHaveBeenCalledWith('/portal/inicio');
   });
 
   it('campos vazios não chamam a API e mostram erros', async () => {
@@ -84,5 +113,59 @@ describe('autenticadoGuard', () => {
       providers: [provideRouter([]), { provide: AuthStore, useValue: { autenticado: () => true } }],
     });
     expect(TestBed.runInInjectionContext(() => autenticadoGuard({} as never, [] as never, {} as never))).toBe(true);
+  });
+});
+
+describe('guards por área', () => {
+  const comUsuario = (usuario: unknown) => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: AuthStore, useValue: { autenticado: () => usuario !== null, usuario: () => usuario } },
+      ],
+    });
+  };
+  const url = (r: unknown) => TestBed.inject(Router).serializeUrl(r as UrlTree);
+  const rodar = (guard: typeof internoGuard, segmentos: unknown[] = []) =>
+    TestBed.runInInjectionContext(() => guard({} as never, segmentos as never, {} as never));
+
+  it('portal sem sessão vai a /portal/entrar com returnUrl', () => {
+    comUsuario(null);
+    expect(url(rodar(autenticadoPortalGuard, [{ path: 'inicio' }]))).toBe(
+      '/portal/entrar?returnUrl=%2Fportal%2Finicio',
+    );
+  });
+
+  it('paciente em /app volta ao portal', () => {
+    comUsuario(paciente);
+    expect(url(rodar(internoGuard))).toBe('/portal/inicio');
+  });
+
+  it('paciente com cadastro pendente em /app vai a completar o cadastro', () => {
+    comUsuario(pendente);
+    expect(url(rodar(internoGuard))).toBe('/portal/completar-cadastro');
+  });
+
+  it('interno passa em /app e volta a /app/inicio no portal', () => {
+    comUsuario(interno);
+    expect(rodar(internoGuard)).toBe(true);
+    expect(url(rodar(pacienteGuard))).toBe('/app/inicio');
+  });
+
+  it('cadastro pendente só alcança completar-cadastro', () => {
+    comUsuario(pendente);
+    expect(url(rodar(cadastroCompletoGuard))).toBe('/portal/completar-cadastro');
+    expect(rodar(cadastroPendenteGuard)).toBe(true);
+  });
+
+  it('cadastro concluído não volta a completar-cadastro', () => {
+    comUsuario(paciente);
+    expect(rodar(cadastroCompletoGuard)).toBe(true);
+    expect(url(rodar(cadastroPendenteGuard))).toBe('/portal/inicio');
+  });
+
+  it('quem já tem sessão não vê o login: vai ao início da própria área', () => {
+    comUsuario(paciente);
+    expect(url(rodar(visitanteGuard))).toBe('/portal/inicio');
   });
 });

@@ -1,0 +1,50 @@
+import { Routes } from '@angular/router';
+import {
+  autenticadoPortalGuard,
+  cadastroCompletoGuard,
+  cadastroPendenteGuard,
+  pacienteGuard,
+  visitanteGuard,
+} from '../../core/auth/guards';
+import { LayoutPortal } from './layout-portal';
+
+/** Rotas do portal do paciente (`/portal`), carregadas sob demanda (DT-04). */
+export const portalRoutes: Routes = [
+  {
+    path: 'entrar',
+    title: 'Portal do paciente',
+    canMatch: [visitanteGuard],
+    data: { area: 'portal' },
+    loadComponent: () => import('../entrar/entrar').then((m) => m.Entrar),
+  },
+  {
+    path: '',
+    component: LayoutPortal,
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'inicio' },
+      {
+        path: 'cadastro',
+        title: 'Criar conta',
+        canMatch: [visitanteGuard],
+        loadComponent: () => import('./cadastro-portal').then((m) => m.CadastroPortal),
+      },
+      {
+        path: 'confirmar',
+        title: 'Confirmar e-mail',
+        loadComponent: () => import('./confirmar-portal').then((m) => m.ConfirmarPortal),
+      },
+      {
+        path: 'completar-cadastro',
+        title: 'Completar cadastro',
+        canMatch: [autenticadoPortalGuard, pacienteGuard, cadastroPendenteGuard],
+        loadComponent: () => import('./completar-cadastro').then((m) => m.CompletarCadastro),
+      },
+      {
+        path: 'inicio',
+        title: 'Início',
+        canMatch: [autenticadoPortalGuard, pacienteGuard, cadastroCompletoGuard],
+        loadComponent: () => import('./inicio-portal').then((m) => m.InicioPortal),
+      },
+    ],
+  },
+];

@@ -1,20 +1,24 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { LucideLogIn } from '@lucide/angular';
 import { AuthStore } from '../../core/auth/auth.store';
+import { areaDoUsuario, destinoInicial } from '../../core/auth/destino';
 import { ErroApi } from '../../core/erros/erro-api';
 import { Aviso } from '../../shared/ui/aviso';
 import { Botao } from '../../shared/ui/botao';
 import { Campo } from '../../shared/ui/campo';
 
-/** Tela de login interno (`/entrar`). */
+/**
+ * Tela de login (`/entrar` e `/portal/entrar`). Qualquer perfil pode entrar por qualquer uma: o destino é o início
+ * da área do perfil, e o `returnUrl` só vale dentro dela.
+ */
 @Component({
   selector: 'app-entrar',
-  imports: [FormField, FormRoot, Campo, Botao, Aviso, LucideLogIn],
+  imports: [FormField, FormRoot, RouterLink, Campo, Botao, Aviso, LucideLogIn],
   template: `
-    <main class="mx-auto mt-16 max-w-sm rounded-campo bg-superficie p-6 shadow">
-      <h1 class="mb-4 text-2xl font-semibold">Entrar</h1>
+    <main class="mx-auto mt-8 max-w-sm rounded-campo bg-superficie p-6 shadow sm:mt-16">
+      <h1 class="mb-4 text-2xl font-semibold">{{ area() === 'portal' ? 'Portal do paciente' : 'Entrar' }}</h1>
       <form [formRoot]="formulario" class="flex flex-col gap-4" novalidate>
         <app-campo para="email" rotulo="E-mail" [erros]="mensagens(formulario.email())">
           <input
@@ -42,6 +46,12 @@ import { Campo } from '../../shared/ui/campo';
           Entrar
         </app-botao>
       </form>
+      <p class="mt-4 flex flex-col gap-2 text-sm">
+        <a routerLink="/recuperar-senha" class="underline">Esqueci minha senha</a>
+        @if (area() === 'portal') {
+          <a routerLink="/portal/cadastro" class="underline">Ainda não tenho conta</a>
+        }
+      </p>
     </main>
   `,
 })
@@ -51,6 +61,8 @@ export class Entrar {
 
   /** Destino após o login (query param `returnUrl`, ligado por `withComponentInputBinding`). */
   readonly returnUrl = input<string | undefined>();
+  /** Área de origem, definida em `data` da rota: só muda o título e os links de apoio. */
+  readonly area = input<'app' | 'portal'>('app');
   protected readonly erroGeral = signal<string | null>(null);
 
   private readonly modelo = signal({ email: '', senha: '' });
@@ -67,8 +79,9 @@ export class Entrar {
         action: async (campo) => {
           this.erroGeral.set(null);
           const { email: e, senha } = campo().value();
+          let usuario;
           try {
-            await this.auth.entrar(e, senha);
+            usuario = await this.auth.entrar(e, senha);
           } catch (erro) {
             const ea = erro instanceof ErroApi ? erro : null;
             // 401 mantém o e-mail digitado: o modelo não é reiniciado.
@@ -81,7 +94,10 @@ export class Entrar {
             return porCampo.length > 0 ? porCampo : undefined;
           }
           const destino = this.returnUrl();
-          await this.router.navigateByUrl(destino && destino.startsWith('/app') ? destino : '/app/inicio');
+          const raiz = areaDoUsuario(usuario);
+          await this.router.navigateByUrl(
+            destino && (destino === raiz || destino.startsWith(raiz + '/')) ? destino : destinoInicial(usuario),
+          );
           return undefined;
         },
       },

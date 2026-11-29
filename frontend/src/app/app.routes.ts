@@ -1,5 +1,11 @@
 import { Routes } from '@angular/router';
-import { administradorGuard, algumPerfilGuard, autenticadoGuard, visitanteGuard } from './core/auth/guards';
+import {
+  administradorGuard,
+  algumPerfilGuard,
+  autenticadoGuard,
+  internoGuard,
+  visitanteGuard,
+} from './core/auth/guards';
 
 export const routes: Routes = [
   {
@@ -8,8 +14,22 @@ export const routes: Routes = [
     loadComponent: () => import('./features/entrar/entrar').then((m) => m.Entrar),
   },
   {
+    path: 'recuperar-senha',
+    title: 'Recuperar senha',
+    loadComponent: () => import('./features/recuperar-senha/recuperar-senha').then((m) => m.RecuperarSenha),
+  },
+  {
+    path: 'redefinir-senha',
+    title: 'Nova senha',
+    loadComponent: () => import('./features/recuperar-senha/redefinir-senha').then((m) => m.RedefinirSenha),
+  },
+  {
+    path: 'portal',
+    loadChildren: () => import('./features/portal/portal.routes').then((m) => m.portalRoutes),
+  },
+  {
     path: 'app',
-    canMatch: [autenticadoGuard],
+    canMatch: [autenticadoGuard, internoGuard],
     loadComponent: () => import('./core/layout/layout-app').then((m) => m.LayoutApp),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'inicio' },

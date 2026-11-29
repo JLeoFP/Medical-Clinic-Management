@@ -30,6 +30,8 @@ export class ErroApi extends Error {
 
   private static mensagemPara(status: number, code: string | null): string {
     if (code === 'auth.credenciais_invalidas') return 'E-mail ou senha incorretos.';
+    if (code === 'portal.link_invalido' || code === 'auth.link_invalido')
+      return 'O link expirou ou já foi usado. Solicite um novo.';
     if (code === 'seguranca.antiforgery_invalido') return 'Sua sessão de segurança expirou. Recarregue a página.';
     switch (status) {
       case 0:

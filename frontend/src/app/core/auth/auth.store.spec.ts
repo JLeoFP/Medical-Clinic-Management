@@ -11,6 +11,7 @@ const usuario: UsuarioSessao = {
   medicoId: null,
   cadastroPendente: false,
   trocaSenhaObrigatoria: false,
+  email: 'admin@clinica.test',
 };
 
 describe('AuthStore', () => {
