@@ -78,6 +78,7 @@ app.MapHealthChecks("/health/ready", new() { Predicate = r => r.Tags.Contains("r
 
 var api = app.MapGroup("/api/v1").AddEndpointFilter<ValidacaoAntiforgeryFilter>();
 api.MapAuth();
+api.MapPortal();
 api.MapCadastros();
 api.MapPacientes();
 api.MapTurnos();

@@ -11,9 +11,9 @@
 
 ## 2. Conta do portal (API-06, API-47, login e sessão)
 
-- [ ] 2.1 Implementar `IContasPortal` e API-06 (`POST /portal/cadastro`, sempre 202, senha validada antes do e-mail); testes de integração: e-mail novo cria conta não confirmada e envia confirmação, conta confirmada recebe aviso com link de recuperação, conta não confirmada recebe nova confirmação, corpos 202 idênticos, senha fraca → 400 igual para qualquer e-mail
-- [ ] 2.2 Implementar API-47 (`POST /portal/cadastro/confirmar`) com `Paciente.VincularConta` (teste unitário) e auditoria; testes de integração: Ana é vinculada (`cadastroPendente: false`), Bruno fica pendente, token inválido/vencido (relógio avançado 24 h) → 400 `portal.link_invalido`
-- [ ] 2.3 Ajustar `ServicoAutenticacao`: Paciente sem e-mail confirmado → 401 genérico; `pacienteId` e `cadastroPendente` reais em API-01/API-02; testes de integração dos três casos e regressão dos testes de login interno
+- [x] 2.1 Implementar `IContasPortal` e API-06 (`POST /portal/cadastro`, sempre 202, senha validada antes do e-mail); testes de integração: e-mail novo cria conta não confirmada e envia confirmação, conta confirmada recebe aviso com link de recuperação, conta não confirmada recebe nova confirmação, corpos 202 idênticos, senha fraca → 400 igual para qualquer e-mail
+- [x] 2.2 Implementar API-47 (`POST /portal/cadastro/confirmar`) com `Paciente.VincularConta` (teste unitário) e auditoria; testes de integração: Ana é vinculada (`cadastroPendente: false`), Bruno fica pendente, token inválido/vencido → 400 `portal.link_invalido` (o Identity mede a validade com o relógio do sistema, não com o `TimeProvider`: o vencimento é testado encurtando `TokenLifespan` para 1 s, e as validades de 1 h e 24 h são verificadas em `TokensContaTests`)
+- [x] 2.3 Ajustar `ServicoAutenticacao`: Paciente sem e-mail confirmado → 401 genérico; `pacienteId` e `cadastroPendente` reais em API-01/API-02; testes de integração dos três casos e regressão dos testes de login interno
 
 ## 3. Autocadastro e sincronização de e-mail (API-48, API-14)
 

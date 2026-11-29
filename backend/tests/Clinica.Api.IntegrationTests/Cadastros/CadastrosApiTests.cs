@@ -36,7 +36,7 @@ public sealed class Cenario : IAsyncDisposable
         {
             using var escopo = Fabrica.Services.CreateScope();
             var um = escopo.ServiceProvider.GetRequiredService<UserManager<Usuario>>();
-            var u = new Usuario { UserName = email, Email = email, Nome = "Paciente" };
+            var u = new Usuario { UserName = email, Email = email, EmailConfirmed = true, Nome = "Paciente" };
             (await um.CreateAsync(u, Senha)).Succeeded.ShouldBeTrue();
             await um.AddToRoleAsync(u, "Paciente");
             return u.Id;
