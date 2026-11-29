@@ -8,6 +8,7 @@ using Clinica.Application.Prontuario;
 using Clinica.Application.Usuarios;
 using Clinica.Infrastructure.Auditoria;
 using Clinica.Infrastructure.Cadastros;
+using Clinica.Infrastructure.Email;
 using Clinica.Infrastructure.Identity;
 using Clinica.Infrastructure.Jobs;
 using Clinica.Infrastructure.Persistence;
@@ -75,6 +76,10 @@ public static class DependencyInjection
                 o.Events.OnRedirectToLogin = c => { c.Response.StatusCode = StatusCodes.Status401Unauthorized; return Task.CompletedTask; };
                 o.Events.OnRedirectToAccessDenied = c => { c.Response.StatusCode = StatusCodes.Status403Forbidden; return Task.CompletedTask; };
             });
+
+        servicos.AddOptions<OpcoesSmtp>().BindConfiguration("Smtp");
+        servicos.AddOptions<OpcoesPortal>().BindConfiguration("Portal");
+        servicos.AddScoped<IEmailSender, SmtpEmailSender>();
 
         servicos.AddHttpContextAccessor();
         servicos.AddScoped<IServicoAutenticacao, ServicoAutenticacao>();
