@@ -22,9 +22,19 @@ import { PacienteForm } from './paciente-form';
       } @else {
         <div class="mt-4 flex items-center justify-between gap-3">
           <h1 class="text-2xl font-semibold">{{ f.nome }} {{ f.sobrenome }}</h1>
-          @if (podeEditar()) {
-            <app-botao (clicar)="editando.set(true)">Editar dados</app-botao>
-          }
+          <div class="flex gap-2">
+            @if (ehMedico()) {
+              <a
+                [routerLink]="['/app/pacientes', f.id, 'prontuario']"
+                class="rounded-campo bg-marca-600 px-4 py-2 font-medium text-white"
+              >
+                Prontuário
+              </a>
+            }
+            @if (podeEditar()) {
+              <app-botao (clicar)="editando.set(true)">Editar dados</app-botao>
+            }
+          </div>
         </div>
         <app-aviso tipo="sucesso" [mensagem]="sucesso()" />
         <dl class="mt-4 grid grid-cols-1 gap-x-8 gap-y-2 md:grid-cols-2">
@@ -89,6 +99,8 @@ export class FichaPaciente implements OnInit {
   protected readonly podeEditar = computed(() =>
     (this.auth.usuario()?.perfis ?? []).some((p) => p === 'Administrador' || p === 'Recepcao'),
   );
+
+  protected readonly ehMedico = computed(() => (this.auth.usuario()?.perfis ?? []).includes('Medico'));
 
   async ngOnInit(): Promise<void> {
     try {

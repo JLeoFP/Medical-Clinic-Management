@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
-import { algumPerfilGuard } from '../../core/auth/guards';
+import { algumPerfilGuard, perfilGuard } from '../../core/auth/guards';
 
-/** Rotas de pacientes sob `/app/pacientes`; cadastro e edição só para Administrador e Recepção (a API reaplica). */
+/** Rotas de pacientes sob `/app/pacientes`; cadastro e edição só para Administrador e Recepção, prontuário só para o Médico (a API reaplica). */
 export const pacientesRoutes: Routes = [
   {
     path: '',
@@ -13,6 +13,13 @@ export const pacientesRoutes: Routes = [
     title: 'Novo paciente',
     canMatch: [algumPerfilGuard('Administrador', 'Recepcao')],
     loadComponent: () => import('./paciente-form').then((m) => m.PacienteForm),
+  },
+  {
+    // Conteúdo clínico: só o Médico (a API reaplica a policy `ConteudoClinico`).
+    path: ':id/prontuario',
+    title: 'Prontuário',
+    canMatch: [perfilGuard('Medico')],
+    loadComponent: () => import('../prontuario/prontuario').then((m) => m.Prontuario),
   },
   {
     path: ':id',
