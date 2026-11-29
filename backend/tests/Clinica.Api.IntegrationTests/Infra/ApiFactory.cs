@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using System.Text.Json;
+using Clinica.Application.Common;
 using Clinica.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -73,6 +74,12 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
 
     public SinkEmMemoria Logs { get; } = new();
 
+    /// <summary>E-mails que a API "enviou" (substitui o SMTP).</summary>
+    public EmailSenderFalso Emails { get; } = new();
+
+    /// <summary>Requisições por minuto e por IP nos endpoints de acesso; alto para não atrapalhar os demais testes.</summary>
+    public int LimiteAcesso { get; set; } = 10_000;
+
     /// <summary>Registros extras de serviços (substituições, handlers de teste).</summary>
     public Action<IServiceCollection>? Servicos { get; set; }
 
@@ -86,8 +93,12 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
             builder.UseSetting("ADMIN_SENHA_INICIAL", SenhaAdmin);
         }
 
+        builder.UseSetting("Seguranca:LimiteAcesso:Permitidas", LimiteAcesso.ToString(System.Globalization.CultureInfo.InvariantCulture));
+
         builder.ConfigureTestServices(s =>
         {
+            s.RemoveAll<IEmailSender>();
+            s.AddSingleton<IEmailSender>(Emails);
             s.RemoveAll<TimeProvider>();
             s.AddSingleton<TimeProvider>(Relogio);
             s.AddSingleton<ILogEventSink>(Logs);
