@@ -60,11 +60,13 @@ const opcional = (v: string) => (v.trim() === '' ? null : v.trim());
                 @if (e.indicacoes) {
                   <p><span class="font-medium">Indicações:</span> {{ e.indicacoes }}</p>
                 }
-                <div class="mt-2">
-                  <app-botao variante="secundario" (clicar)="editandoId.set(e.id)">
-                    Corrigir<span class="sr-only"> evolução de {{ dataHora(e.dataAtendimento) }}</span>
-                  </app-botao>
-                </div>
+                @if (ehAutor(e.medicoId)) {
+                  <div class="mt-2">
+                    <app-botao variante="secundario" (clicar)="editandoId.set(e.id)">
+                      Corrigir<span class="sr-only"> evolução de {{ dataHora(e.dataAtendimento) }}</span>
+                    </app-botao>
+                  </div>
+                }
               }
             </li>
           }
@@ -198,6 +200,11 @@ export class Prontuario implements OnInit {
       .then((p) => this.nome.set(`${p.nome} ${p.sobrenome}`))
       .catch(() => undefined); // o nome é só contexto; a falha relevante aparece na história
     await Promise.all([this.store.carregar(this.id(), this.auth.usuario()?.medicoId ?? null), carregarNome]);
+  }
+
+  /** Só o médico autor corrige a própria evolução (a API reaplica a regra). */
+  protected ehAutor(medicoId: string): boolean {
+    return medicoId === this.auth.usuario()?.medicoId;
   }
 
   protected aoCorrigir(): void {
