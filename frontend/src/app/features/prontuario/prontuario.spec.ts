@@ -1,3 +1,4 @@
+import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
@@ -57,9 +58,18 @@ const enviar = async (f: { whenStable(): Promise<unknown> }, el: HTMLElement) =>
   await f.whenStable();
 };
 
+const clicar = (el: HTMLElement, texto: string | RegExp) =>
+  [...el.querySelectorAll('button')]
+    .find((b) => (typeof texto === 'string' ? b.textContent?.trim() === texto : texto.test(b.textContent ?? '')))!
+    .click();
+
 function apis() {
   return {
-    prontuario: { listar: vi.fn().mockResolvedValue([]), registrar: vi.fn().mockResolvedValue({ id: 'novo' }) },
+    prontuario: {
+      listar: vi.fn().mockResolvedValue([]),
+      registrar: vi.fn().mockResolvedValue({ id: 'novo' }),
+      corrigir: vi.fn().mockResolvedValue({ id: 'e1' }),
+    },
     turnos: { listar: vi.fn().mockResolvedValue([]) },
     pacientes: { obter: vi.fn().mockResolvedValue({ id: 'p1', nome: 'Ana', sobrenome: 'Silva' }) },
   };
@@ -260,6 +270,112 @@ describe('tela do prontuário', () => {
     await f.whenStable();
 
     expect(el.querySelector('[role="alert"]')!.textContent).toContain('cadastro de médico');
+  });
+
+  it('motivo vazio leva o foco ao campo e o sucesso é anunciado ao leitor de tela', async () => {
+    const a = apis();
+    const { f, el } = await abrir(a);
+    await enviar(f, el);
+    await f.whenStable();
+    expect(document.activeElement?.id).toBe('motivo');
+
+    const anunciar = vi.spyOn(TestBed.inject(LiveAnnouncer), 'announce');
+    digitar(el, 'motivo', 'Controle');
+    await enviar(f, el);
+    await f.whenStable();
+
+    expect(anunciar).toHaveBeenCalledWith('Evolução registrada.', 'polite');
+  });
+
+  describe('correção de evolução', () => {
+    const comEvolucao = () => {
+      const a = apis();
+      a.prontuario.listar.mockResolvedValue([evolucao({ observacoes: 'obs original', versao: 7 })]);
+      return a;
+    };
+
+    it('abre pré-preenchida, envia com a versão lida, recarrega e avisa', async () => {
+      const a = comEvolucao();
+      const { f, el } = await abrir(a);
+      clicar(el, /Corrigir/);
+      await f.whenStable();
+      expect((el.querySelector('#corr-observacoes') as HTMLTextAreaElement).value).toBe('obs original');
+
+      digitar(el, 'corr-observacoes', ' obs corrigida ');
+      await enviar(f, el);
+      await f.whenStable();
+
+      expect(a.prontuario.corrigir).toHaveBeenCalledWith('e1', {
+        motivo: 'Primeira consulta',
+        observacoes: 'obs corrigida',
+        medicamentos: null,
+        indicacoes: null,
+        versao: 7,
+      });
+      expect(a.prontuario.listar).toHaveBeenCalledTimes(2);
+      expect(el.querySelector('#corr-motivo')).toBeNull();
+      expect(el.textContent).toContain('Evolução corrigida.');
+    });
+
+    it('a lista permanece durante a recarga e o formulário fecha após salvar', async () => {
+      const a = comEvolucao();
+      const { f, el } = await abrir(a);
+      clicar(el, /Corrigir/);
+      await f.whenStable();
+      let concluir!: (v: Evolucao[]) => void;
+      a.prontuario.listar.mockReturnValueOnce(new Promise<Evolucao[]>((r) => (concluir = r)));
+
+      el.querySelector('form')!.dispatchEvent(new Event('submit'));
+      await new Promise((r) => setTimeout(r)); // a correção termina e a recarga fica pendente
+      f.detectChanges();
+      expect(el.textContent).not.toContain('Carregando…');
+      expect(el.querySelector('#corr-motivo')).not.toBeNull();
+
+      concluir([evolucao({ observacoes: 'obs corrigida', versao: 8 })]);
+      await new Promise((r) => setTimeout(r));
+      f.detectChanges();
+      await f.whenStable();
+      expect(el.querySelector('#corr-motivo')).toBeNull();
+      expect(el.textContent).toContain('Evolução corrigida.');
+    });
+
+    it('motivo vazio mostra o erro, leva o foco e não chama a API; cancelar fecha', async () => {
+      const a = comEvolucao();
+      const { f, el } = await abrir(a);
+      clicar(el, /Corrigir/);
+      await f.whenStable();
+      digitar(el, 'corr-motivo', '');
+
+      await enviar(f, el);
+      await f.whenStable();
+
+      expect(el.querySelector('#corr-motivo-erro')!.textContent).toContain('Informe o motivo.');
+      expect(document.activeElement?.id).toBe('corr-motivo');
+      expect(a.prontuario.corrigir).not.toHaveBeenCalled();
+      clicar(el, 'Cancelar');
+      await f.whenStable();
+      expect(el.querySelector('#corr-motivo')).toBeNull();
+    });
+
+    it('conflito de versão aparece como aviso e mantém o formulário aberto', async () => {
+      const a = comEvolucao();
+      a.prontuario.corrigir.mockRejectedValue(
+        new ErroApi(
+          409,
+          'concorrencia.conflito',
+          'O registro foi alterado por outra pessoa. Recarregue e tente novamente.',
+        ),
+      );
+      const { f, el } = await abrir(a);
+      clicar(el, /Corrigir/);
+      await f.whenStable();
+
+      await enviar(f, el);
+      await f.whenStable();
+
+      expect(el.querySelector('[role="alert"]')!.textContent).toContain('alterado por outra pessoa');
+      expect(el.querySelector('#corr-motivo')).not.toBeNull();
+    });
   });
 
   it('os campos têm rótulo associado', async () => {

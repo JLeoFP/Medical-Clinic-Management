@@ -28,7 +28,12 @@ export interface DadosEvolucao {
   indicacoes: string | null;
 }
 
-/** API-15 e API-16 (conteúdo clínico: só o Médico acessa). */
+/** Corpo da correção de evolução (API-17); `versao` é a lida na história. */
+export interface DadosCorrecao extends Omit<DadosEvolucao, 'turnoId'> {
+  versao: number;
+}
+
+/** API-15 a API-17 (conteúdo clínico: só o Médico acessa). */
 @Injectable({ providedIn: 'root' })
 export class ProntuarioApi {
   private readonly http = inject(HttpClient);
@@ -39,6 +44,10 @@ export class ProntuarioApi {
 
   registrar(pacienteId: string, dados: DadosEvolucao): Promise<{ id: string }> {
     return firstValueFrom(this.http.post<{ id: string }>(`/api/v1/pacientes/${pacienteId}/evolucoes`, dados));
+  }
+
+  corrigir(id: string, dados: DadosCorrecao): Promise<{ id: string }> {
+    return firstValueFrom(this.http.put<{ id: string }>(`/api/v1/evolucoes/${id}`, dados));
   }
 }
 
@@ -80,6 +89,12 @@ export class ProntuarioStore {
   /** Registra a evolução e recarrega a história; propaga o `ErroApi` para o formulário mapear os campos. */
   async registrar(pacienteId: string, medicoId: string | null, dados: DadosEvolucao): Promise<void> {
     await this.api.registrar(pacienteId, dados);
+    await this.carregar(pacienteId, medicoId);
+  }
+
+  /** Corrige a evolução e recarrega a história (a `versao` muda); propaga o `ErroApi` para o formulário. */
+  async corrigir(id: string, pacienteId: string, medicoId: string | null, dados: DadosCorrecao): Promise<void> {
+    await this.api.corrigir(id, dados);
     await this.carregar(pacienteId, medicoId);
   }
 }
