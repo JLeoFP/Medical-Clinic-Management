@@ -24,6 +24,9 @@ public static class DependencyInjection
             c.AddOpenBehavior(typeof(AuditoriaLeituraBehavior<,>));
         });
         servicos.AddValidatorsFromAssembly(assembly, includeInternalTypes: true);
+        // Validador genérico não é descoberto pelo scan do assembly.
+        servicos.AddTransient<IValidator<Prontuario.RegistrarEvolucaoCommand>, Prontuario.ConteudoEvolucaoValidator<Prontuario.RegistrarEvolucaoCommand>>();
+        servicos.AddTransient<IValidator<Prontuario.CorrigirEvolucaoCommand>, Prontuario.ConteudoEvolucaoValidator<Prontuario.CorrigirEvolucaoCommand>>();
         servicos.AddSingleton(TimeProvider.System);
         servicos.AddSingleton<RelogioClinica>();
         return servicos;

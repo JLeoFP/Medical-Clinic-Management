@@ -72,6 +72,7 @@ api.MapAuth();
 api.MapCadastros();
 api.MapPacientes();
 api.MapTurnos();
+api.MapProntuario();
 
 await SemearAdministradorAsync(app);
 await app.RunAsync();

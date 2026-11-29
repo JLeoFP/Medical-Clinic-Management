@@ -4,14 +4,14 @@
 
 ## 1. Domínio e persistência
 
-- [ ] 1.1 Criar o agregado `Evolucao` (`IAuditavel`) e a regra de vínculo com turno (mesmo paciente e médico, `Agendado`, uma evolução por turno); testes unitários
-- [ ] 1.2 Mapear `Evolucao` no EF e criar a migration aditiva `evolucoes` (FKs `restrict`, índice único de `turno_id`, índice `(paciente_id, data_atendimento)`); teste de integração aplica em banco vazio
+- [x] 1.1 Criar o agregado `Evolucao` (`IAuditavel`) e a regra de vínculo com turno (mesmo paciente e médico, `Agendado`, uma evolução por turno); testes unitários
+- [x] 1.2 Mapear `Evolucao` no EF e criar a migration aditiva `evolucoes` (FKs `restrict`, índice único de `turno_id`, índice `(paciente_id, data_atendimento)`); teste de integração aplica em banco vazio
 
 ## 2. API (API-15 a API-17)
 
-- [ ] 2.1 Implementar `RegistrarEvolucaoCommand` (API-16) com `medicoId` da sessão e turno opcional marcando `Atendido` na mesma transação; testes de integração: evolução simples, vinculada a turno (e segunda evolução rejeitada), turno de outro paciente/médico, motivo vazio, Médico sem cadastro de médico
-- [ ] 2.2 Implementar `ListarEvolucoesQuery` (API-15, `[AuditarLeitura]`) e `CorrigirEvolucaoCommand` (API-17); testes: ordem cronológica com autor (HU-04: Dr. B lê o que o Dr. A registrou), linha `Leitura` com `paciente_id`, correção auditada com antes/depois, ausência de rota de exclusão
-- [ ] 2.3 Aplicar a policy `ConteudoClinico` e testar cada célula ❌ da matriz §13.2 (Administrador, Recepção, Paciente → 403); teste de que DTOs de ficha e demais módulos não expõem campos clínicos e de que o conteúdo da evolução não aparece nos logs
+- [x] 2.1 Implementar `RegistrarEvolucaoCommand` (API-16) com `medicoId` da sessão e turno opcional marcando `Atendido` na mesma transação; testes de integração: evolução simples, vinculada a turno (e segunda evolução rejeitada), turno de outro paciente/médico, motivo vazio, Médico sem cadastro de médico
+- [x] 2.2 Implementar `ListarEvolucoesQuery` (API-15, `[AuditarLeitura]`) e `CorrigirEvolucaoCommand` (API-17); testes: ordem cronológica com autor (HU-04: Dr. B lê o que o Dr. A registrou), linha `Leitura` com `paciente_id`, correção auditada com antes/depois, ausência de rota de exclusão
+- [x] 2.3 Aplicar a policy `ConteudoClinico` e testar cada célula ❌ da matriz §13.2 (Administrador, Recepção, Paciente → 403); teste de que DTOs de ficha e demais módulos não expõem campos clínicos e de que o conteúdo da evolução não aparece nos logs
 
 ## 3. Frontend
 

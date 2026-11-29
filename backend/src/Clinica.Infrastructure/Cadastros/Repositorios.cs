@@ -20,6 +20,10 @@ public sealed class MedicosRepositorio(ClinicaDbContext db) : IMedicos
         (comAgenda ? db.Medicos.Include(m => m.Agenda) : db.Medicos.AsQueryable()).FirstOrDefaultAsync(m => m.Id == id, ct);
 
     /// <inheritdoc />
+    public Task<Medico?> ObterPorUsuarioAsync(Guid usuarioId, CancellationToken ct) =>
+        db.Medicos.AsNoTracking().FirstOrDefaultAsync(m => m.UsuarioId == usuarioId, ct);
+
+    /// <inheritdoc />
     public void Adicionar(Medico medico) => db.Medicos.Add(medico);
 
     /// <inheritdoc />
