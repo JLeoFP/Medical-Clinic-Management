@@ -156,7 +156,11 @@ export class Agenda implements OnInit {
 
   private async abrir(dados: DadosDialogoTurno, ok: string): Promise<void> {
     this.sucesso.set(null);
-    const ref = this.dialog.open<boolean, DadosDialogoTurno>(DialogoTurno, { data: dados, ariaModal: true });
+    const ref = this.dialog.open<boolean, DadosDialogoTurno>(DialogoTurno, {
+      data: dados,
+      ariaModal: true,
+      ariaLabelledBy: 'dlg-turno-titulo',
+    });
     if ((await firstValueFrom(ref.closed)) === true) {
       this.sucesso.set(ok);
       await this.store.carregar();

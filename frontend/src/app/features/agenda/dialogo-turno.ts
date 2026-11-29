@@ -28,12 +28,7 @@ export interface DadosDialogoTurno {
   selector: 'app-dialogo-turno',
   imports: [FormsModule, Aviso, Botao],
   template: `
-    <div
-      class="w-[32rem] max-w-full rounded-campo bg-superficie p-6 shadow-xl"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="dlg-turno-titulo"
-    >
+    <div class="w-[32rem] max-w-full rounded-campo bg-superficie p-6 shadow-xl">
       <h2 id="dlg-turno-titulo" class="text-lg font-semibold">
         {{ dados.modo === 'marcar' ? 'Marcar turno' : 'Reprogramar turno' }}
       </h2>
