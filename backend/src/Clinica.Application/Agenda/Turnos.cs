@@ -38,6 +38,20 @@ public sealed record TurnoResumoDto(Guid Id, DateTimeOffset Inicio, DateTimeOffs
         new(t.Id, RelogioClinica.ParaLocal(t.Inicio), RelogioClinica.ParaLocal(t.Fim), t.Status.ToString());
 }
 
+/// <summary>Turno na visão do paciente (API-33): sem dados de outros pacientes nem versão.</summary>
+/// <param name="Id">Identificador do turno.</param>
+/// <param name="MedicoId">Médico.</param>
+/// <param name="MedicoNome">Nome do médico.</param>
+/// <param name="TipoAtendimentoNome">Nome do tipo de atendimento.</param>
+/// <param name="Inicio">Início, no fuso da clínica.</param>
+/// <param name="Fim">Fim, no fuso da clínica.</param>
+/// <param name="Status">Agendado, Cancelado ou Atendido.</param>
+/// <param name="Origem">Recepcao ou Portal.</param>
+/// <param name="PodeAlterar">Verdadeiro quando o paciente ainda pode cancelar ou reprogramar (antecedência mínima, RN-08).</param>
+public sealed record TurnoPortalDto(
+    Guid Id, Guid MedicoId, string MedicoNome, string TipoAtendimentoNome, DateTimeOffset Inicio, DateTimeOffset Fim, string Status, string Origem,
+    bool PodeAlterar);
+
 /// <summary>Persistência de turnos; as alterações são gravadas pela transação do comando.</summary>
 public interface ITurnos
 {
@@ -55,6 +69,9 @@ public interface ITurnos
 
     /// <summary>Turnos com início em <c>[de, ate)</c> (UTC), opcionalmente de um médico, ordenados por início.</summary>
     Task<IReadOnlyList<TurnoDto>> ListarAsync(DateTimeOffset de, DateTimeOffset ate, Guid? medicoId, CancellationToken ct);
+
+    /// <summary>Turnos do paciente (início em UTC, <c>PodeAlterar</c> falso), ordenados por início.</summary>
+    Task<IReadOnlyList<TurnoPortalDto>> ListarPorPacienteAsync(Guid pacienteId, CancellationToken ct);
 
     /// <summary>Informa a versão lida pelo cliente; a gravação falha com 409 se ela mudou.</summary>
     void InformarVersao(Turno turno, uint versao);

@@ -37,5 +37,15 @@ public sealed class TurnosRepositorio(ClinicaDbContext db) : ITurnos
                    t.Inicio, t.Fim, t.Status.ToString(), t.Origem.ToString(), t.MotivoCancelamento, t.Versao)).ToListAsync(ct);
 
     /// <inheritdoc />
+    public async Task<IReadOnlyList<TurnoPortalDto>> ListarPorPacienteAsync(Guid pacienteId, CancellationToken ct) =>
+        await (from t in db.Turnos.AsNoTracking()
+               where t.PacienteId == pacienteId
+               join m in db.Medicos on t.MedicoId equals m.Id
+               join a in db.TiposAtendimento on t.TipoAtendimentoId equals a.Id
+               orderby t.Inicio, t.Id
+               select new TurnoPortalDto(
+                   t.Id, m.Id, m.Nome, a.Nome, t.Inicio, t.Fim, t.Status.ToString(), t.Origem.ToString(), false)).ToListAsync(ct);
+
+    /// <inheritdoc />
     public void InformarVersao(Turno turno, uint versao) => db.Entry(turno).Property(t => t.Versao).OriginalValue = versao;
 }
