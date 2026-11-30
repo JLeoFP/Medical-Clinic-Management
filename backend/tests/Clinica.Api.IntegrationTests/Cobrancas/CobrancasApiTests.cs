@@ -72,7 +72,10 @@ public sealed class CenarioCobranca : IAsyncDisposable
         var tipo = (await Navegador.JsonAsync(await Agenda.Admin.GetAsync("/api/v1/tipos-atendimento"))).EnumerateArray().Single();
         (await Agenda.Admin.EnviarAsync(HttpMethod.Put, $"/api/v1/tipos-atendimento/{Agenda.TipoId}", new
         {
-            nome = "Consulta", tarifaVigente = tarifa, ativo = true, versao = tipo.GetProperty("versao").GetUInt32(),
+            nome = "Consulta",
+            tarifaVigente = tarifa,
+            ativo = true,
+            versao = tipo.GetProperty("versao").GetUInt32(),
         })).StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
