@@ -676,7 +676,7 @@ Legenda de perfis: **Adm** Administrador, **Med** Médico, **Rec** Recepção, *
 | API-47 | POST | `/portal/cadastro/confirmar` | Confirma o e-mail com o token do link; vincula ao paciente com o mesmo e-mail ou devolve `cadastroPendente: true` | Anon (token) | RF-21, RN-14 |
 | API-48 | POST | `/portal/meu-cadastro` | Completa o cadastro pendente com os dados do RF-01 (e-mail vem da conta) | Pac (cadastro pendente) | RF-21, RN-16 |
 | API-49 | GET | `/portal/tipos-atendimento` | Tipos de atendimento ativos, só `id` e `nome` (sem tarifa) | Pac | RF-20, RF-22 |
-| API-50 | GET | `/cobrancas?data=` | Cobranças registradas na data local (inclui estornadas), com `turnoId` | Adm, Rec | RF-28, RF-29 |
+| API-50 | GET | `/cobrancas?data=` ou `?turnosDaData=` | Cobranças registradas na data local, ou dos turnos da data qualquer que seja o dia do pagamento (inclui estornadas), com `turnoId`; exatamente um filtro | Adm, Rec | RF-28, RF-29 |
 
 ### 10.3 Contratos de exemplo
 
@@ -761,7 +761,8 @@ Turno de outro paciente ou inexistente → 404 `http.404` idêntico; turno já c
 
 **API-50 / API-40 — cobranças do dia e estorno (RF-29)**
 ```http
-GET  /api/v1/cobrancas?data=2026-11-24
+GET  /api/v1/cobrancas?data=2026-11-24            (registradas na data; usada pelo caixa)
+GET  /api/v1/cobrancas?turnosDaData=2026-11-24    (dos turnos da data, mesmo pagos antes; usada pela tela de cobranças)
 → 200 [ { "id", "turnoId", "pacienteNome", "medicoNome", "tipoAtendimentoNome", "meioPagamento", "valorBruto",
           "percentualDesconto", "desconto", "valorFinal", "registradaEm": "2026-11-24T11:05:00-03:00", "funcionarioNome",
           "estornada": false, "estornadaEm": null, "estornadaPorNome": null, "justificativaEstorno": null } ]
@@ -2181,7 +2182,7 @@ Não há backup automático (DT-43): o RNF-08 foi removido do PRD e o ambiente c
 
 **Decisões do incremento:** a Fase 3 foi dividida em 3a e 3b (§22.5); turno pago não é cancelado e o caixa de hoje fechado bloqueia registro e estorno (decisões do usuário em 2026-11-30); o pagamento costuma ocorrer antes da consulta (PRD §9.3); API-40 devolve só `{ id, estornada, estornadaEm, justificativaEstorno }` e a SPA recarrega API-50 para os nomes; `meioPagamento` chega como texto validado, como `canal` nos controles.
 
-> Notas: o E2E fluxo 3 desloca o relógio da API de desenvolvimento para uma data passada única por execução (até ~5 anos, sem horário de verão em São Paulo), porque o caixa não reabre; por isso o Playwright roda com um worker. A tela de cobranças cruza API-29 com API-50 pela data de registro: um turno pago em dia anterior aparece como "Não cobrado" e a API recusa a segunda cobrança com 409.
+> Notas: o E2E fluxo 3 desloca o relógio da API de desenvolvimento para uma data passada única por execução (até ~5 anos, sem horário de verão em São Paulo), porque o caixa não reabre; por isso o Playwright roda com um worker. A tela de cobranças cruza API-29 com API-50 (`turnosDaData`): um turno pago antes aparece como "Cobrado, pago em dd/mm/aaaa" e a cobrança fica no caixa do dia em que foi registrada (`data`).
 
 ## 22. Roadmap de implementação
 

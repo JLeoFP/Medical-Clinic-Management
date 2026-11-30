@@ -88,11 +88,15 @@ O sistema MUST guardar na cobrança o valor bruto e o percentual de desconto vig
 - **THEN** a cobrança registrada continua com percentual 10,00 e o mesmo desconto
 
 ### Requirement: Cobranças do dia
-O sistema SHALL listar para Administrador e Recepção as cobranças registradas numa data local (API-50), inclusive as estornadas, com turno, paciente, médico, tipo, meio, valores, registro, funcionário e dados do estorno, ordenadas pelo instante do registro. Origem: RF-28, RF-29.
+O sistema SHALL listar para Administrador e Recepção, inclusive as estornadas, as cobranças registradas numa data local (`data`) ou as dos turnos que acontecem numa data (`turnosDaData`), qualquer que seja o dia do pagamento (API-50), ordenadas pelo registro. Informar os dois filtros ou nenhum é 400. Origem: RF-28, RF-29.
 
 #### Scenario: Lista do dia
 - **WHEN** a Recepção consulta as cobranças de hoje, com uma ativa e uma estornada
 - **THEN** a resposta traz as duas, a estornada com justificativa, data/hora e usuário do estorno
+
+#### Scenario: Pagamento antecipado
+- **WHEN** a Recepção cobra hoje o turno de uma semana depois
+- **THEN** a consulta por `data` de hoje traz a cobrança, a de `turnosDaData` do dia do turno também, e a consulta por `data` do dia do turno não traz nada
 
 #### Scenario: Dia sem cobranças
 - **WHEN** a Recepção consulta uma data sem cobranças
@@ -127,6 +131,10 @@ A SPA SHALL oferecer a Administrador e Recepção a tela `/app/cobrancas` com os
 #### Scenario: Turno cancelado ou já cobrado
 - **WHEN** a lista mostra um turno `Cancelado` ou com cobrança ativa
 - **THEN** a ação "Cobrar" não é oferecida para ele
+
+#### Scenario: Pagamento antecipado
+- **WHEN** a lista do dia do turno traz um turno pago em outro dia
+- **THEN** ele aparece como "Cobrado", com o dia do pagamento, e a ação "Cobrar" não é oferecida
 
 #### Scenario: Perfil sem acesso
 - **WHEN** um Médico abre `/app/cobrancas`
