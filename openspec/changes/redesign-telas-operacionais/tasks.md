@@ -22,4 +22,4 @@
 
 - [x] 4.1 Rodar `npm run format:check`, `ng lint`, `ng build` e a suíte Vitest completa; todos verdes
 - [x] 4.2 Reconstruir o compose, rodar os E2E (Playwright) e conferir em 360 px e 1280 px cada tela migrada (revisão do `design-reviewer`); sem rolagem horizontal da página
-- [ ] 4.3 Atualizar o TDD §22.9 (fase 3b implementada) e abrir o PR com `.github/pull_request_template.md`
+- [x] 4.3 Atualizar o TDD §22.9 (fase 3b implementada) e abrir o PR com `.github/pull_request_template.md`
