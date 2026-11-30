@@ -3,6 +3,9 @@ import { FormsModule } from '@angular/forms';
 import { formatarReais } from '../../shared/pipes/formatos';
 import { Aviso } from '../../shared/ui/aviso';
 import { Botao } from '../../shared/ui/botao';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
+import { Cartao } from '../../shared/ui/cartao';
+import { LinkBotao } from '../../shared/ui/link-botao';
 import { Tabela } from '../../shared/ui/tabela';
 import { formatarData, hojeIso } from '../agenda/datas';
 import { mensagem, OpcaoMedico, OpcaoTipo, TurnosApi } from '../agenda/turnos.api';
@@ -50,105 +53,108 @@ function rotuloPeriodo(periodo: string, agrupamento: Agrupamento): string {
  */
 @Component({
   selector: 'app-relatorios',
-  imports: [FormsModule, Aviso, Botao, Tabela],
+  imports: [FormsModule, Aviso, Botao, CabecalhoPagina, Cartao, LinkBotao, Tabela],
   template: `
-    <h1 class="mb-4 text-2xl font-semibold">Relatórios</h1>
-    <form class="mb-4 flex flex-wrap items-end gap-3" (submit)="$event.preventDefault(); consultar()" role="search">
-      <div class="flex min-w-0 flex-col gap-1">
-        <label for="rel-de" class="font-medium">De</label>
-        <input
-          id="rel-de"
-          name="de"
-          type="date"
-          class="max-w-full rounded-campo border border-borda p-2"
-          [ngModel]="de()"
-          (ngModelChange)="de.set($event)"
-        />
-      </div>
-      <div class="flex min-w-0 flex-col gap-1">
-        <label for="rel-ate" class="font-medium">Até</label>
-        <input
-          id="rel-ate"
-          name="ate"
-          type="date"
-          class="max-w-full rounded-campo border border-borda p-2"
-          [ngModel]="ate()"
-          (ngModelChange)="ate.set($event)"
-        />
-      </div>
-      <div class="flex min-w-0 flex-col gap-1">
-        <label for="rel-agrupamento" class="font-medium">Agrupar por</label>
-        <select
-          id="rel-agrupamento"
-          name="agrupamento"
-          class="max-w-full rounded-campo border border-borda p-2"
-          [ngModel]="agrupamento()"
-          (ngModelChange)="agrupamento.set($event)"
-        >
-          @for (a of agrupamentos; track a.valor) {
-            <option [value]="a.valor">{{ a.rotulo }}</option>
-          }
-        </select>
-      </div>
-      <div class="flex min-w-0 flex-col gap-1">
-        <label for="rel-medico" class="font-medium">Médico</label>
-        <select
-          id="rel-medico"
-          name="medicoId"
-          class="max-w-full rounded-campo border border-borda p-2"
-          [ngModel]="medicoId()"
-          (ngModelChange)="medicoId.set($event)"
-        >
-          <option value="">Todos</option>
-          @for (m of medicos(); track m.id) {
-            <option [value]="m.id">{{ m.nome }}</option>
-          }
-        </select>
-      </div>
-      <div class="flex min-w-0 flex-col gap-1">
-        <label for="rel-tipo" class="font-medium">Tipo de atendimento</label>
-        <select
-          id="rel-tipo"
-          name="tipoAtendimentoId"
-          class="max-w-full rounded-campo border border-borda p-2"
-          [ngModel]="tipoId()"
-          (ngModelChange)="tipoId.set($event)"
-        >
-          <option value="">Todos</option>
-          @for (t of tipos(); track t.id) {
-            <option [value]="t.id">{{ t.nome }}</option>
-          }
-        </select>
-      </div>
-      <app-botao tipo="submit" [desabilitado]="!!problema()" [carregando]="carregando()">Consultar</app-botao>
-    </form>
+    <app-cabecalho-pagina titulo="Relatórios" />
+    <app-cartao class="mb-4">
+      <form class="flex flex-wrap items-end gap-3" (submit)="$event.preventDefault(); consultar()" role="search">
+        <div class="flex min-w-0 flex-col gap-1">
+          <label for="rel-de" class="font-medium">De</label>
+          <input
+            id="rel-de"
+            name="de"
+            type="date"
+            class="max-w-full rounded-campo border border-borda p-2"
+            [ngModel]="de()"
+            (ngModelChange)="de.set($event)"
+          />
+        </div>
+        <div class="flex min-w-0 flex-col gap-1">
+          <label for="rel-ate" class="font-medium">Até</label>
+          <input
+            id="rel-ate"
+            name="ate"
+            type="date"
+            class="max-w-full rounded-campo border border-borda p-2"
+            [ngModel]="ate()"
+            (ngModelChange)="ate.set($event)"
+          />
+        </div>
+        <div class="flex min-w-0 flex-col gap-1">
+          <label for="rel-agrupamento" class="font-medium">Agrupar por</label>
+          <select
+            id="rel-agrupamento"
+            name="agrupamento"
+            class="max-w-full rounded-campo border border-borda p-2"
+            [ngModel]="agrupamento()"
+            (ngModelChange)="agrupamento.set($event)"
+          >
+            @for (a of agrupamentos; track a.valor) {
+              <option [value]="a.valor">{{ a.rotulo }}</option>
+            }
+          </select>
+        </div>
+        <div class="flex min-w-0 flex-col gap-1">
+          <label for="rel-medico" class="font-medium">Médico</label>
+          <select
+            id="rel-medico"
+            name="medicoId"
+            class="max-w-full rounded-campo border border-borda p-2"
+            [ngModel]="medicoId()"
+            (ngModelChange)="medicoId.set($event)"
+          >
+            <option value="">Todos</option>
+            @for (m of medicos(); track m.id) {
+              <option [value]="m.id">{{ m.nome }}</option>
+            }
+          </select>
+        </div>
+        <div class="flex min-w-0 flex-col gap-1">
+          <label for="rel-tipo" class="font-medium">Tipo de atendimento</label>
+          <select
+            id="rel-tipo"
+            name="tipoAtendimentoId"
+            class="max-w-full rounded-campo border border-borda p-2"
+            [ngModel]="tipoId()"
+            (ngModelChange)="tipoId.set($event)"
+          >
+            <option value="">Todos</option>
+            @for (t of tipos(); track t.id) {
+              <option [value]="t.id">{{ t.nome }}</option>
+            }
+          </select>
+        </div>
+        <app-botao tipo="submit" [desabilitado]="!!problema()" [carregando]="carregando()">Consultar</app-botao>
+      </form>
+    </app-cartao>
     @if (problema(); as p) {
       <p id="rel-problema" role="alert" class="mb-3 text-perigo">{{ p }}</p>
     }
     <app-aviso [mensagem]="erro()" />
 
     @if (relatorio()) {
-      <div class="mb-3 flex flex-wrap items-center gap-3">
-        <h2 class="text-lg font-semibold">{{ textoIntervalo() }}</h2>
-        @if (problema()) {
-          <span aria-disabled="true" class="rounded-campo border border-borda px-3 py-1 text-texto-suave"
-            >Exportar CSV</span
-          >
-          <span aria-disabled="true" class="rounded-campo border border-borda px-3 py-1 text-texto-suave"
-            >Exportar Excel</span
-          >
-        } @else {
-          <a class="rounded-campo border border-borda px-3 py-1 underline" [href]="urlExportacao('csv')" download
-            >Exportar CSV</a
-          >
-          <a class="rounded-campo border border-borda px-3 py-1 underline" [href]="urlExportacao('xlsx')" download
-            >Exportar Excel</a
-          >
-        }
-      </div>
-      <div class="overflow-x-auto">
-        <app-tabela descricao="Faturamento e atendimentos por período" [colunas]="colunas" [linhas]="linhas()" />
-      </div>
+      <app-cartao [titulo]="textoIntervalo()">
+        <div class="mb-3 flex flex-wrap items-center gap-3">
+          @if (problema()) {
+            <span
+              aria-disabled="true"
+              class="inline-flex min-h-11 items-center rounded-campo border border-borda px-4 text-texto-suave"
+              >Exportar CSV</span
+            >
+            <span
+              aria-disabled="true"
+              class="inline-flex min-h-11 items-center rounded-campo border border-borda px-4 text-texto-suave"
+              >Exportar Excel</span
+            >
+          } @else {
+            <a appLinkBotao="secundario" [href]="urlExportacao('csv')" download>Exportar CSV</a>
+            <a appLinkBotao="secundario" [href]="urlExportacao('xlsx')" download>Exportar Excel</a>
+          }
+        </div>
+        <div class="overflow-x-auto">
+          <app-tabela descricao="Faturamento e atendimentos por período" [colunas]="colunas" [linhas]="linhas()" />
+        </div>
+      </app-cartao>
     }
   `,
 })

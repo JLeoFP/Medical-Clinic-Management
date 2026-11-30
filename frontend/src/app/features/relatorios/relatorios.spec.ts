@@ -160,6 +160,16 @@ describe('tela de relatórios', () => {
     expect(xlsx!.getAttribute('href')).toContain('f=xlsx');
   });
 
+  it('tem um único h1 e os links de exportação têm aparência de botão com alvo de 44 px', async () => {
+    const { f } = await montar();
+
+    expect([...el(f).querySelectorAll('h1')].map((h) => h.textContent?.trim())).toEqual(['Relatórios']);
+    for (const link of links(f)) {
+      expect(link.className).toContain('min-h-11');
+      expect(link.hasAttribute('download')).toBe(true);
+    }
+  });
+
   it('com datas inválidas mostra o problema, não consulta de novo e desabilita a exportação', async () => {
     const { f, api } = await montar();
     const chamadas = api.faturamento.mock.calls.length;
