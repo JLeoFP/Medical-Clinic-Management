@@ -20,7 +20,10 @@ import { PortalApi, TurnoPortal } from './portal.api';
         <p role="status">Carregando seus turnos…</p>
       } @else {
         <p class="mb-4">
-          <a routerLink="/portal/turnos/novo" class="inline-block rounded-campo bg-marca-600 px-4 py-2 font-medium text-white">
+          <a
+            routerLink="/portal/turnos/novo"
+            class="inline-block rounded-campo bg-marca-600 px-4 py-2 font-medium text-white"
+          >
             Marcar um turno
           </a>
         </p>
@@ -36,7 +39,10 @@ import { PortalApi, TurnoPortal } from './portal.api';
                 <p>{{ t.medicoNome }} · {{ t.tipoAtendimentoNome }}</p>
                 @if (t.podeAlterar) {
                   <div class="mt-2 flex flex-wrap gap-2">
-                    <a [routerLink]="['/portal/turnos', t.id, 'reprogramar']" class="rounded-campo border border-borda px-4 py-2">
+                    <a
+                      [routerLink]="['/portal/turnos', t.id, 'reprogramar']"
+                      class="rounded-campo border border-borda px-4 py-2"
+                    >
                       Reprogramar
                     </a>
                     <app-botao variante="perigo" (clicar)="cancelar(t)">Cancelar turno</app-botao>
@@ -73,7 +79,10 @@ export class MeusTurnos implements OnInit {
   protected readonly sucesso = signal<string | null>(null);
 
   protected readonly proximos = () => this.turnos().filter((t) => this.ehProximo(t));
-  protected readonly anteriores = () => this.turnos().filter((t) => !this.ehProximo(t)).reverse();
+  protected readonly anteriores = () =>
+    this.turnos()
+      .filter((t) => !this.ehProximo(t))
+      .reverse();
 
   async ngOnInit(): Promise<void> {
     await this.carregar();

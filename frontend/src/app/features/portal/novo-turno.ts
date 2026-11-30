@@ -29,7 +29,11 @@ type Passo = 'escolha' | 'horario' | 'confirmacao';
         @case ('escolha') {
           <div class="flex flex-col gap-4">
             <app-campo para="medico" rotulo="Médico">
-              <select id="medico" class="rounded-campo border border-borda p-2" (change)="medicoId.set($any($event.target).value)">
+              <select
+                id="medico"
+                class="rounded-campo border border-borda p-2"
+                (change)="medicoId.set($any($event.target).value)"
+              >
                 <option value="">Selecione…</option>
                 @for (m of medicos(); track m.id) {
                   <option [value]="m.id" [selected]="m.id === medicoId()">{{ m.nome }} — {{ m.especialidade }}</option>
@@ -37,7 +41,11 @@ type Passo = 'escolha' | 'horario' | 'confirmacao';
               </select>
             </app-campo>
             <app-campo para="tipo" rotulo="Tipo de atendimento">
-              <select id="tipo" class="rounded-campo border border-borda p-2" (change)="tipoId.set($any($event.target).value)">
+              <select
+                id="tipo"
+                class="rounded-campo border border-borda p-2"
+                (change)="tipoId.set($any($event.target).value)"
+              >
                 <option value="">Selecione…</option>
                 @for (t of tipos(); track t.id) {
                   <option [value]="t.id" [selected]="t.id === tipoId()">{{ t.nome }}</option>
