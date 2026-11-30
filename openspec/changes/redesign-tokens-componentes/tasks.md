@@ -5,7 +5,7 @@
 ## 1. Tokens, fonte e campos
 
 - [ ] 1.1 Substituir os tokens de `frontend/src/styles.css` pelos valores de D1, adicionar `radius-cartao`, `radius-botao` e `shadow-cartao` e a regra de borda de campos de D2; verificar com `ng build` sem erros e `npm run lint`
-- [ ] 1.2 Instalar `@fontsource-variable/inter`, importá-la em `styles.css` e ajustar `--font-sans` (D3); verificar com `ng build` e que o bundle gerado não referencia domínio externo de fonte (busca no `dist`)
+- [ ] 1.2 Instalar `@fontsource-variable/manrope` e `@fontsource-variable/inter`, importá-las em `styles.css`, definir `--font-titulo` e `--font-sans` e aplicar números tabulares (D3); verificar com `ng build` e que o bundle gerado não referencia domínio externo de fonte (busca no `dist`)
 - [ ] 1.3 Criar `shared/ui/paleta.ts` e o teste de contraste (D5) cobrindo os pares da spec e a igualdade com `styles.css`; verificar com a suíte Vitest
 
 ## 2. Componentes compartilhados

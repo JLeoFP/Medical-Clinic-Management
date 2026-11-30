@@ -16,7 +16,7 @@
 ## Decisions
 
 ### D1. Valores dos tokens
-`fundo #f5f8f6`, `superficie #ffffff`, `texto #14211b`, `texto-suave #4b5a52`, `borda #c9d3ce` (decorativa), `borda-campo #7b8a82`, `menu #1e2623`, `menu-texto #e8eeea`, `menu-suave #aab5af`, `marca-50 #ecf7f0`, `marca-300 #4ade80`, `marca-600 #15803d`, `marca-700 #166534`, `perigo #b42318` / `perigo-fundo #fdecea`, `sucesso #166534` / `sucesso-fundo #e6f4ea`, `aviso #7a4f00` / `aviso-fundo #fff4d6`; `radius-campo 0.5rem` (mantido), `radius-cartao 1rem`, `radius-botao 0.75rem`, `shadow-cartao` suave. Valores e contrastes vêm da auditoria do `design-reviewer`; o teste de D5 os fixa.
+`fundo #f6f9fb`, `superficie #ffffff`, `texto #10222e`, `texto-suave #4a5d69`, `borda #cbd8de` (decorativa), `borda-campo #7a8f99`, `menu #12303c`, `menu-texto #e6f0f3`, `menu-suave #a9bfc8`, `marca-50 #e8f4f6`, `marca-300 #5cc2d1`, `marca-600 #0e6b7a`, `marca-700 #0a5461`, `perigo #b42318` / `perigo-fundo #fdecea`, `sucesso #166534` / `sucesso-fundo #e6f4ea`, `aviso #7a4f00` / `aviso-fundo #fff4d6`; `radius-campo 0.5rem` (mantido), `radius-cartao 1rem`, `radius-botao 0.75rem`, `shadow-cartao` suave. Paleta escolhida pelo usuário (direção A, teal clínico) em 2026-11-30; as referências visuais orientam o layout, não o matiz. Contrastes calculados (WCAG): texto/fundo 15,4; texto-suave/superfície 6,9; branco/marca-600 6,2; marca-600/fundo 5,8; marca-700/marca-50 7,6; menu-texto/menu 12,0; menu-suave/menu 7,3; marca-300/menu 6,7; perigo/fundo 5,8; sucesso/fundo 6,3; aviso/fundo 6,5; borda-campo/branco 3,4. O teste de D5 os fixa.
 *Alternativa:* manter o azul e só ajustar bordas — descartada, contradiz as referências e DT-50.
 
 ### D2. Borda de campos sem editar templates
@@ -24,7 +24,7 @@ Uma regra CSS **fora de camadas** em `styles.css` aplica `border-color: var(--co
 *Alternativa:* trocar `border-borda` por `border-borda-campo` em cada template — mais invasiva e com risco de esquecer um campo.
 
 ### D3. Fonte local
-Dependência `@fontsource-variable/inter` importada em `styles.css`; os arquivos entram no bundle e saem da mesma origem (compatível com CloudFront, DT-41). Fonte variável `Inter Variable` na pilha `--font-sans`.
+Dependências `@fontsource-variable/manrope` (títulos `h1`–`h3`) e `@fontsource-variable/inter` (corpo e formulários) importadas em `styles.css`; os arquivos entram no bundle e saem da mesma origem (compatível com CloudFront, DT-41). Tokens `--font-titulo` (Manrope) e `--font-sans` (Inter), ambos com `system-ui` como alternativa; `font-variant-numeric: tabular-nums` aplicado a células de tabela e valores monetários. Corpo e campos com no mínimo 16 px.
 *Alternativa:* Google Fonts — descartada por terceiros e privacidade (RNF-01).
 
 ### D4. Componentes
@@ -40,9 +40,9 @@ Teste Vitest que calcula a razão de contraste WCAG dos pares listados na spec a
 ## Risks / Trade-offs
 
 - [Regra fora de camadas pode surpreender estilos futuros de campo] → comentar a razão no CSS.
-- [Fonte adiciona peso ao bundle] → importar só o subconjunto latino e medir o build.
+- [Duas fontes aumentam o bundle] → importar só o subconjunto latino de cada uma e medir o build.
 - [Mudança de cor quebra testes que dependam de classe] → a auditoria não achou nenhum; rodar Vitest e E2E completos.
-- [Verde de acento e de sucesso parecidos] → ícone e borda esquerda no `Aviso`; verde sólido só em ações.
+- [Acento teal e estados semânticos confundíveis] → `sucesso` é verde, `perigo` vermelho e `aviso` âmbar, sempre com ícone e texto; o teal fica só em ações e item ativo.
 
 ## Migration Plan
 
