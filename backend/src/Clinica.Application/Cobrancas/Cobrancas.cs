@@ -60,6 +60,9 @@ public interface ICobrancas
 
     /// <summary>Cobranças registradas em <c>[de, ate)</c> com nomes (horários em UTC), ordenadas pelo registro.</summary>
     Task<IReadOnlyList<CobrancaDto>> ListarAsync(DateTimeOffset de, DateTimeOffset ate, CancellationToken ct);
+
+    /// <summary>Cobranças dos turnos com início em <c>[de, ate)</c> (UTC), qualquer que seja o dia do registro, como em <see cref="ListarAsync"/>.</summary>
+    Task<IReadOnlyList<CobrancaDto>> ListarDosTurnosAsync(DateTimeOffset de, DateTimeOffset ate, CancellationToken ct);
 }
 
 /// <summary>Limites do dia local da clínica e conversão de horários das respostas.</summary>
@@ -157,9 +160,22 @@ public sealed class RegistrarCobrancaHandler(
     }
 }
 
-/// <summary>API-50: cobranças registradas numa data local, inclusive estornadas.</summary>
-/// <param name="Data">Data local.</param>
-public sealed record ListarCobrancasQuery(DateOnly Data) : IQuery<IReadOnlyList<CobrancaDto>>;
+/// <summary>
+/// API-50, inclusive estornadas: com <paramref name="Data"/>, as cobranças registradas na data local (conferência do caixa);
+/// com <paramref name="TurnosDaData"/>, as cobranças dos turnos que acontecem na data, qualquer que seja o dia do pagamento
+/// (um pagamento antecipado fica "Cobrado" no dia do turno e continua no caixa do dia em que foi registrado). Informe só um.
+/// </summary>
+/// <param name="Data">Data local de registro.</param>
+/// <param name="TurnosDaData">Data local dos turnos.</param>
+public sealed record ListarCobrancasQuery(DateOnly? Data, DateOnly? TurnosDaData) : IQuery<IReadOnlyList<CobrancaDto>>;
+
+/// <summary>Exige exatamente um dos filtros.</summary>
+public sealed class ListarCobrancasValidator : AbstractValidator<ListarCobrancasQuery>
+{
+    /// <summary>Cria o validador.</summary>
+    public ListarCobrancasValidator() =>
+        RuleFor(x => x).Must(x => x.Data.HasValue != x.TurnosDaData.HasValue).WithMessage("Informe data ou turnosDaData.").OverridePropertyName("data");
+}
 
 /// <summary>Converte a data em intervalo UTC e os horários para o fuso da clínica.</summary>
 public sealed class ListarCobrancasHandler(ICobrancas cobrancas) : IRequestHandler<ListarCobrancasQuery, IReadOnlyList<CobrancaDto>>
@@ -167,8 +183,9 @@ public sealed class ListarCobrancasHandler(ICobrancas cobrancas) : IRequestHandl
     /// <inheritdoc />
     public async Task<IReadOnlyList<CobrancaDto>> Handle(ListarCobrancasQuery r, CancellationToken ct)
     {
-        var (de, ate) = DiaLocal.Intervalo(r.Data);
-        return [.. (await cobrancas.ListarAsync(de, ate, ct)).Select(DiaLocal.ParaLocal)];
+        var (de, ate) = DiaLocal.Intervalo(r.Data ?? r.TurnosDaData!.Value);
+        var lista = r.Data.HasValue ? await cobrancas.ListarAsync(de, ate, ct) : await cobrancas.ListarDosTurnosAsync(de, ate, ct);
+        return [.. lista.Select(DiaLocal.ParaLocal)];
     }
 }
 

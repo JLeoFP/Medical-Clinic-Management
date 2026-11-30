@@ -14,7 +14,8 @@ public static class CobrancasEndpoints
         cobrancas.MapGet("/previa", (Guid turnoId, string? meioPagamento, ISender m, CancellationToken ct) =>
             m.Send(new PreviaCobrancaQuery(turnoId, meioPagamento), ct));
 
-        cobrancas.MapGet("", (DateOnly data, ISender m, CancellationToken ct) => m.Send(new ListarCobrancasQuery(data), ct));
+        cobrancas.MapGet("", (DateOnly? data, DateOnly? turnosDaData, ISender m, CancellationToken ct) =>
+            m.Send(new ListarCobrancasQuery(data, turnosDaData), ct));
 
         cobrancas.MapPost("", async (RegistrarCobrancaCommand c, ISender m, CancellationToken ct) =>
         {

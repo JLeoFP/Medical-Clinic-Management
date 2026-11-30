@@ -26,9 +26,16 @@ public sealed class CobrancasRepositorio(ClinicaDbContext db) : ICobrancas
         db.Cobrancas.Where(c => c.Estornada && c.EstornadaEm >= de && c.EstornadaEm < ate).SumAsync(c => c.ValorFinal, ct);
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<CobrancaDto>> ListarAsync(DateTimeOffset de, DateTimeOffset ate, CancellationToken ct) =>
-        await (from c in db.Cobrancas.AsNoTracking()
-               where c.RegistradaEm >= de && c.RegistradaEm < ate
+    public Task<IReadOnlyList<CobrancaDto>> ListarAsync(DateTimeOffset de, DateTimeOffset ate, CancellationToken ct) =>
+        ComNomesAsync(db.Cobrancas.AsNoTracking().Where(c => c.RegistradaEm >= de && c.RegistradaEm < ate), ct);
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<CobrancaDto>> ListarDosTurnosAsync(DateTimeOffset de, DateTimeOffset ate, CancellationToken ct) =>
+        ComNomesAsync(
+            db.Cobrancas.AsNoTracking().Where(c => db.Turnos.Any(t => t.Id == c.TurnoId && t.Inicio >= de && t.Inicio < ate)), ct);
+
+    private async Task<IReadOnlyList<CobrancaDto>> ComNomesAsync(IQueryable<Cobranca> origem, CancellationToken ct) =>
+        await (from c in origem
                join p in db.Pacientes on c.PacienteId equals p.Id
                join m in db.Medicos on c.MedicoId equals m.Id
                join a in db.TiposAtendimento on c.TipoAtendimentoId equals a.Id
