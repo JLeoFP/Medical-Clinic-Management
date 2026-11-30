@@ -13,8 +13,8 @@
 ## 3. Relatório de faturamento (API-43)
 
 - [x] 3.1 Criar `Clinica.Application/Relatorios/Relatorios.cs` com DTOs de D6, porta `IRelatorios` e a função pura `PeriodosRelatorio` (sequência de períodos dia/semana/mês, preenchimento com zeros, faturamento e totais — D2); testes unitários em Application.Tests: semana iniciada antes de `de`, mês parcial, intervalo de um dia, período sem movimento, faturamento negativo
-- [ ] 3.2 Implementar `ObterFaturamentoQuery` com validador (D3: obrigatórios, `ate ≥ de` com erro em `ate`, ≤ 366 dias, agrupamento válido) e o repositório `RelatoriosRepositorio` em `Clinica.Infrastructure/Cadastros` com as três consultas SQL de D1 (unidade por mapeamento fixo, filtros opcionais, ROLLUP de pacientes); registrar na DI
-- [ ] 3.3 Criar `RelatoriosEndpoints.MapRelatorios` (policy `Administrador`) com API-43 e registrá-lo como os demais; testes de integração `RelatoriosTests`: agrupamento diário/semanal/mensal, faturamento do dia (380,00), estorno em outro dia, coerência com o fechamento de caixa, paciente com dois atendimentos (3 atendimentos / 2 pacientes), turno agendado/cancelado fora, virada 23:30 local, filtro por médico e combinado, 400 (invertido, > 366 dias, agrupamento inválido), Recepção/Médico/Paciente → 403
+- [x] 3.2 Implementar `ObterFaturamentoQuery` com validador (D3: obrigatórios, `ate ≥ de` com erro em `ate`, ≤ 366 dias, agrupamento válido) e o repositório `RelatoriosRepositorio` em `Clinica.Infrastructure/Cadastros` com as três consultas SQL de D1 (unidade por mapeamento fixo, filtros opcionais, ROLLUP de pacientes); registrar na DI
+- [x] 3.3 Criar `RelatoriosEndpoints.MapRelatorios` (policy `Administrador`) com API-43 e registrá-lo como os demais; testes de integração `RelatoriosTests`: agrupamento diário/semanal/mensal, faturamento do dia (380,00), estorno em outro dia, coerência com o fechamento de caixa, paciente com dois atendimentos (3 atendimentos / 2 pacientes), turno agendado/cancelado fora, virada 23:30 local, filtro por médico e combinado, 400 (invertido, > 366 dias, agrupamento inválido), Recepção/Médico/Paciente → 403
 
 ## 4. Exportação (API-44)
 
