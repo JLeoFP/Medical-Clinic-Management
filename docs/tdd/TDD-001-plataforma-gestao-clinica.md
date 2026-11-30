@@ -2356,7 +2356,8 @@ Incremento visual sem mudança de API, dados ou regras, em fases com PR próprio
 | Fase | Escopo | Change OpenSpec | Estado |
 |---|---|---|---|
 | 1 | Tokens, fontes locais e componentes `shared/ui` | `redesign-tokens-componentes` | Implementada na branch `feat/redesign-interface` |
-| 2 a 4 | Sidebar e login, início e telas | a propor | Pendente |
+| 2 | Menu lateral e login | `redesign-layout-login` | Implementada na branch `feat/redesign-sidebar-login` |
+| 3 e 4 | Início, telas operacionais e portal | a propor | Pendente |
 
 Pendências da revisão visual da fase 1, para as fases seguintes: alvos de 44 px nos links do menu e nos botões próprios das telas (migrar para `app-botao`) e `input type=date` fora de `app-campo`.
 
