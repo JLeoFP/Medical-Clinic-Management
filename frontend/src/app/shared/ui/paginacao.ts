@@ -7,7 +7,7 @@ import { Component, computed, input, output } from '@angular/core';
     <nav aria-label="Paginação" class="flex items-center gap-3">
       <button
         type="button"
-        class="rounded-campo border border-borda px-3 py-1 disabled:opacity-50"
+        class="min-h-11 rounded-campo border border-borda px-4 py-2 disabled:opacity-50"
         [disabled]="pagina() <= 1"
         (click)="mudar.emit(pagina() - 1)"
         aria-label="Página anterior"
@@ -17,7 +17,7 @@ import { Component, computed, input, output } from '@angular/core';
       <span aria-live="polite">Página {{ pagina() }} de {{ totalPaginas() }}</span>
       <button
         type="button"
-        class="rounded-campo border border-borda px-3 py-1 disabled:opacity-50"
+        class="min-h-11 rounded-campo border border-borda px-4 py-2 disabled:opacity-50"
         [disabled]="pagina() >= totalPaginas()"
         (click)="mudar.emit(pagina() + 1)"
         aria-label="Próxima página"
