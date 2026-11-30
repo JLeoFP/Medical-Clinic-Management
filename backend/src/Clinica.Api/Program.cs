@@ -84,6 +84,7 @@ api.MapPacientes();
 api.MapTurnos();
 api.MapProntuario();
 api.MapControles();
+api.MapCobrancas();
 if (app.Environment.IsDevelopment())
 {
     api.MapDev();

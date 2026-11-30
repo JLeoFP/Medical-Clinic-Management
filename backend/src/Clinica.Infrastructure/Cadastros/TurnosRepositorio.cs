@@ -12,6 +12,10 @@ public sealed class TurnosRepositorio(ClinicaDbContext db) : ITurnos
     public Task<Turno?> ObterAsync(Guid id, CancellationToken ct) => db.Turnos.FirstOrDefaultAsync(t => t.Id == id, ct);
 
     /// <inheritdoc />
+    public Task BloquearAsync(Guid id, CancellationToken ct) =>
+        db.Database.ExecuteSqlAsync($"SELECT 1 FROM clinica.turnos WHERE id = {id} FOR UPDATE", ct);
+
+    /// <inheritdoc />
     public void Adicionar(Turno turno) => db.Turnos.Add(turno);
 
     /// <inheritdoc />

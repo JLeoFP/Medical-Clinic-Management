@@ -1,6 +1,7 @@
 using Clinica.Application.Agenda;
 using Clinica.Application.Auth;
 using Clinica.Application.Cadastros;
+using Clinica.Application.Cobrancas;
 using Clinica.Application.Common;
 using Clinica.Application.Controles;
 using Clinica.Application.Pacientes;
@@ -101,6 +102,8 @@ public static class DependencyInjection
         servicos.AddScoped<ITurnos, TurnosRepositorio>();
         servicos.AddScoped<IEvolucoes, EvolucoesRepositorio>();
         servicos.AddScoped<IControles, ControlesRepositorio>();
+        servicos.AddScoped<ICobrancas, CobrancasRepositorio>();
+        servicos.AddScoped<ICaixa, CaixaRepositorio>();
         servicos.AddScoped<IAuditoria, AuditoriaServico>();
         servicos.AddScoped<ITransacao, TransacaoEf>();
         servicos.AddScoped<SeedAdministrador>();

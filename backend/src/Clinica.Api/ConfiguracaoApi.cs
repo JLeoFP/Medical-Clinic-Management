@@ -181,6 +181,8 @@ public sealed class TratadorDeExcecoes(IProblemDetailsService problemas, ILogger
         not null when indice.Contains("pacientes", StringComparison.Ordinal) && indice.Contains("cpf", StringComparison.Ordinal) => "paciente.cpf_duplicado",
         not null when indice.Contains("pacientes", StringComparison.Ordinal) && indice.Contains("email", StringComparison.Ordinal) => "paciente.email_duplicado",
         not null when indice.Contains("turnos_medico_inicio", StringComparison.Ordinal) => "turno.horario_ocupado",
+        not null when indice.Contains("cobrancas_turno_ativa", StringComparison.Ordinal) => "cobranca.turno_ja_cobrado",
+        not null when indice.Contains("fechamentos_caixa_data", StringComparison.Ordinal) => "caixa.ja_fechado",
         _ => "concorrencia.conflito",
     };
 
@@ -189,6 +191,8 @@ public sealed class TratadorDeExcecoes(IProblemDetailsService problemas, ILogger
         "paciente.cpf_duplicado" => "Já existe um paciente com este CPF.",
         "paciente.email_duplicado" => "Já existe um paciente com este e-mail.",
         "turno.horario_ocupado" => "O horário já está ocupado para este médico.",
+        "cobranca.turno_ja_cobrado" => "Este turno já tem uma cobrança ativa.",
+        "caixa.ja_fechado" => "O caixa desta data já foi fechado.",
         _ => "O registro foi alterado por outra pessoa. Recarregue e tente novamente.",
     };
 
