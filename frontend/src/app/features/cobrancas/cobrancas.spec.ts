@@ -180,6 +180,12 @@ describe('tela de cobranças', () => {
     expect(botoes(f, /^\s*Estornar/)).toHaveLength(1);
   });
 
+  it('tem um único h1 "Cobranças" no cabeçalho padronizado', async () => {
+    const { f } = await montar([], []);
+
+    expect([...el(f).querySelectorAll('h1')].map((h) => h.textContent?.trim())).toEqual(['Cobranças']);
+  });
+
   it('pagamento antecipado aparece como cobrado no dia do turno, com o dia em que foi pago', async () => {
     const { f } = await montar(
       [turno({ inicio: '2026-11-23T08:30:00-03:00' })],
@@ -376,6 +382,13 @@ describe('tela de caixa', () => {
     await estavel(f);
     return { f, confirmar };
   };
+
+  it('tem um único h1 "Caixa" e o fechamento em um cartão com h2', async () => {
+    const { f } = await montar({ fechamento: vi.fn().mockResolvedValue(fechamento()), doDia: vi.fn() });
+
+    expect([...el(f).querySelectorAll('h1')].map((h) => h.textContent?.trim())).toEqual(['Caixa']);
+    expect(el(f).querySelectorAll('app-cartao[role="region"] h2')).toHaveLength(1);
+  });
 
   it('data já fechada mostra os totais sem oferecer fechar', async () => {
     const { f } = await montar({ fechamento: vi.fn().mockResolvedValue(fechamento()), doDia: vi.fn() });

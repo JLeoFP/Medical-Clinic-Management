@@ -3,6 +3,8 @@ import { FormsModule } from '@angular/forms';
 import { formatarReais } from '../../shared/pipes/formatos';
 import { Aviso } from '../../shared/ui/aviso';
 import { Botao } from '../../shared/ui/botao';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
+import { Cartao } from '../../shared/ui/cartao';
 import { DialogoService } from '../../shared/ui/dialogo';
 import { Tabela } from '../../shared/ui/tabela';
 import { formatarData, hojeIso, horaDe } from '../agenda/datas';
@@ -15,29 +17,30 @@ import { Cobranca, CobrancasApi, FechamentoCaixa, rotuloMeio } from './cobrancas
  */
 @Component({
   selector: 'app-caixa',
-  imports: [FormsModule, Aviso, Botao, Tabela],
+  imports: [FormsModule, Aviso, Botao, CabecalhoPagina, Cartao, Tabela],
   template: `
-    <h1 class="mb-4 text-2xl font-semibold">Caixa</h1>
-    <div class="mb-3 flex flex-wrap items-end gap-3">
-      <div class="flex flex-col gap-1">
-        <label for="caixa-data" class="font-medium">Data</label>
-        <input
-          id="caixa-data"
-          type="date"
-          class="rounded-campo border border-borda p-2"
-          [max]="hoje"
-          [ngModel]="data()"
-          (ngModelChange)="mudarData($event)"
-        />
+    <app-cabecalho-pagina titulo="Caixa" />
+    <app-cartao class="mb-4">
+      <div class="flex flex-wrap items-end gap-3">
+        <div class="flex flex-col gap-1">
+          <label for="caixa-data" class="font-medium">Data</label>
+          <input
+            id="caixa-data"
+            type="date"
+            class="rounded-campo border border-borda p-2"
+            [max]="hoje"
+            [ngModel]="data()"
+            (ngModelChange)="mudarData($event)"
+          />
+        </div>
       </div>
-    </div>
+    </app-cartao>
     <app-aviso [mensagem]="erro()" />
     <app-aviso tipo="sucesso" [mensagem]="sucesso()" />
 
     @if (carregado()) {
       @if (fechamento(); as f) {
-        <section aria-labelledby="caixa-fechado">
-          <h2 id="caixa-fechado" class="mb-2 text-lg font-semibold">Caixa de {{ dataTexto() }} fechado</h2>
+        <app-cartao [titulo]="'Caixa de ' + dataTexto() + ' fechado'">
           <dl class="grid max-w-md grid-cols-2 gap-1">
             <dt>Dinheiro</dt>
             <dd class="text-right">{{ reais(f.totalDinheiro) }}</dd>
@@ -55,15 +58,16 @@ import { Cobranca, CobrancasApi, FechamentoCaixa, rotuloMeio } from './cobrancas
             <dd class="text-right">{{ f.quantidadeCobrancas }}</dd>
           </dl>
           <p class="mt-2 text-texto-suave">Fechado por {{ f.funcionarioNome }} às {{ hora(f.fechadoEm) }}.</p>
-        </section>
+        </app-cartao>
       } @else {
-        <h2 class="mb-2 text-lg font-semibold">Cobranças de {{ dataTexto() }} (caixa aberto)</h2>
-        <app-tabela [descricao]="'Cobranças de ' + dataTexto()" [colunas]="colunas" [linhas]="linhas()" />
-        @if (data() <= hoje) {
-          <div class="mt-4">
-            <app-botao [carregando]="fechando()" (clicar)="fechar()">Fechar caixa</app-botao>
-          </div>
-        }
+        <app-cartao [titulo]="'Cobranças de ' + dataTexto() + ' (caixa aberto)'">
+          <app-tabela [descricao]="'Cobranças de ' + dataTexto()" [colunas]="colunas" [linhas]="linhas()" />
+          @if (data() <= hoje) {
+            <div class="mt-4">
+              <app-botao [carregando]="fechando()" (clicar)="fechar()">Fechar caixa</app-botao>
+            </div>
+          }
+        </app-cartao>
       }
     }
   `,
