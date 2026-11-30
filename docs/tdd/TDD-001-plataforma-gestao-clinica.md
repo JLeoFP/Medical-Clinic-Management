@@ -757,6 +757,29 @@ Turno de outro paciente ou inexistente → 404 `http.404` idêntico; turno já c
 { "id": "0193a9...", "valorBruto": 200.00, "percentualDesconto": 10.00,
   "desconto": 20.00, "valorFinal": 180.00, "registradaEm": "2026-11-24T14:05:00Z" }
 ```
+`meioPagamento` inválido → 400 com erro no campo; turno com cobrança ativa → 409 `cobranca.turno_ja_cobrado`; turno cancelado → 422 `cobranca.turno_cancelado`; caixa de hoje fechado → 422 `caixa.fechado`.
+
+**API-50 / API-40 — cobranças do dia e estorno (RF-29)**
+```http
+GET  /api/v1/cobrancas?data=2026-11-24
+→ 200 [ { "id", "turnoId", "pacienteNome", "medicoNome", "tipoAtendimentoNome", "meioPagamento", "valorBruto",
+          "percentualDesconto", "desconto", "valorFinal", "registradaEm": "2026-11-24T11:05:00-03:00", "funcionarioNome",
+          "estornada": false, "estornadaEm": null, "estornadaPorNome": null, "justificativaEstorno": null } ]
+
+POST /api/v1/cobrancas/{id}/estornar   { "justificativa": "Lançada no turno errado" }
+→ 200 { "id", "estornada": true, "estornadaEm": "2026-11-24T15:10:00-03:00", "justificativaEstorno": "Lançada no turno errado" }
+```
+Sem justificativa → 400 no campo `justificativa`; já estornada → 422 `cobranca.ja_estornada`; caixa de hoje fechado → 422 `caixa.fechado`.
+
+**API-41 / API-42 — fechamento de caixa (HU-09)**
+```http
+POST /api/v1/caixa/fechamentos   { "data": "2026-11-24" }
+→ 201 { "data": "2026-11-24", "totalDinheiro": 180.00, "totalCredito": 200.00, "totalDebito": 150.00,
+        "totalDescontos": 20.00, "totalEstornos": 0.00, "totalGeral": 530.00, "quantidadeCobrancas": 3,
+        "funcionarioNome": "Recepção", "fechadoEm": "2026-11-24T19:05:00-03:00" }
+GET  /api/v1/caixa/fechamentos/2026-11-24   → 200 (mesmo formato) | 404 sem fechamento
+```
+Data futura → 422 `caixa.data_futura`; data já fechada → 409 `caixa.ja_fechado`.
 
 ### 10.4 Catálogo de códigos de erro
 
@@ -782,6 +805,13 @@ Códigos `code` do ProblemDetails (DT-39) introduzidos pela Fase 1. Erros de val
 | `turno.status_invalido` | 422 | API-31, API-32 | Operação não permitida no status atual do turno |
 | `turno.antecedencia_insuficiente` | 422 | API-35, API-36 | Antecedência mínima do paciente (Fase 2, RN-08) |
 | `portal.cadastro_pendente` | 403 | API-33 a API-36 | Conta do portal ainda sem cadastro de paciente (RN-16) |
+| `cobranca.turno_ja_cobrado` | 409 | API-39 | Turno já tem cobrança não estornada (Fase 3) |
+| `cobranca.turno_cancelado` | 422 | API-39 | Turno cancelado não é cobrado |
+| `cobranca.ja_estornada` | 422 | API-40 | Cobrança já estornada |
+| `caixa.fechado` | 422 | API-39, API-40 | Caixa do dia local atual já fechado |
+| `caixa.ja_fechado` | 409 | API-41 | Já existe fechamento para a data |
+| `caixa.data_futura` | 422 | API-41 | Fechamento de data posterior a hoje |
+| `turno.possui_cobranca` | 422 | API-32, API-36 | Turno com cobrança ativa; estornar antes de cancelar (RF-29) |
 | `evolucao.turno_invalido` | 422 | API-16 | Turno de outro paciente ou médico, ou fora do status `Agendado` |
 | `evolucao.somente_autor` | 403 | API-17 | Médico que não é o autor tentou corrigir a evolução |
 | `controle.transicao_invalida` | 422 | API-20, API-21 | Transição fora da máquina de estados |
@@ -1990,12 +2020,12 @@ Não há backup automático (DT-43): o RNF-08 foi removido do PRD e o ambiente c
 | RF-22 | CMP-04 | API-28, API-33, API-34, API-49 · `/portal/turnos`, `/portal/turnos/novo` | turnos | Integração HU-06 e HU-11 ("vê os turnos"); Vitest; E2E fluxo 2 (360 px) — ver 21.8 |
 | RF-23 | CMP-04, CMP-08 | API-35, API-36 · `/portal/turnos/:id/reprogramar` | turnos, parametros | Unit `Turno.ExigirAntecedencia` (RN-08); Integração HU-07; E2E fluxo 2 — ver 21.8 |
 | RF-24 | CMP-01, CMP-11 | API-04, API-05 | usuarios, chaves_protecao_dados | Integração HU-11 (recuperar senha, link vencido após 1 h, reuso do link, e-mail não cadastrado) com fake `IEmailSender` |
-| RF-25 | CMP-06 | API-37 | tipos_atendimento | Integração HU-10 |
-| RF-26 | CMP-06 | API-38, API-39 | cobrancas | Unit `CalculadoraCobranca` |
-| RF-27 | CMP-06, CMP-08 | API-38, API-39, API-45 | cobrancas, parametros | Unit HU-08 (200 → 180) |
-| RF-28 | CMP-06 | API-39 | cobrancas | Integração HU-08 |
-| RF-29 | CMP-06 | API-40 | cobrancas | Integração estorno sem exclusão |
-| RF-30 | CMP-07 | API-41, API-42 · `/app/caixa` | fechamentos_caixa, cobrancas | Integração HU-09; E2E fluxo 3 |
+| RF-25 | CMP-06 | API-37 | tipos_atendimento, cobrancas | Integração HU-10 (tarifa alterada preserva a cobrança registrada) — ver 21.9 |
+| RF-26 | CMP-06 | API-38, API-39 · `/app/cobrancas` | cobrancas | Unit `CalculadoraCobranca`; Integração HU-08; Vitest — ver 21.9 |
+| RF-27 | CMP-06, CMP-08 | API-38, API-39, API-45 | cobrancas, parametros | Unit e Integração HU-08 (200 → 180); percentual alterado — ver 21.9 |
+| RF-28 | CMP-06 | API-39, API-50 | cobrancas | Integração HU-08 (snapshot, funcionário, concorrência) — ver 21.9 |
+| RF-29 | CMP-06 | API-40, API-50, API-32, API-36 | cobrancas | Persistência (sem `DELETE`); Integração estorno sem exclusão e turno pago não cancelado — ver 21.9 |
+| RF-30 | CMP-07 | API-41, API-42 · `/app/caixa` | fechamentos_caixa, cobrancas | Integração HU-09 (totais, estornos, fuso, concorrência); Vitest; E2E fluxo 3 — ver 21.9 |
 | RF-31 | CMP-07 | API-43 · `/app/relatorios` | cobrancas, turnos | Integração agregação diária |
 | RF-32 | CMP-07 | API-43 | cobrancas, turnos | Integração semana/mês |
 | RF-33 | CMP-07 | API-43 | cobrancas | Integração filtros |
@@ -2138,6 +2168,21 @@ Não há backup automático (DT-43): o RNF-08 foi removido do PRD e o ambiente c
 
 > Notas: nos testes de integração o turno de segunda 08:00 começa a 119 h do relógio fixo, então "dentro do prazo" é simulado com o parâmetro de antecedência (máx. 168 h); o limite exato é coberto no unitário. A recusa do E2E marca um turno a menos de 23 h pela própria SPA e confirma o 422 pela API.
 
+### 21.9 Incremento 3a concluído (change `cobranca-caixa`)
+
+| Requisito | Entregue no incremento 3a | Testes |
+|---|---|---|
+| RF-26 / RF-27 / RN-04 / RN-05 / HU-08 | `CalculadoraCobranca` pura: bruto = tarifa vigente, desconto `round(bruto × pct / 100, 2, AwayFromZero)` só em `Dinheiro`, final = bruto − desconto; API-38 calcula sem gravar | Unit (200 → 20/180, débito e crédito sem desconto, 15 % sobre 150, 99,95 → 10,00/89,95, percentual e tarifa 0); Integração HU-08 (dinheiro e débito), prévia sem gravação; Vitest do diálogo |
+| RF-28 / RN-06 | API-39 grava paciente, médico e tipo do turno, meio, valores, instante e funcionário da sessão; turno `Agendado` (pagamento antes da consulta, PRD §9.3) ou `Atendido`; uma cobrança ativa por turno (`ux_cobrancas_turno_ativa` → 409 `cobranca.turno_ja_cobrado`); turno cancelado → 422 `cobranca.turno_cancelado` | Integração (registro, auditoria, 404, 400 no campo `meioPagamento`, 409, corrida 1×201 + 1×409, cobrança antes e depois do atendimento, Médico/Paciente → 403) |
+| RF-25 / RF-27 / HU-10 | Snapshot de `valor_bruto` e `percentual_desconto` no registro | Integração (tarifa 150 → 170 e percentual 10 → 15 sem alterar a cobrança registrada) |
+| RF-29 / RN-11 / DT-15 | API-40 estorna com justificativa (≤ 500) sem apagar e libera o turno; API-50 lista as cobranças registradas na data, inclusive estornadas; a migration revoga `DELETE`/`TRUNCATE` de `cobrancas` e `fechamentos_caixa` para `clinica_app`; turno com cobrança ativa não é cancelado em API-32 nem em API-36 (422 `turno.possui_cobranca`, `FOR UPDATE` na linha do turno) | Persistência (CHECKs, índice parcial, 42501 no `DELETE`); Integração (estorno, 400, 422 `cobranca.ja_estornada`, Recepção e portal com turno pago, cancelamento após estorno); Vitest da agenda |
+| RF-30 / HU-09 (fechamento) | API-41 fecha a data local (hoje ou anterior; futura → 422 `caixa.data_futura`) com totais por meio, descontos e quantidade das cobranças registradas na data, estornos feitos na data e total geral; vincula as cobranças; um por data (409 `caixa.ja_fechado`); API-42 consulta (404 sem fechamento); com o caixa de hoje fechado, registrar e estornar → 422 `caixa.fechado`; registro, estorno e fechamento serializam por `pg_advisory_xact_lock` da data | Unit (`TotaisCaixa`, total negativo); Integração (180 + 200 + 150 = 530, dia vazio, estorno no mesmo dia e de dia anterior, 23:30 de São Paulo no dia local, repetido e concorrente, corrida cobrança × fechamento sem cobrança fora do fechamento); **E2E fluxo 3** |
+| RNF-03 / RNF-09 | `/app/cobrancas` (turnos da data com a situação da cobrança, cobrar com prévia, estornar com justificativa) e `/app/caixa` (conferência, fechar com confirmação, totais em reais), só para Administrador e Recepção | Vitest (`cobrancas.spec.ts`, incluindo resposta atrasada de data anterior); E2E fluxo 3 |
+
+**Decisões do incremento:** a Fase 3 foi dividida em 3a e 3b (§22.5); turno pago não é cancelado e o caixa de hoje fechado bloqueia registro e estorno (decisões do usuário em 2026-11-30); o pagamento costuma ocorrer antes da consulta (PRD §9.3); API-40 devolve só `{ id, estornada, estornadaEm, justificativaEstorno }` e a SPA recarrega API-50 para os nomes; `meioPagamento` chega como texto validado, como `canal` nos controles.
+
+> Notas: o E2E fluxo 3 desloca o relógio da API de desenvolvimento para uma data passada única por execução (até ~5 anos, sem horário de verão em São Paulo), porque o caixa não reabre; por isso o Playwright roda com um worker. A tela de cobranças cruza API-29 com API-50 pela data de registro: um turno pago em dia anterior aparece como "Não cobrado" e a API recusa a segunda cobrança com 409.
+
 ## 22. Roadmap de implementação
 
 > Ordem de construção derivada do plano de entregas do PRD (§14) e das dependências técnicas entre componentes. As fases não têm datas: o prazo depende do calendário do TCC. A única restrição temporal é a **Fase 5**, que deve começar perto da defesa por causa da validade dos créditos do AWS Free plan (RT-02, DT-41). Cada incremento pode virar um change do OpenSpec (`/opsx:propose <nome>`).
@@ -2218,7 +2263,7 @@ Dividida em cinco incrementos (o 1d do plano original foi dividido em 1d-i e 1d-
 
 | Incremento | Escopo | Componentes / endpoints / tabelas | Testes que fecham o incremento |
 |---|---|---|---|
-| **3a Cobrança e caixa** (`cobranca-caixa`) | Cálculo, prévia, registro, consulta do dia e estorno de cobranças; bloqueio de cancelamento de turno pago; fechamento de caixa diário; tarifa alterada preserva cobranças (RF-25 a RF-30, RN-04 a RN-06, RN-11) | CMP-06, CMP-07 (caixa) · API-38 a API-42, API-50; regra nova em API-32 e API-36 · `cobrancas`, `fechamentos_caixa` · `/app/cobrancas`, `/app/caixa` | Cenários Gherkin de HU-08, HU-10 ("Alterar tarifa") e "Fechamento de caixa diário" da HU-09; **E2E fluxo 3** |
+| **3a Cobrança e caixa** (`cobranca-caixa`, concluído — ver 21.9) | Cálculo, prévia, registro, consulta do dia e estorno de cobranças; bloqueio de cancelamento de turno pago; fechamento de caixa diário; tarifa alterada preserva cobranças (RF-25 a RF-30, RN-04 a RN-06, RN-11) | CMP-06, CMP-07 (caixa) · API-38 a API-42, API-50; regra nova em API-32 e API-36 · `cobrancas`, `fechamentos_caixa` · `/app/cobrancas`, `/app/caixa` | Cenários Gherkin de HU-08, HU-10 ("Alterar tarifa") e "Fechamento de caixa diário" da HU-09; **E2E fluxo 3** |
 | **3b Relatórios e indicadores** (`relatorios-indicadores`) | Faturamento e atendimentos por dia/semana/mês, filtros, exportação CSV/XLSX, indicadores de controles e tela inicial do Administrador (RF-31 a RF-35) | CMP-07 (relatórios), CMP-10, CMP-05 · API-22, API-43, API-44 · `/app/relatorios`, `/app/inicio` (Adm) | Cenário "Exportação" da HU-09; integração de agregação e indicadores |
 
 - **Critério de conclusão:** cenários Gherkin de HU-08 a HU-10 (200 → 180 em dinheiro; tarifa alterada não muda cobranças registradas); **E2E fluxo 3**.
