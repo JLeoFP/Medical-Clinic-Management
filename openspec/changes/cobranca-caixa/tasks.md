@@ -38,7 +38,7 @@
 
 - [x] 7.1 Escrever o E2E Playwright `cobranca-caixa.spec.ts` (**fluxo 3**, D11): relógio deslocado para data sem fechamento, turno preparado via API, cobrança em dinheiro pela tela (R$ 180,00), fechamento do caixa e conferência dos totais; relógio devolvido no fim
 - [x] 7.2 Atualizar o TDD: códigos novos em §10.4, contratos de API-40 a API-42 e API-50 em §10.3, nota do incremento 3a em §22.5 e matriz §21 (RF-25 a RF-30, HU-08, HU-10 e o fechamento da HU-09 → testes reais); conferir que nada contradiz o PRD
-- [ ] 7.3 Executar build, lint e todos os testes (backend com gate de cobertura, Vitest e E2E com `docker compose up -d --build api web`) verdes localmente; conferir os cenários Gherkin de HU-08, HU-10 e "Fechamento de caixa diário"
+- [x] 7.3 Executar build, lint e todos os testes (backend com gate de cobertura, Vitest e E2E com `docker compose up -d --build api web`) verdes localmente; conferir os cenários Gherkin de HU-08, HU-10 e "Fechamento de caixa diário"
 
 ## Workflow follow-up
 
