@@ -17,3 +17,9 @@ frontend/.angular/
 frontend/test-results/
 frontend/playwright-report/
 cobertura/
+
+# Skills de design instaladas via `npx skills`; restaurar com `npx skills install` (ver skills-lock.json)
+.agents/
+.claude/skills/design-taste-frontend
+.claude/skills/frontend-design
+.claude/skills/impeccable
