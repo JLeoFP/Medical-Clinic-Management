@@ -1,6 +1,9 @@
 import { Component, inject, input, OnInit, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ErroApi } from '../../core/erros/erro-api';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
+import { Cartao } from '../../shared/ui/cartao';
+import { LinkBotao } from '../../shared/ui/link-botao';
 import { Aviso } from '../../shared/ui/aviso';
 import { Botao } from '../../shared/ui/botao';
 import { formatarData, horaDe } from '../agenda/datas';
@@ -11,28 +14,30 @@ import { SeletorHorario } from './seletor-horario';
 /** Reprogramação (`/portal/turnos/:id/reprogramar`, RF-23, HU-07): novo horário livre do mesmo médico. */
 @Component({
   selector: 'app-reprogramar-turno',
-  imports: [RouterLink, Aviso, Botao, SeletorHorario],
+  imports: [RouterLink, Aviso, Botao, SeletorHorario, CabecalhoPagina, Cartao, LinkBotao],
   template: `
     <section aria-labelledby="titulo-reprogramar">
-      <h1 id="titulo-reprogramar" class="mb-4 text-2xl font-semibold">Reprogramar turno</h1>
+      <app-cabecalho-pagina titulo="Reprogramar turno" idTitulo="titulo-reprogramar" />
       <app-aviso [mensagem]="erro()" />
-      @if (turno(); as t) {
-        <p class="mb-4">
-          Turno atual: <strong>{{ formatarData(t.inicio.slice(0, 10)) }} às {{ hora(t.inicio) }}</strong> com
-          {{ t.medicoNome }}.
-        </p>
-        <div class="flex flex-col gap-4">
-          <app-seletor-horario #seletor [medicoId]="t.medicoId" (horario)="novoInicio.set($event)" />
-          <div class="flex gap-2">
-            <a routerLink="/portal/turnos" class="rounded-campo border border-borda px-4 py-2">Voltar</a>
-            <app-botao [desabilitado]="!novoInicio()" [carregando]="enviando()" (clicar)="confirmar(t)">
-              Confirmar novo horário
-            </app-botao>
+      <app-cartao>
+        @if (turno(); as t) {
+          <p class="mb-4">
+            Turno atual: <strong>{{ formatarData(t.inicio.slice(0, 10)) }} às {{ hora(t.inicio) }}</strong> com
+            {{ t.medicoNome }}.
+          </p>
+          <div class="flex flex-col gap-4">
+            <app-seletor-horario #seletor [medicoId]="t.medicoId" (horario)="novoInicio.set($event)" />
+            <div class="flex gap-2">
+              <a routerLink="/portal/turnos" appLinkBotao="secundario">Voltar</a>
+              <app-botao [desabilitado]="!novoInicio()" [carregando]="enviando()" (clicar)="confirmar(t)">
+                Confirmar novo horário
+              </app-botao>
+            </div>
           </div>
-        </div>
-      } @else if (!erro()) {
-        <p role="status">Carregando…</p>
-      }
+        } @else if (!erro()) {
+          <p role="status">Carregando…</p>
+        }
+      </app-cartao>
     </section>
   `,
 })

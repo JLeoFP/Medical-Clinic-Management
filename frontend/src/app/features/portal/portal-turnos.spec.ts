@@ -34,6 +34,8 @@ const botao = (f: Fixture, rotulo: string | RegExp) =>
     typeof rotulo === 'string' ? b.textContent?.trim() === rotulo : rotulo.test(b.textContent ?? ''),
   ) as HTMLButtonElement | undefined;
 
+const h1 = (f: Fixture) => [...el(f).querySelectorAll('h1')].map((h) => h.textContent?.trim());
+
 async function estavel(f: Fixture): Promise<void> {
   await f.whenStable();
   f.detectChanges();
@@ -114,6 +116,14 @@ describe('MeusTurnos', () => {
     portal.meusTurnos.mockReset();
     portal.cancelar.mockReset();
     dialogo.confirmar.mockReset();
+  });
+
+  it('tem um único h1 e os links de ação têm alvo de 44 px', async () => {
+    const f = await abrir([turno()]);
+
+    expect(h1(f)).toEqual(['Meus turnos']);
+    for (const a of el(f).querySelectorAll('a')) expect(a.className).toContain('min-h-11');
+    expect(el(f).querySelectorAll('li[data-turno] app-cartao')).toHaveLength(1);
   });
 
   it('lista vazia oferece marcar um turno', async () => {
@@ -225,6 +235,33 @@ describe('NovoTurno', () => {
     portal.marcar.mockReset().mockResolvedValue({});
   });
 
+  it('tem um único h1 e devolve o foco a ele ao trocar de passo', async () => {
+    const f = await abrir();
+    expect(h1(f)).toEqual(['Marcar turno']);
+    escolher(f, 'medico', 'm1');
+    escolher(f, 'tipo', 'a1');
+    await estavel(f);
+
+    botao(f, 'Continuar')!.click();
+    await estavel(f);
+    await new Promise((r) => setTimeout(r));
+
+    expect(document.activeElement).toBe(el(f).querySelector('h1'));
+    expect(el(f).querySelector('h1')!.id).toBe('titulo-novo');
+  });
+
+  it('os horários livres têm alvo de 44 px e o escolhido fica pressionado', async () => {
+    const f = await abrir();
+    await ateHorario(f);
+
+    botao(f, '09:30')!.click();
+    await estavel(f);
+
+    expect(botao(f, '09:30')!.className).toContain('min-h-11');
+    expect(botao(f, '09:30')!.getAttribute('aria-pressed')).toBe('true');
+    expect(botao(f, '08:00')!.getAttribute('aria-pressed')).toBe('false');
+  });
+
   it('só avança do primeiro passo com médico e tipo escolhidos', async () => {
     const f = await abrir();
 
@@ -328,6 +365,14 @@ describe('ReprogramarTurno', () => {
     portal.reprogramar.mockReset().mockResolvedValue({});
   });
 
+  it('tem um único h1 e o link Voltar tem alvo de 44 px', async () => {
+    const f = await abrir([turno()]);
+
+    expect(h1(f)).toEqual(['Reprogramar turno']);
+    const voltar = [...el(f).querySelectorAll('a')].find((a) => a.textContent?.trim() === 'Voltar')!;
+    expect(voltar.className).toContain('min-h-11');
+  });
+
   it('reprograma para o horário escolhido sem enviar versão', async () => {
     const f = await abrir([turno()]);
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
@@ -389,6 +434,15 @@ describe('InicioPortal', () => {
   }
 
   beforeEach(() => portal.meusTurnos.mockReset());
+
+  it('tem um único h1 com o nome e atalhos de 44 px dentro de um cartão', async () => {
+    portal.meusTurnos.mockResolvedValue([]);
+    const f = await abrir();
+
+    expect(h1(f)).toEqual(['Olá, Ana']);
+    expect(el(f).querySelector('app-cartao nav')).not.toBeNull();
+    for (const a of el(f).querySelectorAll('nav a')) expect(a.className).toContain('min-h-11');
+  });
 
   it('mostra o próximo turno agendado e os atalhos', async () => {
     portal.meusTurnos.mockResolvedValue([turno({ id: 'x', status: 'Cancelado' }), turno()]);

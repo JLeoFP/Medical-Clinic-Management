@@ -1,6 +1,7 @@
 import { Component, effect, inject, input, output, signal } from '@angular/core';
 import { ErroApi } from '../../core/erros/erro-api';
 import { Aviso } from '../../shared/ui/aviso';
+import { classesBotao } from '../../shared/ui/botao';
 import { Campo } from '../../shared/ui/campo';
 import { formatarData, hojeIso, horaDe } from '../agenda/datas';
 import { mensagem, TurnosApi } from '../agenda/turnos.api';
@@ -36,9 +37,7 @@ import { mensagem, TurnosApi } from '../agenda/turnos.api';
             @for (h of horarios(); track h) {
               <button
                 type="button"
-                class="min-w-20 rounded-campo border border-borda px-3 py-2"
-                [class.bg-marca-600]="h === escolhido()"
-                [class.text-white]="h === escolhido()"
+                [class]="classesHorario(h === escolhido())"
                 [attr.aria-pressed]="h === escolhido()"
                 (click)="escolher(h)"
               >
@@ -52,6 +51,9 @@ import { mensagem, TurnosApi } from '../agenda/turnos.api';
   `,
 })
 export class SeletorHorario {
+  /** Horário livre: alvo de 44 px (`classesBotao`), primário quando escolhido; é um alternador, por isso não usa `app-botao`. */
+  protected readonly classesHorario = (escolhido: boolean) =>
+    `${classesBotao(escolhido ? 'primario' : 'secundario')} min-w-20`;
   private readonly api = inject(TurnosApi);
 
   readonly medicoId = input.required<string>();

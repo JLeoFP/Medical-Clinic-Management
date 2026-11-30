@@ -4,6 +4,8 @@ import { Router } from '@angular/router';
 import { AuthStore } from '../../core/auth/auth.store';
 import { ErroApi } from '../../core/erros/erro-api';
 import { errosDeCampo } from '../../core/erros/erros-formulario';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
+import { Cartao } from '../../shared/ui/cartao';
 import { Aviso } from '../../shared/ui/aviso';
 import { Botao } from '../../shared/ui/botao';
 import { Campo } from '../../shared/ui/campo';
@@ -24,45 +26,47 @@ import { PortalApi } from './portal.api';
  */
 @Component({
   selector: 'app-completar-cadastro',
-  imports: [FormField, FormRoot, Campo, Botao, Aviso],
+  imports: [FormField, FormRoot, Campo, Botao, Aviso, CabecalhoPagina, Cartao],
   template: `
     <section aria-labelledby="titulo-completar">
-      <h1 id="titulo-completar" class="mb-2 text-2xl font-semibold">Complete seu cadastro</h1>
-      <p class="mb-4">Precisamos de alguns dados para concluir seu cadastro de paciente.</p>
-      <p class="mb-4">
-        E-mail da conta: <strong>{{ auth.usuario()?.email }}</strong>
-        <span class="block text-sm">Para alterá-lo, procure a recepção da clínica.</span>
-      </p>
-      <form [formRoot]="formulario" class="flex flex-col gap-4" novalidate (submit)="focarErro()">
-        @for (c of campos; track c.id) {
-          <app-campo [para]="c.id" [rotulo]="c.rotulo" [erros]="mensagens(formulario[c.id]())">
-            <input
-              [id]="c.id"
-              [type]="c.tipo"
-              [attr.autocomplete]="c.autocomplete"
-              [formField]="formulario[c.id]"
-              [attr.aria-describedby]="c.id + '-erro'"
-              class="rounded-campo border border-borda p-2"
-            />
-          </app-campo>
-          @if (c.id === 'sobrenome') {
-            <app-campo para="sexo" rotulo="Sexo" [erros]="mensagens(formulario.sexo())">
-              <select
-                id="sexo"
-                [formField]="formulario.sexo"
-                aria-describedby="sexo-erro"
+      <app-cabecalho-pagina titulo="Complete seu cadastro" idTitulo="titulo-completar" />
+      <app-cartao>
+        <p class="mb-4">Precisamos de alguns dados para concluir seu cadastro de paciente.</p>
+        <p class="mb-4">
+          E-mail da conta: <strong>{{ auth.usuario()?.email }}</strong>
+          <span class="block text-sm">Para alterá-lo, procure a recepção da clínica.</span>
+        </p>
+        <form [formRoot]="formulario" class="flex flex-col gap-4" novalidate (submit)="focarErro()">
+          @for (c of campos; track c.id) {
+            <app-campo [para]="c.id" [rotulo]="c.rotulo" [erros]="mensagens(formulario[c.id]())">
+              <input
+                [id]="c.id"
+                [type]="c.tipo"
+                [attr.autocomplete]="c.autocomplete"
+                [formField]="formulario[c.id]"
+                [attr.aria-describedby]="c.id + '-erro'"
                 class="rounded-campo border border-borda p-2"
-              >
-                <option value="">Selecione…</option>
-                <option value="Mulher">Mulher</option>
-                <option value="Homem">Homem</option>
-              </select>
+              />
             </app-campo>
+            @if (c.id === 'sobrenome') {
+              <app-campo para="sexo" rotulo="Sexo" [erros]="mensagens(formulario.sexo())">
+                <select
+                  id="sexo"
+                  [formField]="formulario.sexo"
+                  aria-describedby="sexo-erro"
+                  class="rounded-campo border border-borda p-2"
+                >
+                  <option value="">Selecione…</option>
+                  <option value="Mulher">Mulher</option>
+                  <option value="Homem">Homem</option>
+                </select>
+              </app-campo>
+            }
           }
-        }
-        <app-aviso [mensagem]="erroGeral()" />
-        <app-botao tipo="submit" [carregando]="formulario().submitting()">Concluir cadastro</app-botao>
-      </form>
+          <app-aviso [mensagem]="erroGeral()" />
+          <app-botao tipo="submit" [carregando]="formulario().submitting()">Concluir cadastro</app-botao>
+        </form>
+      </app-cartao>
     </section>
   `,
 })

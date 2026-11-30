@@ -1,7 +1,10 @@
 import { LiveAnnouncer } from '@angular/cdk/a11y';
-import { Component, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
+import { Component, inject, OnInit, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ErroApi } from '../../core/erros/erro-api';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
+import { Cartao } from '../../shared/ui/cartao';
+import { LinkBotao } from '../../shared/ui/link-botao';
 import { Aviso } from '../../shared/ui/aviso';
 import { Botao } from '../../shared/ui/botao';
 import { Campo } from '../../shared/ui/campo';
@@ -18,72 +21,75 @@ type Passo = 'escolha' | 'horario' | 'confirmacao';
  */
 @Component({
   selector: 'app-novo-turno',
-  imports: [RouterLink, Aviso, Botao, Campo, SeletorHorario],
+  imports: [RouterLink, Aviso, Botao, Campo, SeletorHorario, CabecalhoPagina, Cartao, LinkBotao],
   template: `
     <section aria-labelledby="titulo-novo">
-      <h1 id="titulo-novo" class="mb-1 text-2xl font-semibold" tabindex="-1" #titulo>Marcar turno</h1>
-      <p class="mb-4 text-sm">Passo {{ numero() }} de 3</p>
+      <app-cabecalho-pagina titulo="Marcar turno" idTitulo="titulo-novo" [subtitulo]="'Passo ' + numero() + ' de 3'" />
       <app-aviso [mensagem]="erro()" />
 
-      @switch (passo()) {
-        @case ('escolha') {
-          <div class="flex flex-col gap-4">
-            <app-campo para="medico" rotulo="Médico">
-              <select
-                id="medico"
-                class="rounded-campo border border-borda p-2"
-                (change)="medicoId.set($any($event.target).value)"
-              >
-                <option value="">Selecione…</option>
-                @for (m of medicos(); track m.id) {
-                  <option [value]="m.id" [selected]="m.id === medicoId()">{{ m.nome }} — {{ m.especialidade }}</option>
-                }
-              </select>
-            </app-campo>
-            <app-campo para="tipo" rotulo="Tipo de atendimento">
-              <select
-                id="tipo"
-                class="rounded-campo border border-borda p-2"
-                (change)="tipoId.set($any($event.target).value)"
-              >
-                <option value="">Selecione…</option>
-                @for (t of tipos(); track t.id) {
-                  <option [value]="t.id" [selected]="t.id === tipoId()">{{ t.nome }}</option>
-                }
-              </select>
-            </app-campo>
+      <app-cartao>
+        @switch (passo()) {
+          @case ('escolha') {
+            <div class="flex flex-col gap-4">
+              <app-campo para="medico" rotulo="Médico">
+                <select
+                  id="medico"
+                  class="rounded-campo border border-borda p-2"
+                  (change)="medicoId.set($any($event.target).value)"
+                >
+                  <option value="">Selecione…</option>
+                  @for (m of medicos(); track m.id) {
+                    <option [value]="m.id" [selected]="m.id === medicoId()">
+                      {{ m.nome }} — {{ m.especialidade }}
+                    </option>
+                  }
+                </select>
+              </app-campo>
+              <app-campo para="tipo" rotulo="Tipo de atendimento">
+                <select
+                  id="tipo"
+                  class="rounded-campo border border-borda p-2"
+                  (change)="tipoId.set($any($event.target).value)"
+                >
+                  <option value="">Selecione…</option>
+                  @for (t of tipos(); track t.id) {
+                    <option [value]="t.id" [selected]="t.id === tipoId()">{{ t.nome }}</option>
+                  }
+                </select>
+              </app-campo>
+              <div class="flex gap-2">
+                <a routerLink="/portal/turnos" appLinkBotao="secundario">Voltar</a>
+                <app-botao [desabilitado]="!medicoId() || !tipoId()" (clicar)="ir('horario')">Continuar</app-botao>
+              </div>
+            </div>
+          }
+          @case ('confirmacao') {
+            <dl class="mb-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+              <dt class="font-medium">Médico</dt>
+              <dd>{{ nomeMedico() }}</dd>
+              <dt class="font-medium">Atendimento</dt>
+              <dd>{{ nomeTipo() }}</dd>
+              <dt class="font-medium">Quando</dt>
+              <dd>{{ quando() }}</dd>
+            </dl>
             <div class="flex gap-2">
-              <a routerLink="/portal/turnos" class="rounded-campo border border-borda px-4 py-2">Voltar</a>
-              <app-botao [desabilitado]="!medicoId() || !tipoId()" (clicar)="ir('horario')">Continuar</app-botao>
+              <app-botao variante="secundario" (clicar)="ir('horario')">Voltar</app-botao>
+              <app-botao [carregando]="enviando()" (clicar)="confirmar()">Confirmar turno</app-botao>
+            </div>
+          }
+        }
+
+        <!-- Fica no DOM entre os passos para a data escolhida sobreviver a "Voltar" e ao recarregar após um 409. -->
+        <div [hidden]="passo() !== 'horario'">
+          <div class="flex flex-col gap-4">
+            <app-seletor-horario #seletor [medicoId]="medicoId()" (horario)="inicio.set($event)" />
+            <div class="flex gap-2">
+              <app-botao variante="secundario" (clicar)="ir('escolha')">Voltar</app-botao>
+              <app-botao [desabilitado]="!inicio()" (clicar)="ir('confirmacao')">Continuar</app-botao>
             </div>
           </div>
-        }
-        @case ('confirmacao') {
-          <dl class="mb-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-            <dt class="font-medium">Médico</dt>
-            <dd>{{ nomeMedico() }}</dd>
-            <dt class="font-medium">Atendimento</dt>
-            <dd>{{ nomeTipo() }}</dd>
-            <dt class="font-medium">Quando</dt>
-            <dd>{{ quando() }}</dd>
-          </dl>
-          <div class="flex gap-2">
-            <app-botao variante="secundario" (clicar)="ir('horario')">Voltar</app-botao>
-            <app-botao [carregando]="enviando()" (clicar)="confirmar()">Confirmar turno</app-botao>
-          </div>
-        }
-      }
-
-      <!-- Fica no DOM entre os passos para a data escolhida sobreviver a "Voltar" e ao recarregar após um 409. -->
-      <div [hidden]="passo() !== 'horario'">
-        <div class="flex flex-col gap-4">
-          <app-seletor-horario #seletor [medicoId]="medicoId()" (horario)="inicio.set($event)" />
-          <div class="flex gap-2">
-            <app-botao variante="secundario" (clicar)="ir('escolha')">Voltar</app-botao>
-            <app-botao [desabilitado]="!inicio()" (clicar)="ir('confirmacao')">Continuar</app-botao>
-          </div>
         </div>
-      </div>
+      </app-cartao>
     </section>
   `,
 })
@@ -92,7 +98,7 @@ export class NovoTurno implements OnInit {
   private readonly portal = inject(PortalApi);
   private readonly router = inject(Router);
   private readonly anunciador = inject(LiveAnnouncer);
-  private readonly titulo = viewChild<ElementRef<HTMLElement>>('titulo');
+  private readonly titulo = viewChild(CabecalhoPagina);
   private readonly seletor = viewChild<SeletorHorario>('seletor');
 
   protected readonly passo = signal<Passo>('escolha');
@@ -127,7 +133,7 @@ export class NovoTurno implements OnInit {
     this.erro.set(null);
     this.passo.set(passo);
     void this.anunciador.announce(`Passo ${this.numero()} de 3`, 'polite');
-    setTimeout(() => this.titulo()?.nativeElement.focus());
+    setTimeout(() => this.titulo()?.focar());
   }
 
   protected async confirmar(): Promise<void> {
