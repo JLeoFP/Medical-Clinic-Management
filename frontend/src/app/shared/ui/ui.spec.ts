@@ -1,7 +1,11 @@
 import { Component, signal } from '@angular/core';
+import { provideRouter, RouterLink } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { Aviso, TipoAviso } from './aviso';
 import { Botao } from './botao';
+import { CabecalhoPagina } from './cabecalho-pagina';
+import { Cartao } from './cartao';
+import { LinkBotao } from './link-botao';
 import { Campo } from './campo';
 import { Paginacao } from './paginacao';
 import { Tabela } from './tabela';
@@ -103,5 +107,54 @@ describe('shared/ui — acessibilidade básica', () => {
     const div = (f.nativeElement as HTMLElement).querySelector('div') as HTMLElement;
     expect(div.getAttribute('role')).toBe(role);
     expect(div.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+  });
+});
+
+@Component({
+  imports: [LinkBotao, RouterLink, CabecalhoPagina, Cartao],
+  template: `
+    <app-cabecalho-pagina titulo="Pacientes" subtitulo="Busca">
+      <a acao appLinkBotao routerLink="/app/pacientes/novo">Novo paciente</a>
+    </app-cabecalho-pagina>
+    <a appLinkBotao="secundario" routerLink="/app/pacientes">Cancelar</a>
+    <app-cartao titulo="Turnos"><p>Conteúdo</p></app-cartao>
+    <app-cartao><p>Sem título</p></app-cartao>
+  `,
+})
+class HospedeiroNovos {}
+
+describe('shared/ui — cabeçalho, cartão e link-botão', () => {
+  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
+
+  it('LinkBotao mantém o papel link e o destino, com alvo de 44 px e variantes', async () => {
+    const f = TestBed.createComponent(HospedeiroNovos);
+    await f.whenStable();
+    const el = f.nativeElement as HTMLElement;
+    const novo = el.querySelector('a[href="/app/pacientes/novo"]') as HTMLAnchorElement;
+    expect(novo.className).toContain('min-h-11');
+    expect(novo.className).toContain('bg-marca-600');
+    const cancelar = [...el.querySelectorAll('a')].find((a) => a.textContent === 'Cancelar')!;
+    expect(cancelar.className).toContain('border-borda');
+    expect(cancelar.getAttribute('href')).toBe('/app/pacientes');
+  });
+
+  it('CabecalhoPagina emite um único h1 e projeta a ação', async () => {
+    const f = TestBed.createComponent(HospedeiroNovos);
+    await f.whenStable();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('h1').length).toBe(1);
+    expect(el.querySelector('h1')?.textContent).toBe('Pacientes');
+    expect(el.querySelector('header a')?.textContent).toBe('Novo paciente');
+  });
+
+  it('Cartao com título vira região rotulada pelo h2; sem título não', async () => {
+    const f = TestBed.createComponent(HospedeiroNovos);
+    await f.whenStable();
+    const [com, sem] = Array.from((f.nativeElement as HTMLElement).querySelectorAll('app-cartao'));
+    const h2 = com.querySelector('h2')!;
+    expect(com.getAttribute('role')).toBe('region');
+    expect(com.getAttribute('aria-labelledby')).toBe(h2.id);
+    expect(sem.getAttribute('role')).toBeNull();
+    expect(sem.querySelector('h2')).toBeNull();
   });
 });
