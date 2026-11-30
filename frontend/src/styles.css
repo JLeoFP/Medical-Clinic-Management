@@ -80,3 +80,22 @@ textarea {
   outline: 3px solid var(--color-marca-600);
   outline-offset: 2px;
 }
+
+/* Foco no menu lateral escuro: marca-600 (#0e6b7a) quase some sobre #12303c; marca-300 tem contraste alto. */
+#menu-principal :focus-visible {
+  outline-color: var(--color-marca-300);
+}
+
+/* O CDK não estava injetando o estilo do anunciador de leitor de tela, que aparecia na página. */
+.cdk-visually-hidden {
+  border: 0;
+  clip: rect(0 0 0 0);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  width: 1px;
+  white-space: nowrap;
+  outline: 0;
+}
