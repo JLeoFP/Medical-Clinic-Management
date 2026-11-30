@@ -50,7 +50,15 @@ O sistema SHALL permitir a Administrador e Recepção registrar a cobrança de u
 - **THEN** a auditoria guarda a criação com o usuário responsável
 
 ### Requirement: Uma cobrança ativa por turno
-O sistema MUST manter no máximo uma cobrança não estornada por turno e MUST recusar a cobrança de turno `Cancelado`. Turnos `Agendado` e `Atendido` podem ser cobrados. Origem: RF-26, RF-28.
+O sistema MUST manter no máximo uma cobrança não estornada por turno e MUST recusar a cobrança de turno `Cancelado`. Turnos `Agendado` (caso habitual: pagamento na recepção antes da consulta) e `Atendido` podem ser cobrados. Origem: RF-26, RF-28, PRD §9.3.
+
+#### Scenario: Pagamento antes da consulta
+- **WHEN** a Recepção cobra um turno `Agendado` e depois o Médico registra a evolução desse turno
+- **THEN** a cobrança é aceita e continua ativa e inalterada quando o turno passa a `Atendido`
+
+#### Scenario: Pagamento depois do atendimento
+- **WHEN** a Recepção cobra um turno já `Atendido`
+- **THEN** a cobrança é aceita
 
 #### Scenario: Turno já cobrado
 - **WHEN** a Recepção tenta registrar uma segunda cobrança para um turno com cobrança ativa
