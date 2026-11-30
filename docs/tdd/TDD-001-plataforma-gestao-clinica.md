@@ -330,14 +330,14 @@ Clinica.Api/
 - **Requisitos atendidos:** RF-20, RF-25 a RF-29, RN-04, RN-05, RN-06, RN-10, RN-11.
 - **Interfaces expostas:** API-37 a API-40.
 - **Dependências:** CMP-04 (turno), CMP-08 (percentual de desconto).
-- **Regras implementadas:** `CalculadoraCobranca` (serviço de domínio puro): `bruto = tarifa vigente` (snapshot no momento da cobrança, preserva valores antigos após mudança de tarifa — HU-10); `desconto = round(bruto × pct / 100, 2, AwayFromZero)` apenas para `Dinheiro`; `final = bruto − desconto`. Valores em `decimal`/`numeric(10,2)`. Uma cobrança ativa por turno; turno cancelado não pode ser cobrado; estorno exige justificativa, não apaga o registro e libera o turno para nova cobrança; cobrança incluída num fechamento de caixa não pode ser estornada sem reabrir o caixa (não previsto na v1 — estorno após fechamento é registrado no caixa do dia do estorno).
+- **Regras implementadas:** `CalculadoraCobranca` (serviço de domínio puro): `bruto = tarifa vigente` (snapshot no momento da cobrança, preserva valores antigos após mudança de tarifa — HU-10); `desconto = round(bruto × pct / 100, 2, AwayFromZero)` apenas para `Dinheiro`; `final = bruto − desconto`. Valores em `decimal`/`numeric(10,2)`. Uma cobrança ativa por turno; turno cancelado não pode ser cobrado; estorno exige justificativa, não apaga o registro e libera o turno para nova cobrança; cobrança incluída num fechamento de caixa não pode ser estornada sem reabrir o caixa (não previsto na v1 — estorno após fechamento é registrado no caixa do dia do estorno). Turno com cobrança ativa não pode ser cancelado, nem pela Recepção nem pelo portal (`turno.possui_cobranca`): estorna-se antes. Com o caixa do dia local atual já fechado, registrar e estornar são recusados (`caixa.fechado`). Registro, estorno e fechamento serializam por data com `pg_advisory_xact_lock` para nenhuma cobrança escapar de um fechamento concorrente.
 
 ### 8.7 Caixa e relatórios (`CMP-07`)
 - **Responsabilidade:** fechamento de caixa diário, relatórios de faturamento e atendimentos, exportação.
 - **Requisitos atendidos:** RF-30 a RF-34.
 - **Interfaces expostas:** API-41 a API-44.
 - **Dependências:** CMP-06, CMP-10 (exportação).
-- **Regras implementadas:** fechamento por data local (America/Sao_Paulo, DT-26) com totais por meio de pagamento, descontos, estornos e total geral; um fechamento por data; relatórios agregados em SQL (`date_trunc` sobre `registrada_em AT TIME ZONE 'America/Sao_Paulo'`), semana iniciando na segunda-feira; filtros por médico e tipo de atendimento; "pacientes atendidos" = turnos *Atendidos* distintos por paciente no dia.
+- **Regras implementadas:** fechamento por data local (America/Sao_Paulo, DT-26) com totais por meio de pagamento, descontos, estornos e total geral; um fechamento por data, nunca futura. Totais por meio, descontos e `quantidade_cobrancas` somam as cobranças **registradas** na data (inclusive as estornadas depois), que ficam vinculadas ao fechamento; `total_estornos` soma o `valor_final` das cobranças **estornadas** na data, de qualquer dia de registro; `total_geral = dinheiro + crédito + débito − estornos`; relatórios agregados em SQL (`date_trunc` sobre `registrada_em AT TIME ZONE 'America/Sao_Paulo'`), semana iniciando na segunda-feira; filtros por médico e tipo de atendimento; "pacientes atendidos" = turnos *Atendidos* distintos por paciente no dia.
 
 ### 8.8 Configuração (`CMP-08`)
 - **Responsabilidade:** parâmetros da clínica com valores padrão.
@@ -676,6 +676,7 @@ Legenda de perfis: **Adm** Administrador, **Med** Médico, **Rec** Recepção, *
 | API-47 | POST | `/portal/cadastro/confirmar` | Confirma o e-mail com o token do link; vincula ao paciente com o mesmo e-mail ou devolve `cadastroPendente: true` | Anon (token) | RF-21, RN-14 |
 | API-48 | POST | `/portal/meu-cadastro` | Completa o cadastro pendente com os dados do RF-01 (e-mail vem da conta) | Pac (cadastro pendente) | RF-21, RN-16 |
 | API-49 | GET | `/portal/tipos-atendimento` | Tipos de atendimento ativos, só `id` e `nome` (sem tarifa) | Pac | RF-20, RF-22 |
+| API-50 | GET | `/cobrancas?data=` | Cobranças registradas na data local (inclui estornadas), com `turnoId` | Adm, Rec | RF-28, RF-29 |
 
 ### 10.3 Contratos de exemplo
 
@@ -2148,7 +2149,7 @@ Não há backup automático (DT-43): o RNF-08 foi removido do PRD e o ambiente c
 | 0 | Fundação técnica | — | RF-36 (parcial), RNF-02, RNF-03 (base), RNF-09 | `v0.1.0` | `fundacao-plataforma` |
 | 1 | MVP — Cadastros, agenda, prontuário e controles | MVP v1.0 | RF-01 a RF-20, RF-36, RF-37, HU-01 a HU-05 | `v1.0.0` | `cadastros-base`, `pacientes`, `agenda-turnos`, `prontuario`, `controles-futuros` |
 | 2 | Portal do paciente | v1.1 | RF-21 a RF-24, RN-13 a RN-17, HU-06, HU-07, HU-11 | `v1.1.0` | `portal-conta-acesso`, `portal-turnos` |
-| 3 | Cobrança, caixa e relatórios | v1.2 | RF-25 a RF-35, HU-08 a HU-10 | `v1.2.0` | `cobranca-caixa-relatorios` |
+| 3 | Cobrança, caixa e relatórios | v1.2 | RF-25 a RF-35, HU-08 a HU-10 | `v1.2.0` | `cobranca-caixa`, `relatorios-indicadores` |
 | 4 | Endurecimento e preparação do deploy | — | RNF-01 a RNF-05 (verificação final) | `v1.2.x` | `preparacao-deploy` |
 | 5 | Implantação na AWS e defesa | — | RT-02 | — | `implantacao-aws` |
 | — | Fora do roadmap (v2) | v2 | RF-38, RF-39 | — | — |
@@ -2213,6 +2214,13 @@ Dividida em cinco incrementos (o 1d do plano original foi dividido em 1d-i e 1d-
 ### 22.5 Fase 3 — Cobrança, caixa e relatórios (`v1.2.0`)
 - **Escopo:** RF-25 a RF-35, HU-08, HU-09 e HU-10.
 - **Entregáveis:** `CalculadoraCobranca`, prévia, registro e estorno (API-38 a API-40); fechamento de caixa (API-41, API-42); relatórios e exportação CSV/XLSX (API-43, API-44, CMP-10, DT-29); indicadores de controles (API-22) e tela inicial do Administrador; alteração de tarifa preservando cobranças antigas (HU-10). Tabelas `cobrancas` e `fechamentos_caixa`.
+- **Incrementos:**
+
+| Incremento | Escopo | Componentes / endpoints / tabelas | Testes que fecham o incremento |
+|---|---|---|---|
+| **3a Cobrança e caixa** (`cobranca-caixa`) | Cálculo, prévia, registro, consulta do dia e estorno de cobranças; bloqueio de cancelamento de turno pago; fechamento de caixa diário; tarifa alterada preserva cobranças (RF-25 a RF-30, RN-04 a RN-06, RN-11) | CMP-06, CMP-07 (caixa) · API-38 a API-42, API-50; regra nova em API-32 e API-36 · `cobrancas`, `fechamentos_caixa` · `/app/cobrancas`, `/app/caixa` | Cenários Gherkin de HU-08, HU-10 ("Alterar tarifa") e "Fechamento de caixa diário" da HU-09; **E2E fluxo 3** |
+| **3b Relatórios e indicadores** (`relatorios-indicadores`) | Faturamento e atendimentos por dia/semana/mês, filtros, exportação CSV/XLSX, indicadores de controles e tela inicial do Administrador (RF-31 a RF-35) | CMP-07 (relatórios), CMP-10, CMP-05 · API-22, API-43, API-44 · `/app/relatorios`, `/app/inicio` (Adm) | Cenário "Exportação" da HU-09; integração de agregação e indicadores |
+
 - **Critério de conclusão:** cenários Gherkin de HU-08 a HU-10 (200 → 180 em dinheiro; tarifa alterada não muda cobranças registradas); **E2E fluxo 3**.
 
 ### 22.6 Fase 4 — Endurecimento e preparação do deploy (`v1.2.x`)
