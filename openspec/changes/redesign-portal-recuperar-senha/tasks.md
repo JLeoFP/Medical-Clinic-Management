@@ -9,7 +9,7 @@
 
 ## 2. Recuperar senha
 
-- [ ] 2.1 `recuperar-senha.ts` e `redefinir-senha.ts` em `CartaoAutenticacao`, links de apoio com 44 px (D4); testes: `h1` único, links com `min-h-11`, os fluxos existentes verdes; verificar com Vitest
+- [x] 2.1 `recuperar-senha.ts` e `redefinir-senha.ts` em `CartaoAutenticacao`, links de apoio com 44 px (D4); testes: `h1` único, links com `min-h-11`, os fluxos existentes verdes; verificar com Vitest
 
 ## 3. Portal
 
