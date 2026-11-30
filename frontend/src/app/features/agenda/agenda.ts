@@ -5,6 +5,8 @@ import { firstValueFrom } from 'rxjs';
 import { AuthStore } from '../../core/auth/auth.store';
 import { Aviso } from '../../shared/ui/aviso';
 import { Botao } from '../../shared/ui/botao';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
+import { Cartao } from '../../shared/ui/cartao';
 import { DialogoService } from '../../shared/ui/dialogo';
 import { Tabela } from '../../shared/ui/tabela';
 import { formatarData, hojeIso, horaDe } from './datas';
@@ -21,54 +23,56 @@ const STATUS = { Agendado: 'Agendado', Cancelado: '✕ Cancelado', Atendido: '�
 @Component({
   selector: 'app-agenda',
   providers: [AgendaStore],
-  imports: [FormsModule, Aviso, Botao, Tabela],
+  imports: [FormsModule, Aviso, Botao, CabecalhoPagina, Cartao, Tabela],
   template: `
-    <h1 class="mb-4 text-2xl font-semibold">Agenda</h1>
-    <div class="mb-3 flex flex-wrap items-end gap-3">
-      <div class="flex flex-col gap-1">
-        <label for="ag-medico" class="font-medium">Médico</label>
-        <select
-          id="ag-medico"
-          class="rounded-campo border border-borda p-2"
-          [ngModel]="store.medicoId()"
-          (ngModelChange)="mudarMedico($event)"
-        >
-          @for (m of store.medicos(); track m.id) {
-            <option [value]="m.id">{{ m.nome }} — {{ m.especialidade }}</option>
-          }
-        </select>
+    <app-cabecalho-pagina titulo="Agenda" />
+    <app-cartao class="mb-4">
+      <div class="flex flex-wrap items-end gap-3">
+        <div class="flex flex-col gap-1">
+          <label for="ag-medico" class="font-medium">Médico</label>
+          <select
+            id="ag-medico"
+            class="rounded-campo border border-borda p-2"
+            [ngModel]="store.medicoId()"
+            (ngModelChange)="mudarMedico($event)"
+          >
+            @for (m of store.medicos(); track m.id) {
+              <option [value]="m.id">{{ m.nome }} — {{ m.especialidade }}</option>
+            }
+          </select>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="ag-data" class="font-medium">Data</label>
+          <input
+            id="ag-data"
+            type="date"
+            class="rounded-campo border border-borda p-2"
+            [ngModel]="store.data()"
+            (ngModelChange)="mudarData($event)"
+          />
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="ag-modo" class="font-medium">Visão</label>
+          <select
+            id="ag-modo"
+            class="rounded-campo border border-borda p-2"
+            [ngModel]="store.modo()"
+            (ngModelChange)="mudarModo($event)"
+          >
+            <option value="dia">Dia</option>
+            <option value="semana">Semana</option>
+          </select>
+        </div>
+        <div class="flex gap-2" role="group" aria-label="Navegar no período">
+          <app-botao variante="secundario" (clicar)="store.mover(-1)">Anterior</app-botao>
+          <app-botao variante="secundario" (clicar)="irParaHoje()">Hoje</app-botao>
+          <app-botao variante="secundario" (clicar)="store.mover(1)">Próximo</app-botao>
+        </div>
+        @if (podeEscrever()) {
+          <app-botao [desabilitado]="!store.medicoId()" (clicar)="marcar()">Marcar turno</app-botao>
+        }
       </div>
-      <div class="flex flex-col gap-1">
-        <label for="ag-data" class="font-medium">Data</label>
-        <input
-          id="ag-data"
-          type="date"
-          class="rounded-campo border border-borda p-2"
-          [ngModel]="store.data()"
-          (ngModelChange)="mudarData($event)"
-        />
-      </div>
-      <div class="flex flex-col gap-1">
-        <label for="ag-modo" class="font-medium">Visão</label>
-        <select
-          id="ag-modo"
-          class="rounded-campo border border-borda p-2"
-          [ngModel]="store.modo()"
-          (ngModelChange)="mudarModo($event)"
-        >
-          <option value="dia">Dia</option>
-          <option value="semana">Semana</option>
-        </select>
-      </div>
-      <div class="flex gap-2" role="group" aria-label="Navegar no período">
-        <app-botao variante="secundario" (clicar)="store.mover(-1)">Anterior</app-botao>
-        <app-botao variante="secundario" (clicar)="irParaHoje()">Hoje</app-botao>
-        <app-botao variante="secundario" (clicar)="store.mover(1)">Próximo</app-botao>
-      </div>
-      @if (podeEscrever()) {
-        <app-botao [desabilitado]="!store.medicoId()" (clicar)="marcar()">Marcar turno</app-botao>
-      }
-    </div>
+    </app-cartao>
     <p class="mb-2 text-texto-suave">{{ resumoPeriodo() }}</p>
     <app-aviso [mensagem]="store.erro() ?? erro()" />
     <app-aviso tipo="sucesso" [mensagem]="sucesso()" />
@@ -85,12 +89,14 @@ const STATUS = { Agendado: 'Agendado', Cancelado: '✕ Cancelado', Atendido: '�
         </div>
       }
     </ng-template>
-    <app-tabela
-      [descricao]="'Turnos ' + resumoPeriodo()"
-      [colunas]="colunas()"
-      [linhas]="linhas()"
-      [acoes]="podeEscrever() ? acoes : null"
-    />
+    <app-cartao>
+      <app-tabela
+        [descricao]="'Turnos ' + resumoPeriodo()"
+        [colunas]="colunas()"
+        [linhas]="linhas()"
+        [acoes]="podeEscrever() ? acoes : null"
+      />
+    </app-cartao>
   `,
 })
 export class Agenda implements OnInit {
