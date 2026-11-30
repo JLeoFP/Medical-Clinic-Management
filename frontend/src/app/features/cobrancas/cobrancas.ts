@@ -5,6 +5,8 @@ import { firstValueFrom, Observable } from 'rxjs';
 import { formatarReais } from '../../shared/pipes/formatos';
 import { Aviso } from '../../shared/ui/aviso';
 import { Botao } from '../../shared/ui/botao';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
+import { Cartao } from '../../shared/ui/cartao';
 import { Tabela } from '../../shared/ui/tabela';
 import { formatarData, hojeIso, horaDe } from '../agenda/datas';
 import { mensagem, Turno } from '../agenda/turnos.api';
@@ -29,22 +31,24 @@ interface Linha extends Record<string, unknown> {
  */
 @Component({
   selector: 'app-cobrancas',
-  imports: [FormsModule, Aviso, Botao, Tabela],
+  imports: [FormsModule, Aviso, Botao, CabecalhoPagina, Cartao, Tabela],
   template: `
-    <h1 class="mb-4 text-2xl font-semibold">Cobranças</h1>
-    <div class="mb-3 flex flex-wrap items-end gap-3">
-      <div class="flex flex-col gap-1">
-        <label for="cob-data" class="font-medium">Data</label>
-        <input
-          id="cob-data"
-          type="date"
-          class="rounded-campo border border-borda p-2"
-          [ngModel]="data()"
-          (ngModelChange)="mudarData($event)"
-        />
+    <app-cabecalho-pagina titulo="Cobranças" />
+    <app-cartao class="mb-4">
+      <div class="flex flex-wrap items-end gap-3">
+        <div class="flex flex-col gap-1">
+          <label for="cob-data" class="font-medium">Data</label>
+          <input
+            id="cob-data"
+            type="date"
+            class="rounded-campo border border-borda p-2"
+            [ngModel]="data()"
+            (ngModelChange)="mudarData($event)"
+          />
+        </div>
+        <app-botao variante="secundario" (clicar)="mudarData(hoje())">Hoje</app-botao>
       </div>
-      <app-botao variante="secundario" (clicar)="mudarData(hoje())">Hoje</app-botao>
-    </div>
+    </app-cartao>
     <app-aviso [mensagem]="erro()" />
     <app-aviso tipo="sucesso" [mensagem]="sucesso()" />
 
@@ -59,18 +63,21 @@ interface Linha extends Record<string, unknown> {
         </app-botao>
       }
     </ng-template>
-    <app-tabela [descricao]="'Turnos de ' + dataTexto()" [colunas]="colunas" [linhas]="linhas()" [acoes]="acoes" />
+    <app-cartao>
+      <app-tabela [descricao]="'Turnos de ' + dataTexto()" [colunas]="colunas" [linhas]="linhas()" [acoes]="acoes" />
+    </app-cartao>
 
     @if (estornadas().length > 0) {
-      <h2 class="mt-6 mb-2 text-lg font-semibold">Cobranças estornadas dos turnos de {{ dataTexto() }}</h2>
-      <ul class="flex flex-col gap-1">
-        @for (c of estornadas(); track c.id) {
-          <li>
-            {{ c.pacienteNome }} · {{ reais(c.valorFinal) }} · {{ rotuloMeio(c.meioPagamento) }} — estornada por
-            {{ c.estornadaPorNome }}: {{ c.justificativaEstorno }}
-          </li>
-        }
-      </ul>
+      <app-cartao class="mt-4" [titulo]="'Cobranças estornadas dos turnos de ' + dataTexto()">
+        <ul class="flex flex-col gap-1">
+          @for (c of estornadas(); track c.id) {
+            <li>
+              {{ c.pacienteNome }} · {{ reais(c.valorFinal) }} · {{ rotuloMeio(c.meioPagamento) }} — estornada por
+              {{ c.estornadaPorNome }}: {{ c.justificativaEstorno }}
+            </li>
+          }
+        </ul>
+      </app-cartao>
     }
   `,
 })
