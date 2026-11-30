@@ -23,7 +23,7 @@ Links de navegação ou de download que funcionam como ação SHALL ter a aparê
 - **THEN** é um link com aparência de botão secundário que volta à busca
 
 #### Scenario: Exportação de relatórios
-- **WHEN** a tela de relatórios mostra "Baixar CSV" e "Baixar XLSX"
+- **WHEN** a tela de relatórios mostra "Exportar CSV" e "Exportar Excel"
 - **THEN** são links com aparência de botão secundário, altura mínima de 44 px, com o mesmo destino de download de antes
 
 ### Requirement: Cartão de conteúdo

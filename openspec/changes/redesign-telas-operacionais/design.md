@@ -16,7 +16,7 @@ Os componentes `CabecalhoPagina`, `Cartao` e `LinkBotao` existem em `shared/ui` 
 Em cada tela: trocar o `h1` por `<app-cabecalho-pagina titulo="…">` (ação, quando houver, em `[acao]`); envolver cada bloco em `<app-cartao>`, passando `titulo` quando já existir um `h2` equivalente (o `h2` interno é removido para não duplicar). Sem mudar lógica nem sinais. *Alternativa:* layout de página compartilhado — descartada: abstração além do pedido.
 
 ### D2. Links de ação viram `LinkBotao`
-"Ver controles" usa a variante fantasma (navegação secundária) e "Baixar CSV/XLSX" a secundária. O `href` e o atributo `download` permanecem; os `span aria-disabled` de exportação indisponível ganham só o alvo mínimo (`min-h-11`).
+"Ver controles" usa a variante fantasma (navegação secundária) e "Exportar CSV/Excel" a secundária. O `href` e o atributo `download` permanecem; os `span aria-disabled` de exportação indisponível ganham só o alvo mínimo (`min-h-11`).
 
 ### D3. Diálogo de turno
 As opções de horário e "Trocar" são ações e passam a `app-botao` (variantes secundária e fantasma), mantendo textos e roles. *Risco:* E2E que clicam nesses botões; os nomes não mudam.
