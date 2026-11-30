@@ -19,6 +19,7 @@ export const NAVEGACAO: readonly ItemNavegacao[] = [
   { rota: '/app/controles/todos', rotulo: 'Todos os controles', perfis: ['Administrador', 'Medico', 'Recepcao'] },
   { rota: '/app/cobrancas', rotulo: 'Cobranças', perfis: ['Administrador', 'Recepcao'] },
   { rota: '/app/caixa', rotulo: 'Caixa', perfis: ['Administrador', 'Recepcao'] },
+  { rota: '/app/relatorios', rotulo: 'Relatórios', perfis: ['Administrador'] },
   { rota: '/app/admin/usuarios', rotulo: 'Usuários', perfis: ['Administrador'] },
   { rota: '/app/admin/medicos', rotulo: 'Médicos', perfis: ['Administrador'] },
   { rota: '/app/admin/tipos-atendimento', rotulo: 'Tipos de atendimento', perfis: ['Administrador'] },
