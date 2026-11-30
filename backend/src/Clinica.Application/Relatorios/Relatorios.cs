@@ -190,3 +190,55 @@ public sealed class ObterFaturamentoHandler(IRelatorios relatorios) : IRequestHa
         return PeriodosRelatorio.Montar(f.De, f.Ate, f.Agrupamento, await relatorios.DadosAsync(f, ct));
     }
 }
+
+/// <summary>Gera os arquivos de exportação a partir do mesmo DTO exibido na tela (D4, DT-29).</summary>
+public interface IExportadorFaturamento
+{
+    /// <summary>CSV em UTF-8 com BOM, separador <c>;</c> e decimais com vírgula.</summary>
+    byte[] Csv(RelatorioFaturamentoDto relatorio);
+
+    /// <summary>Planilha <c>.xlsx</c> com valores numéricos e datas.</summary>
+    byte[] Xlsx(RelatorioFaturamentoDto relatorio);
+}
+
+/// <summary>Arquivo pronto para download.</summary>
+/// <param name="Conteudo">Bytes do arquivo.</param>
+/// <param name="TipoMidia">Tipo de mídia da resposta.</param>
+/// <param name="Nome">Nome sugerido ao navegador.</param>
+public sealed record ArquivoExportado(byte[] Conteudo, string TipoMidia, string Nome);
+
+/// <summary>API-44: exporta o relatório de faturamento; mesmos parâmetros de API-43 mais <c>formato</c>.</summary>
+/// <param name="De">Início do intervalo (inclusive).</param>
+/// <param name="Ate">Fim do intervalo (inclusive).</param>
+/// <param name="Agrupamento">dia, semana ou mes.</param>
+/// <param name="MedicoId">Filtro por médico.</param>
+/// <param name="TipoAtendimentoId">Filtro por tipo de atendimento.</param>
+/// <param name="Formato">csv ou xlsx.</param>
+public sealed record ExportarFaturamentoQuery(DateOnly? De, DateOnly? Ate, string? Agrupamento, Guid? MedicoId, Guid? TipoAtendimentoId, string? Formato)
+    : IQuery<ArquivoExportado>;
+
+/// <summary>Valida o período, o agrupamento e o formato.</summary>
+public sealed class ExportarFaturamentoValidator : AbstractValidator<ExportarFaturamentoQuery>
+{
+    /// <summary>Cria o validador.</summary>
+    public ExportarFaturamentoValidator()
+    {
+        RegrasRelatorio.Aplicar(this, x => x.De, x => x.Ate, x => x.Agrupamento);
+        RuleFor(x => x.Formato).Must(f => f is "csv" or "xlsx").WithMessage("Formato inválido (csv ou xlsx).");
+    }
+}
+
+/// <summary>Monta o relatório pela mesma consulta de API-43 e o converte no formato pedido.</summary>
+public sealed class ExportarFaturamentoHandler(IRelatorios relatorios, IExportadorFaturamento exportador) : IRequestHandler<ExportarFaturamentoQuery, ArquivoExportado>
+{
+    /// <inheritdoc />
+    public async Task<ArquivoExportado> Handle(ExportarFaturamentoQuery r, CancellationToken ct)
+    {
+        var f = RegrasRelatorio.Filtro(r.De, r.Ate, r.Agrupamento, r.MedicoId, r.TipoAtendimentoId);
+        var dto = PeriodosRelatorio.Montar(f.De, f.Ate, f.Agrupamento, await relatorios.DadosAsync(f, ct));
+        var nome = $"faturamento-{f.De:yyyy-MM-dd}-{f.Ate:yyyy-MM-dd}";
+        return r.Formato == "csv"
+            ? new(exportador.Csv(dto), "text/csv; charset=utf-8", $"{nome}.csv")
+            : new(exportador.Xlsx(dto), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"{nome}.xlsx");
+    }
+}
