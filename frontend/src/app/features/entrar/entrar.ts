@@ -8,6 +8,7 @@ import { ErroApi } from '../../core/erros/erro-api';
 import { Aviso } from '../../shared/ui/aviso';
 import { Botao } from '../../shared/ui/botao';
 import { Campo } from '../../shared/ui/campo';
+import { CartaoAutenticacao } from '../../shared/ui/cartao-autenticacao';
 
 /**
  * Tela de login (`/entrar` e `/portal/entrar`). Qualquer perfil pode entrar por qualquer uma: o destino é o início
@@ -15,15 +16,9 @@ import { Campo } from '../../shared/ui/campo';
  */
 @Component({
   selector: 'app-entrar',
-  imports: [FormField, FormRoot, RouterLink, Campo, Botao, Aviso, LucideLogIn],
+  imports: [FormField, FormRoot, RouterLink, Campo, Botao, Aviso, LucideLogIn, CartaoAutenticacao],
   template: `
-    <main
-      class="mx-auto mt-6 w-[calc(100%-2rem)] max-w-sm rounded-cartao bg-superficie p-6 shadow-cartao sm:mt-16 sm:p-8"
-    >
-      <p class="font-titulo text-lg leading-tight font-bold text-marca-700">
-        Clínica Médica <span class="text-marca-600">Futura</span>
-      </p>
-      <h1 class="mt-4 mb-6 text-2xl font-bold">{{ area() === 'portal' ? 'Portal do paciente' : 'Entrar' }}</h1>
+    <app-cartao-autenticacao [titulo]="area() === 'portal' ? 'Portal do paciente' : 'Entrar'">
       <form [formRoot]="formulario" class="flex flex-col gap-4" novalidate>
         <app-campo para="email" rotulo="E-mail" [erros]="mensagens(formulario.email())">
           <input
@@ -61,7 +56,7 @@ import { Campo } from '../../shared/ui/campo';
           >
         }
       </p>
-    </main>
+    </app-cartao-autenticacao>
   `,
 })
 export class Entrar {

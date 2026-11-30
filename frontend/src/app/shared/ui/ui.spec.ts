@@ -5,6 +5,7 @@ import { Aviso, TipoAviso } from './aviso';
 import { Botao } from './botao';
 import { CabecalhoPagina } from './cabecalho-pagina';
 import { Cartao } from './cartao';
+import { CartaoAutenticacao } from './cartao-autenticacao';
 import { LinkBotao } from './link-botao';
 import { Campo } from './campo';
 import { Paginacao } from './paginacao';
@@ -111,14 +112,15 @@ describe('shared/ui — acessibilidade básica', () => {
 });
 
 @Component({
-  imports: [LinkBotao, RouterLink, CabecalhoPagina, Cartao],
+  imports: [LinkBotao, RouterLink, CabecalhoPagina, Cartao, CartaoAutenticacao],
   template: `
-    <app-cabecalho-pagina titulo="Pacientes" subtitulo="Busca">
+    <app-cabecalho-pagina titulo="Pacientes" subtitulo="Busca" idTitulo="titulo-pacientes">
       <a acao appLinkBotao routerLink="/app/pacientes/novo">Novo paciente</a>
     </app-cabecalho-pagina>
     <a appLinkBotao="secundario" routerLink="/app/pacientes">Cancelar</a>
     <app-cartao titulo="Turnos"><p>Conteúdo</p></app-cartao>
     <app-cartao><p>Sem título</p></app-cartao>
+    <app-cartao-autenticacao titulo="Recuperar senha"><p>Formulário</p></app-cartao-autenticacao>
   `,
 })
 class HospedeiroNovos {}
@@ -142,9 +144,31 @@ describe('shared/ui — cabeçalho, cartão e link-botão', () => {
     const f = TestBed.createComponent(HospedeiroNovos);
     await f.whenStable();
     const el = f.nativeElement as HTMLElement;
-    expect(el.querySelectorAll('h1').length).toBe(1);
-    expect(el.querySelector('h1')?.textContent).toBe('Pacientes');
+    expect(el.querySelectorAll('app-cabecalho-pagina h1').length).toBe(1);
+    expect(el.querySelector('app-cabecalho-pagina h1')?.textContent?.trim()).toBe('Pacientes');
     expect(el.querySelector('header a')?.textContent).toBe('Novo paciente');
+  });
+
+  it('CabecalhoPagina aplica o id ao h1 e focar() leva o foco a ele', async () => {
+    const f = TestBed.createComponent(HospedeiroNovos);
+    await f.whenStable();
+    const h1 = (f.nativeElement as HTMLElement).querySelector('header h1') as HTMLElement;
+    const cabecalho = f.debugElement.query((d) => d.name === 'app-cabecalho-pagina').componentInstance;
+
+    expect(h1.id).toBe('titulo-pacientes');
+    cabecalho.focar();
+    expect(document.activeElement).toBe(h1);
+  });
+
+  it('CartaoAutenticacao mostra a marca, o h1 do título e o conteúdo projetado', async () => {
+    const f = TestBed.createComponent(HospedeiroNovos);
+    await f.whenStable();
+    const cartao = (f.nativeElement as HTMLElement).querySelector('app-cartao-autenticacao main')!;
+
+    expect(cartao.textContent).toContain('Clínica Médica Futura');
+    expect(cartao.querySelectorAll('h1')).toHaveLength(1);
+    expect(cartao.querySelector('h1')?.textContent?.trim()).toBe('Recuperar senha');
+    expect(cartao.textContent).toContain('Formulário');
   });
 
   it('Cartao com título vira região rotulada pelo h2; sem título não', async () => {
