@@ -12,6 +12,7 @@ using Clinica.Application.Usuarios;
 using Clinica.Infrastructure.Auditoria;
 using Clinica.Infrastructure.Cadastros;
 using Clinica.Infrastructure.Email;
+using Clinica.Infrastructure.Exportacao;
 using Clinica.Infrastructure.Identity;
 using Clinica.Infrastructure.Jobs;
 using Clinica.Infrastructure.Persistence;
@@ -106,6 +107,7 @@ public static class DependencyInjection
         servicos.AddScoped<ICobrancas, CobrancasRepositorio>();
         servicos.AddScoped<ICaixa, CaixaRepositorio>();
         servicos.AddScoped<IRelatorios, RelatoriosRepositorio>();
+        servicos.AddSingleton<IExportadorFaturamento, ExportadorFaturamento>();
         servicos.AddScoped<IAuditoria, AuditoriaServico>();
         servicos.AddScoped<ITransacao, TransacaoEf>();
         servicos.AddScoped<SeedAdministrador>();
