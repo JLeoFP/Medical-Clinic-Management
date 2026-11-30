@@ -6,7 +6,7 @@ A fase 3a (`redesign-inicio-base`) criou `CabecalhoPagina`, `Cartao` e `LinkBota
 
 - **`CabecalhoPagina`** no lugar do `h1` próprio em agenda, cobranças, caixa, relatórios, consulta de controles, lista de trabalho (`/app/controles`) e nas quatro telas de admin (médicos, tipos de atendimento, usuários, parâmetros). Textos dos títulos inalterados.
 - **`Cartao`** nos blocos de conteúdo: filtros e tabelas de agenda, cobranças, caixa (resumo do fechamento), relatórios e consulta de controles; indicadores de controles (hoje `div` com borda própria); formulários de admin e editor de agenda do médico.
-- **`LinkBotao`** nos links que funcionam como ação: "Ver controles" (indicadores) e "Exportar CSV/Excel" (relatórios, `href` de download, variante secundária). Em `dialogo-turno`, as opções de horário e "Trocar" (`<button>` próprios) passam a `app-botao`, preservando textos e roles.
+- **`LinkBotao`** nos links que funcionam como ação: "Ver controles" (indicadores) e "Exportar CSV/Excel" (relatórios, `href` de download, variante secundária). Em `dialogo-turno`, as opções de horário, os resultados de paciente e "Trocar" (`<button>` próprios) passam a usar `classesBotao`, com alvo de 44 px e preservando textos, roles e `aria-pressed`.
 - **Testes:** Vitest com um teste de `h1` único por tela adotante e dos alvos de 44 px nos links; os E2E existentes continuam verdes sem mudar rotas, textos nem roles.
 
 Fora desta change: portal e recuperar senha (fase 4), migração de `input type=date` e dos demais controles para `app-campo` (pendência do TDD §22.9, tratamento próprio), gráficos, imagens e qualquer mudança de API, dados ou rotas.
