@@ -27,6 +27,7 @@ describe('NAVEGACAO', () => {
   it('todo item tem ícone e rota única', () => {
     expect(NAVEGACAO.every((i) => !!i.icone)).toBe(true);
     expect(new Set(NAVEGACAO.map((i) => i.rota)).size).toBe(NAVEGACAO.length);
+    expect(NAVEGACAO.every((i) => i.descricao.length > 0)).toBe(true);
   });
 });
 

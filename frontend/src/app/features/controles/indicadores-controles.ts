@@ -43,7 +43,9 @@ import { ControlesApi, IndicadoresControles } from './controles.api';
             </dd>
           </div>
         </dl>
-        <p class="mt-2"><a routerLink="/app/controles/todos" class="underline">Ver controles</a></p>
+        <p class="mt-2">
+          <a routerLink="/app/controles/todos" class="inline-flex min-h-11 items-center underline">Ver controles</a>
+        </p>
       } @else if (!erro()) {
         <p role="status" class="mt-2">Carregando…</p>
       }
