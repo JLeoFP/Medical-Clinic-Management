@@ -1,11 +1,11 @@
 ## 0. Preparação
 
-- [ ] 0.1 Procurar em `frontend/e2e/` os seletores frágeis a `Cartao`/`CabecalhoPagina` nas telas do portal e de recuperação (`getByRole('region')`, `getByRole('heading')` sem nome, `#titulo-*`) e escopá-los ou nomeá-los antes de migrar; verificar com `npx playwright test --list` sem erros de compilação
+- [x] 0.1 Procurar em `frontend/e2e/` os seletores frágeis a `Cartao`/`CabecalhoPagina` nas telas do portal e de recuperação (`getByRole('region')`, `getByRole('heading')` sem nome, `#titulo-*`) e escopá-los ou nomeá-los antes de migrar; verificar com `npx playwright test --list` sem erros de compilação
 
 ## 1. Componentes compartilhados
 
-- [ ] 1.1 `CabecalhoPagina`: `idTitulo` opcional, `tabindex="-1"` no `h1` e método `focar()` (D2); testes: `id` aplicado, `focar()` leva o foco ao `h1`, `h1` único; verificar com Vitest
-- [ ] 1.2 Criar `CartaoAutenticacao` (`app-cartao-autenticacao`: marca, `h1` por `titulo`, `ng-content`) e adotá-lo em `entrar.ts` sem mudar o visual nem os textos (D1); testes: marca e `h1` único, `entrar` e `/portal/entrar` com os títulos de antes; verificar com Vitest
+- [x] 1.1 `CabecalhoPagina`: `idTitulo` opcional, `tabindex="-1"` no `h1` e método `focar()` (D2); testes: `id` aplicado, `focar()` leva o foco ao `h1`, `h1` único; verificar com Vitest
+- [x] 1.2 Criar `CartaoAutenticacao` (`app-cartao-autenticacao`: marca, `h1` por `titulo`, `ng-content`) e adotá-lo em `entrar.ts` sem mudar o visual nem os textos (D1); testes: marca e `h1` único, `entrar` e `/portal/entrar` com os títulos de antes; verificar com Vitest
 
 ## 2. Recuperar senha
 
