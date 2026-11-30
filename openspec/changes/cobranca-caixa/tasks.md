@@ -14,7 +14,7 @@
 
 ## 3. Cobranças na API (API-38, API-39, API-40, API-50)
 
-- [ ] 3.1 Implementar API-38 (prévia) e API-39 (registro) com lock da data e do turno, checagem de `caixa.fechado`, cobrança ativa e funcionário da sessão; testes de integração dos cenários Gherkin de HU-08 (dinheiro e débito), turno inexistente (404), turno cancelado (422), turno já cobrado (409), concorrência (1×201 e 1×409), prévia sem gravação, Médico/Paciente → 403 e auditoria do registro
+- [ ] 3.1 Implementar API-38 (prévia) e API-39 (registro) com lock da data e do turno, checagem de `caixa.fechado`, cobrança ativa e funcionário da sessão; testes de integração dos cenários Gherkin de HU-08 (dinheiro e débito), pagamento antes da consulta (turno `Agendado` cobrado e depois `Atendido` pela evolução, cobrança intacta) e depois do atendimento, turno inexistente (404), turno cancelado (422), turno já cobrado (409), concorrência (1×201 e 1×409), prévia sem gravação, Médico/Paciente → 403 e auditoria do registro
 - [ ] 3.2 Escrever o teste de integração de HU-10 ("Alterar tarifa": 150 → 170 mantém a cobrança registrada) e do percentual alterado depois do registro, verificando que nenhum código novo é necessário além do snapshot
 - [ ] 3.3 Implementar API-50 (cobranças do dia, inclusive estornadas, ordenadas por registro) e API-40 (estorno com validação de justificativa ≤ 500); testes de integração: lista com ativa e estornada, dia vazio, sem justificativa (400), já estornada (422), turno volta a ser cobrável, estorno de cobrança de dia anterior aceito
 
