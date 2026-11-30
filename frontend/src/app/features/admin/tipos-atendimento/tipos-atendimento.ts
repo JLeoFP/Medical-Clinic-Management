@@ -5,6 +5,8 @@ import { ErroApi } from '../../../core/erros/erro-api';
 import { errosDeCampo } from '../../../core/erros/erros-formulario';
 import { Aviso } from '../../../shared/ui/aviso';
 import { Botao } from '../../../shared/ui/botao';
+import { CabecalhoPagina } from '../../../shared/ui/cabecalho-pagina';
+import { Cartao } from '../../../shared/ui/cartao';
 import { Campo } from '../../../shared/ui/campo';
 import { TipoAtendimento, TiposAtendimentoApi } from '../admin.api';
 
@@ -14,61 +16,67 @@ const CODIGOS = { 'tipo_atendimento.nome_duplicado': 'nome' };
 /** Manutenção de tipos de atendimento e tarifa vigente (`/app/admin/tipos-atendimento`, RF-20 e RF-25). */
 @Component({
   selector: 'app-tipos-atendimento',
-  imports: [FormField, FormRoot, Campo, Botao, Aviso, CurrencyPipe],
+  imports: [FormField, FormRoot, Campo, Botao, Aviso, CurrencyPipe, CabecalhoPagina, Cartao],
   template: `
-    <h1 class="mb-4 text-2xl font-semibold">Tipos de atendimento</h1>
+    <app-cabecalho-pagina titulo="Tipos de atendimento" />
     <app-aviso [mensagem]="erro()" />
     <app-aviso tipo="sucesso" [mensagem]="sucesso()" />
 
     @if (aberto()) {
-      <form [formRoot]="formulario" class="mb-6 flex max-w-md flex-col gap-4" novalidate aria-labelledby="titulo-form">
-        <h2 id="titulo-form" class="text-lg font-semibold">{{ editando() ? 'Editar tipo' : 'Novo tipo' }}</h2>
-        <app-campo para="nome" rotulo="Nome" [erros]="mensagens(formulario.nome())">
-          <input
-            id="nome"
-            [formField]="formulario.nome"
-            aria-describedby="nome-erro"
-            class="rounded-campo border border-borda p-2"
-          />
-        </app-campo>
-        <app-campo para="tarifaVigente" rotulo="Tarifa vigente (R$)" [erros]="mensagens(formulario.tarifaVigente())">
-          <input
-            id="tarifaVigente"
-            type="number"
-            step="0.01"
-            [formField]="formulario.tarifaVigente"
-            aria-describedby="tarifaVigente-erro"
-            class="rounded-campo border border-borda p-2"
-          />
-        </app-campo>
-        @if (editando()) {
-          <label class="flex items-center gap-2"><input type="checkbox" [formField]="formulario.ativo" /> Ativo</label>
-        }
-        <app-aviso [mensagem]="erroGeral()" />
-        <div class="flex gap-2">
-          <app-botao tipo="submit" [carregando]="formulario().submitting()">Salvar</app-botao>
-          <app-botao variante="secundario" (clicar)="fechar()">Cancelar</app-botao>
-        </div>
-      </form>
+      <app-cartao class="mb-6">
+        <form [formRoot]="formulario" class="flex max-w-md flex-col gap-4" novalidate aria-labelledby="titulo-form">
+          <h2 id="titulo-form" class="text-lg font-semibold">{{ editando() ? 'Editar tipo' : 'Novo tipo' }}</h2>
+          <app-campo para="nome" rotulo="Nome" [erros]="mensagens(formulario.nome())">
+            <input
+              id="nome"
+              [formField]="formulario.nome"
+              aria-describedby="nome-erro"
+              class="rounded-campo border border-borda p-2"
+            />
+          </app-campo>
+          <app-campo para="tarifaVigente" rotulo="Tarifa vigente (R$)" [erros]="mensagens(formulario.tarifaVigente())">
+            <input
+              id="tarifaVigente"
+              type="number"
+              step="0.01"
+              [formField]="formulario.tarifaVigente"
+              aria-describedby="tarifaVigente-erro"
+              class="rounded-campo border border-borda p-2"
+            />
+          </app-campo>
+          @if (editando()) {
+            <label class="flex items-center gap-2"
+              ><input type="checkbox" [formField]="formulario.ativo" /> Ativo</label
+            >
+          }
+          <app-aviso [mensagem]="erroGeral()" />
+          <div class="flex gap-2">
+            <app-botao tipo="submit" [carregando]="formulario().submitting()">Salvar</app-botao>
+            <app-botao variante="secundario" (clicar)="fechar()">Cancelar</app-botao>
+          </div>
+        </form>
+      </app-cartao>
     } @else {
       <app-botao (clicar)="novo()">Novo tipo</app-botao>
     }
 
-    <ul class="mt-6 flex flex-col gap-2" aria-label="Tipos de atendimento">
-      @for (t of tipos(); track t.id) {
-        <li class="flex items-center gap-3 border-b border-borda py-2">
-          <span class="grow">
-            <strong>{{ t.nome }}</strong> — {{ t.tarifaVigente | currency }}
-            @if (!t.ativo) {
-              <em> · Inativo</em>
-            }
-          </span>
-          <app-botao variante="secundario" (clicar)="editar(t)">Editar {{ t.nome }}</app-botao>
-        </li>
-      } @empty {
-        <li class="text-texto-suave">Nenhum tipo cadastrado.</li>
-      }
-    </ul>
+    <app-cartao class="mt-6">
+      <ul class="flex flex-col gap-2" aria-label="Tipos de atendimento">
+        @for (t of tipos(); track t.id) {
+          <li class="flex items-center gap-3 border-b border-borda py-2">
+            <span class="grow">
+              <strong>{{ t.nome }}</strong> — {{ t.tarifaVigente | currency }}
+              @if (!t.ativo) {
+                <em> · Inativo</em>
+              }
+            </span>
+            <app-botao variante="secundario" (clicar)="editar(t)">Editar {{ t.nome }}</app-botao>
+          </li>
+        } @empty {
+          <li class="text-texto-suave">Nenhum tipo cadastrado.</li>
+        }
+      </ul>
+    </app-cartao>
   `,
 })
 export class TiposAtendimento implements OnInit {

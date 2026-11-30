@@ -4,6 +4,8 @@ import { ErroApi } from '../../../core/erros/erro-api';
 import { errosDeCampo } from '../../../core/erros/erros-formulario';
 import { Aviso } from '../../../shared/ui/aviso';
 import { Botao } from '../../../shared/ui/botao';
+import { CabecalhoPagina } from '../../../shared/ui/cabecalho-pagina';
+import { Cartao } from '../../../shared/ui/cartao';
 import { Campo } from '../../../shared/ui/campo';
 import { ParametrosApi } from '../admin.api';
 
@@ -12,54 +14,56 @@ const CAMPOS = ['janelaAgendaMeses', 'descontoDinheiroPercentual', 'antecedencia
 /** Parâmetros da clínica (`/app/admin/parametros`, RF-17, RF-23 e RF-27). */
 @Component({
   selector: 'app-parametros-clinica',
-  imports: [FormField, FormRoot, Campo, Botao, Aviso],
+  imports: [FormField, FormRoot, Campo, Botao, Aviso, CabecalhoPagina, Cartao],
   template: `
-    <h1 class="mb-4 text-2xl font-semibold">Parâmetros da clínica</h1>
+    <app-cabecalho-pagina titulo="Parâmetros da clínica" />
     <app-aviso [mensagem]="erro()" />
     <app-aviso tipo="sucesso" [mensagem]="sucesso()" />
-    <form [formRoot]="formulario" class="flex max-w-md flex-col gap-4" novalidate>
-      <app-campo
-        para="janelaAgendaMeses"
-        rotulo="Janela da agenda (meses, 1 a 12)"
-        [erros]="mensagens(formulario.janelaAgendaMeses())"
-      >
-        <input
-          id="janelaAgendaMeses"
-          type="number"
-          [formField]="formulario.janelaAgendaMeses"
-          aria-describedby="janelaAgendaMeses-erro"
-          class="rounded-campo border border-borda p-2"
-        />
-      </app-campo>
-      <app-campo
-        para="descontoDinheiroPercentual"
-        rotulo="Desconto para pagamento em dinheiro (%, 0 a 100)"
-        [erros]="mensagens(formulario.descontoDinheiroPercentual())"
-      >
-        <input
-          id="descontoDinheiroPercentual"
-          type="number"
-          step="0.01"
-          [formField]="formulario.descontoDinheiroPercentual"
-          aria-describedby="descontoDinheiroPercentual-erro"
-          class="rounded-campo border border-borda p-2"
-        />
-      </app-campo>
-      <app-campo
-        para="antecedenciaCancelamentoHoras"
-        rotulo="Antecedência mínima de cancelamento (horas, 0 a 168)"
-        [erros]="mensagens(formulario.antecedenciaCancelamentoHoras())"
-      >
-        <input
-          id="antecedenciaCancelamentoHoras"
-          type="number"
-          [formField]="formulario.antecedenciaCancelamentoHoras"
-          aria-describedby="antecedenciaCancelamentoHoras-erro"
-          class="rounded-campo border border-borda p-2"
-        />
-      </app-campo>
-      <app-botao tipo="submit" [carregando]="formulario().submitting()">Salvar parâmetros</app-botao>
-    </form>
+    <app-cartao>
+      <form [formRoot]="formulario" class="flex max-w-md flex-col gap-4" novalidate>
+        <app-campo
+          para="janelaAgendaMeses"
+          rotulo="Janela da agenda (meses, 1 a 12)"
+          [erros]="mensagens(formulario.janelaAgendaMeses())"
+        >
+          <input
+            id="janelaAgendaMeses"
+            type="number"
+            [formField]="formulario.janelaAgendaMeses"
+            aria-describedby="janelaAgendaMeses-erro"
+            class="rounded-campo border border-borda p-2"
+          />
+        </app-campo>
+        <app-campo
+          para="descontoDinheiroPercentual"
+          rotulo="Desconto para pagamento em dinheiro (%, 0 a 100)"
+          [erros]="mensagens(formulario.descontoDinheiroPercentual())"
+        >
+          <input
+            id="descontoDinheiroPercentual"
+            type="number"
+            step="0.01"
+            [formField]="formulario.descontoDinheiroPercentual"
+            aria-describedby="descontoDinheiroPercentual-erro"
+            class="rounded-campo border border-borda p-2"
+          />
+        </app-campo>
+        <app-campo
+          para="antecedenciaCancelamentoHoras"
+          rotulo="Antecedência mínima de cancelamento (horas, 0 a 168)"
+          [erros]="mensagens(formulario.antecedenciaCancelamentoHoras())"
+        >
+          <input
+            id="antecedenciaCancelamentoHoras"
+            type="number"
+            [formField]="formulario.antecedenciaCancelamentoHoras"
+            aria-describedby="antecedenciaCancelamentoHoras-erro"
+            class="rounded-campo border border-borda p-2"
+          />
+        </app-campo>
+        <app-botao tipo="submit" [carregando]="formulario().submitting()">Salvar parâmetros</app-botao>
+      </form>
+    </app-cartao>
   `,
 })
 export class ParametrosClinica implements OnInit {

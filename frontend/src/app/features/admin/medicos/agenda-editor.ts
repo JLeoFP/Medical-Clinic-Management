@@ -2,16 +2,16 @@ import { Component, computed, inject, input, OnInit, signal } from '@angular/cor
 import { ErroApi } from '../../../core/erros/erro-api';
 import { Aviso } from '../../../shared/ui/aviso';
 import { Botao } from '../../../shared/ui/botao';
+import { Cartao } from '../../../shared/ui/cartao';
 import { MedicosApi } from '../admin.api';
 import { DIAS_SEMANA, FaixaEdicao, paraApi, paraEdicao, validarAgenda } from './agenda';
 
 /** Editor da agenda semanal de um médico (API-26 e API-27): uma linha por faixa, com validação local. */
 @Component({
   selector: 'app-agenda-editor',
-  imports: [Botao, Aviso],
+  imports: [Botao, Aviso, Cartao],
   template: `
-    <section [attr.aria-labelledby]="'agenda-titulo'" class="mt-6 rounded-campo border border-borda p-4">
-      <h2 id="agenda-titulo" class="mb-3 text-lg font-semibold">Agenda semanal — {{ nomeMedico() }}</h2>
+    <app-cartao class="mt-6" [titulo]="'Agenda semanal — ' + nomeMedico()">
       <app-aviso [mensagem]="erroGeral()" />
       <app-aviso tipo="sucesso" [mensagem]="sucesso()" />
       @for (f of faixas(); track $index) {
@@ -68,7 +68,7 @@ import { DIAS_SEMANA, FaixaEdicao, paraApi, paraEdicao, validarAgenda } from './
         <app-botao variante="secundario" (clicar)="adicionar()">Adicionar faixa</app-botao>
         <app-botao [desabilitado]="!valida()" [carregando]="salvando()" (clicar)="salvar()">Salvar agenda</app-botao>
       </div>
-    </section>
+    </app-cartao>
   `,
 })
 export class AgendaEditor implements OnInit {
