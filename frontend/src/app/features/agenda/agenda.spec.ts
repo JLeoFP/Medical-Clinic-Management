@@ -146,6 +146,12 @@ describe('tela da agenda', () => {
     expect(el.textContent).not.toContain('Nenhum registro encontrado.');
   });
 
+  it('tem um único h1 "Agenda" no cabeçalho padronizado', async () => {
+    const { el } = await montar(['Recepcao'], []);
+
+    expect([...el.querySelectorAll('h1')].map((h) => h.textContent?.trim())).toEqual(['Agenda']);
+  });
+
   it('sem turnos exibe o estado vazio', async () => {
     const { el } = await montar(['Recepcao'], []);
 
