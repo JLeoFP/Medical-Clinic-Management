@@ -15,7 +15,7 @@
 
 ## 3. Administração e diálogo de turno
 
-- [ ] 3.1 Médicos (com `agenda-editor.ts`), tipos de atendimento, usuários e parâmetros: `CabecalhoPagina` e formulários/listas em `Cartao`; testes de `h1` único em cada tela; verificar com Vitest
+- [x] 3.1 Médicos (com `agenda-editor.ts`), tipos de atendimento, usuários e parâmetros: `CabecalhoPagina` e formulários/listas em `Cartao`; testes de `h1` único em cada tela; verificar com Vitest
 - [ ] 3.2 `dialogo-turno.ts`: opções de horário e "Trocar" com `app-botao` (D3), mantendo textos e roles; verificar com Vitest
 
 ## 4. Verificação final
