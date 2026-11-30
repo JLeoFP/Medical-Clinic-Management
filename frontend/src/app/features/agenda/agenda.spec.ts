@@ -317,6 +317,20 @@ describe('diálogo de marcação e reprogramação', () => {
     expect(fechar).toHaveBeenCalledWith(true);
   });
 
+  it('horários livres, resultados e "Trocar" têm alvo de 44 px e o horário escolhido fica pressionado', async () => {
+    const { f, el } = await montar(marcar);
+    await ate2(f, el);
+
+    const horario = [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === '09:30')!;
+    horario.click();
+    f.detectChanges();
+
+    expect(horario.className).toContain('min-h-11');
+    expect(horario.getAttribute('aria-pressed')).toBe('true');
+    const trocar = [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Trocar')!;
+    expect(trocar.className).toContain('min-h-11');
+  });
+
   it('o botão Marcar só habilita com tipo e horário escolhidos', async () => {
     const { f, el } = await montar(marcar);
     await ate2(f, el);

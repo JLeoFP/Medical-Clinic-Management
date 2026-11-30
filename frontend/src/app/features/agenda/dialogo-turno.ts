@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ErroApi } from '../../core/erros/erro-api';
 import { formatarCpf } from '../../shared/pipes/formatos';
 import { Aviso } from '../../shared/ui/aviso';
-import { Botao } from '../../shared/ui/botao';
+import { Botao, classesBotao } from '../../shared/ui/botao';
 import { PacienteResumo, PacientesApi, validarTermo } from '../pacientes/pacientes.api';
 import { horaDe } from './datas';
 import { mensagem, OpcaoTipo, Turno, TurnosApi } from './turnos.api';
@@ -59,11 +59,7 @@ export interface DadosDialogoTurno {
         <ul class="mt-2 flex flex-col gap-1">
           @for (p of resultados(); track p.id) {
             <li>
-              <button
-                type="button"
-                class="w-full rounded-campo border border-borda p-2 text-left hover:bg-fundo"
-                (click)="escolher(p)"
-              >
+              <button type="button" [class]="classesResultado" (click)="escolher(p)">
                 {{ p.nome }} {{ p.sobrenome }} — {{ cpf(p.cpf) }}
               </button>
             </li>
@@ -73,7 +69,7 @@ export interface DadosDialogoTurno {
         @if (paciente(); as p) {
           <p class="mt-3">
             Paciente: <strong>{{ p.nome }} {{ p.sobrenome }}</strong>
-            <button type="button" class="ml-2 underline" (click)="passo.set(1)">Trocar</button>
+            <button type="button" class="ml-2" [class]="classesTrocar" (click)="passo.set(1)">Trocar</button>
           </p>
         }
         @if (dados.modo === 'marcar') {
@@ -113,9 +109,7 @@ export interface DadosDialogoTurno {
             @for (h of horarios(); track h) {
               <button
                 type="button"
-                class="rounded-campo border border-borda px-3 py-1"
-                [class.bg-marca-600]="h === escolhido()"
-                [class.text-white]="h === escolhido()"
+                [class]="classesBotao(h === escolhido() ? 'primario' : 'secundario')"
                 [attr.aria-pressed]="h === escolhido()"
                 (click)="escolhido.set(h)"
               >
@@ -140,6 +134,10 @@ export interface DadosDialogoTurno {
 })
 export class DialogoTurno implements OnInit {
   protected readonly dados = inject<DadosDialogoTurno>(DIALOG_DATA);
+  // São alternadores (`aria-pressed`) e itens de lista, não `app-botao`; reusam só a aparência e o alvo de 44 px.
+  protected readonly classesBotao = classesBotao;
+  protected readonly classesResultado = `${classesBotao('secundario')} w-full justify-start text-left`;
+  protected readonly classesTrocar = classesBotao('fantasma');
   protected readonly ref = inject<DialogRef<boolean>>(DialogRef);
   private readonly turnos = inject(TurnosApi);
   private readonly pacientes = inject(PacientesApi);
