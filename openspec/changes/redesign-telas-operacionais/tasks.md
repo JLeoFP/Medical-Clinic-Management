@@ -10,8 +10,8 @@
 
 ## 2. Controles
 
-- [ ] 2.1 `pagina-lista-trabalho.ts` e `consulta-controles.ts`: `CabecalhoPagina` e filtros em `Cartao`; testes de `h1` único; verificar com Vitest
-- [ ] 2.2 `indicadores-controles.ts`: indicadores em `Cartao` e "Ver controles" como `LinkBotao` fantasma (D2); verificar com Vitest
+- [x] 2.1 `pagina-lista-trabalho.ts` e `consulta-controles.ts`: `CabecalhoPagina` e filtros em `Cartao`; testes de `h1` único; verificar com Vitest
+- [x] 2.2 `indicadores-controles.ts`: "Ver controles" como `LinkBotao` fantasma (D2); os indicadores já ficam no `Cartao` do início, sem aninhar; verificar com Vitest
 
 ## 3. Administração e diálogo de turno
 
