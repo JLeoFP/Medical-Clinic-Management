@@ -6,6 +6,7 @@ import { errosDeCampo } from '../../core/erros/erros-formulario';
 import { formatarCpf, formatarTelefone } from '../../shared/pipes/formatos';
 import { Aviso } from '../../shared/ui/aviso';
 import { Botao } from '../../shared/ui/botao';
+import { LinkBotao } from '../../shared/ui/link-botao';
 import { Campo } from '../../shared/ui/campo';
 import { focarPrimeiroErro } from '../../shared/ui/foco';
 import {
@@ -22,7 +23,7 @@ import { PacienteFicha, PacientesApi } from './pacientes.api';
 /** Formulário de cadastro (`/app/pacientes/novo`) e de edição de paciente (RF-01, RF-02). */
 @Component({
   selector: 'app-paciente-form',
-  imports: [FormField, FormRoot, RouterLink, Campo, Botao, Aviso],
+  imports: [FormField, FormRoot, RouterLink, Campo, Botao, LinkBotao, Aviso],
   template: `
     <form
       [formRoot]="formulario"
@@ -63,7 +64,8 @@ import { PacienteFicha, PacientesApi } from './pacientes.api';
       @if (existente(); as e) {
         <p class="md:col-span-2" role="status">
           Já existe um paciente com este CPF:
-          <a [routerLink]="['/app/pacientes', e.id]" class="underline">{{ e.nome }} {{ e.sobrenome }}</a
+          <a [routerLink]="['/app/pacientes', e.id]" class="inline-flex min-h-11 items-center underline"
+            >{{ e.nome }} {{ e.sobrenome }}</a
           >.
         </p>
       }
@@ -73,7 +75,7 @@ import { PacienteFicha, PacientesApi } from './pacientes.api';
         @if (paciente()) {
           <app-botao variante="secundario" (clicar)="cancelado.emit()">Cancelar</app-botao>
         } @else {
-          <a routerLink="/app/pacientes" class="rounded-campo border border-borda px-4 py-2">Cancelar</a>
+          <a appLinkBotao="secundario" routerLink="/app/pacientes">Cancelar</a>
         }
       </div>
     </form>

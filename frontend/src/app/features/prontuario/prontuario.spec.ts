@@ -504,7 +504,7 @@ describe('início do Médico', () => {
     );
     expect(el.textContent).toContain('Ana Silva');
     expect(el.textContent).toContain('08:30');
-    const links = [...el.querySelectorAll('a')].map((l) => l.getAttribute('href'));
+    const links = [...el.querySelectorAll('app-cartao a')].map((l) => l.getAttribute('href'));
     expect(links).toEqual(['/app/pacientes/p1/prontuario']); // cancelado não oferece prontuário
   });
 

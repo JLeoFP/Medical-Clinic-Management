@@ -6,6 +6,8 @@ import { ErroApi } from '../../core/erros/erro-api';
 import { CpfPipe, TelefonePipe } from '../../shared/pipes/formatos';
 import { Aviso } from '../../shared/ui/aviso';
 import { Botao } from '../../shared/ui/botao';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
+import { LinkBotao } from '../../shared/ui/link-botao';
 import { rotuloStatus } from '../controles/controles.api';
 import { PacienteFicha, PacientesApi } from './pacientes.api';
 import { PacienteForm } from './paciente-form';
@@ -13,30 +15,24 @@ import { PacienteForm } from './paciente-form';
 /** Ficha do paciente (`/app/pacientes/:id`): dados pessoais e idade, sem conteúdo clínico (RF-02a, RNF-01). */
 @Component({
   selector: 'app-ficha-paciente',
-  imports: [RouterLink, DatePipe, CpfPipe, TelefonePipe, Aviso, Botao, PacienteForm],
+  imports: [RouterLink, DatePipe, CpfPipe, TelefonePipe, Aviso, Botao, CabecalhoPagina, LinkBotao, PacienteForm],
   template: `
-    <a routerLink="/app/pacientes" class="underline">← Voltar à busca</a>
+    <a appLinkBotao="fantasma" class="-ml-4" routerLink="/app/pacientes">← Voltar à busca</a>
     <app-aviso [mensagem]="erro()" />
     @if (ficha(); as f) {
       @if (editando()) {
         <app-paciente-form [paciente]="f" (salvo)="aoSalvar($event)" (cancelado)="editando.set(false)" />
       } @else {
-        <div class="mt-4 flex items-center justify-between gap-3">
-          <h1 class="text-2xl font-semibold">{{ f.nome }} {{ f.sobrenome }}</h1>
-          <div class="flex gap-2">
+        <app-cabecalho-pagina [titulo]="f.nome + ' ' + f.sobrenome">
+          <div acao class="flex gap-2">
             @if (ehMedico()) {
-              <a
-                [routerLink]="['/app/pacientes', f.id, 'prontuario']"
-                class="rounded-campo bg-marca-600 px-4 py-2 font-medium text-white"
-              >
-                Prontuário
-              </a>
+              <a appLinkBotao [routerLink]="['/app/pacientes', f.id, 'prontuario']">Prontuário</a>
             }
             @if (podeEditar()) {
               <app-botao (clicar)="editando.set(true)">Editar dados</app-botao>
             }
           </div>
-        </div>
+        </app-cabecalho-pagina>
         <app-aviso tipo="sucesso" [mensagem]="sucesso()" />
         <dl class="mt-4 grid grid-cols-1 gap-x-8 gap-y-2 md:grid-cols-2">
           <div>
