@@ -76,6 +76,13 @@ public sealed record TentativaContatoDto(Guid Id, DateTimeOffset RealizadaEm, st
 /// <param name="Status">Status após a operação.</param>
 public sealed record ControleResumoDto(Guid Id, string Status);
 
+/// <summary>Indicadores de acompanhamento dos controles (API-22), sem dados de pacientes.</summary>
+/// <param name="NaJanela">Controles em <c>NaJanela</c>.</param>
+/// <param name="Contatados">Controles <c>Contatado</c>.</param>
+/// <param name="Agendados">Controles <c>Agendado</c>.</param>
+/// <param name="VencidosSemTurno"><c>NaJanela</c> ou <c>Contatado</c> com data prevista anterior a hoje.</param>
+public sealed record IndicadoresControlesDto(int NaJanela, int Contatados, int Agendados, int VencidosSemTurno);
+
 /// <summary>Filtros da consulta geral (API-19).</summary>
 /// <param name="MedicoId">Médico.</param>
 /// <param name="Status">Status.</param>
@@ -106,6 +113,9 @@ public interface IControles
 
     /// <summary>NaJanela/Contatado sem turno, por data prevista; <c>Vencido</c> é calculado contra <paramref name="hoje"/>.</summary>
     Task<IReadOnlyList<ItemListaTrabalhoDto>> ListaTrabalhoAsync(DateOnly hoje, CancellationToken ct);
+
+    /// <summary>Contagens por situação em uma consulta; <c>vencido</c> é calculado contra <paramref name="hoje"/>.</summary>
+    Task<IndicadoresControlesDto> IndicadoresAsync(DateOnly hoje, CancellationToken ct);
 
     /// <summary>Consulta paginada por data prevista.</summary>
     Task<(IReadOnlyList<ControleDto> Itens, int Total)> ListarAsync(FiltroControles filtro, int pagina, int tamanho, CancellationToken ct);
@@ -249,6 +259,16 @@ public sealed class ListaTrabalhoHandler(IControles controles, RelogioClinica re
     /// <inheritdoc />
     public Task<IReadOnlyList<ItemListaTrabalhoDto>> Handle(ListaTrabalhoQuery r, CancellationToken ct) =>
         controles.ListaTrabalhoAsync(relogio.Hoje, ct);
+}
+
+/// <summary>API-22: indicadores dos controles.</summary>
+public sealed record IndicadoresControlesQuery : IQuery<IndicadoresControlesDto>;
+
+/// <summary>Usa a mesma regra de vencido da lista de trabalho (data prevista anterior a hoje).</summary>
+public sealed class IndicadoresControlesHandler(IControles controles, RelogioClinica relogio) : IRequestHandler<IndicadoresControlesQuery, IndicadoresControlesDto>
+{
+    /// <inheritdoc />
+    public Task<IndicadoresControlesDto> Handle(IndicadoresControlesQuery r, CancellationToken ct) => controles.IndicadoresAsync(relogio.Hoje, ct);
 }
 
 /// <summary>Histórico de tentativas de um controle (da mais antiga à mais recente).</summary>

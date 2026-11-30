@@ -4,11 +4,11 @@
 
 ## 1. Documento de origem
 
-- [ ] 1.1 Atualizar o TDD §8.7 com a definição de faturamento do relatório (cobrado por `registrada_em` − estornos por `estornada_em`, mesma regra do caixa; decisão do usuário em 2026-11-30), atendimentos/pacientes por `inicio` dos turnos *Atendidos* e o limite de 366 dias; conferir que nada contradiz o PRD (RF-31 a RF-35) e commitar como `docs(tdd)`
+- [x] 1.1 Atualizar o TDD §8.7 com a definição de faturamento do relatório (cobrado por `registrada_em` − estornos por `estornada_em`, mesma regra do caixa; decisão do usuário em 2026-11-30), atendimentos/pacientes por `inicio` dos turnos *Atendidos* e o limite de 366 dias; conferir que nada contradiz o PRD (RF-31 a RF-35) e commitar como `docs(tdd)`
 
 ## 2. Indicadores de controles (API-22)
 
-- [ ] 2.1 Implementar `IControles.IndicadoresAsync(hoje)` com uma consulta agregada (D5), `IndicadoresControlesQuery` em `Controles.cs` e `GET /controles/indicadores` em `ControlesEndpoints` (`AdministradorOuRecepcao`); testes de integração `IndicadoresControlesTests`: cenário de contagens (3/2/4/2 com Pendente e Cancelado fora), data prevista igual a hoje não vencida, sem controles → zeros, Médico/Paciente → 403, sem sessão → 401, rota não conflita com `/controles/{id}`
+- [x] 2.1 Implementar `IControles.IndicadoresAsync(hoje)` com uma consulta agregada (D5), `IndicadoresControlesQuery` em `Controles.cs` e `GET /controles/indicadores` em `ControlesEndpoints` (`AdministradorOuRecepcao`); testes de integração `IndicadoresControlesTests`: cenário de contagens (3/2/4/2 com Pendente e Cancelado fora), data prevista igual a hoje não vencida, sem controles → zeros, Médico/Paciente → 403, sem sessão → 401, rota não conflita com `/controles/{id}`
 
 ## 3. Relatório de faturamento (API-43)
 

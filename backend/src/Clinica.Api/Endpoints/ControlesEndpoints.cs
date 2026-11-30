@@ -14,6 +14,9 @@ public static class ControlesEndpoints
         grupo.MapGet("/lista-trabalho", (ISender m, CancellationToken ct) => m.Send(new ListaTrabalhoQuery(), ct))
             .RequireAuthorization(ConfiguracaoApi.Policies.AdministradorOuRecepcao);
 
+        grupo.MapGet("/indicadores", (ISender m, CancellationToken ct) => m.Send(new IndicadoresControlesQuery(), ct))
+            .RequireAuthorization(ConfiguracaoApi.Policies.AdministradorOuRecepcao);
+
         grupo.MapGet("", (ISender m, Guid? medicoId, string? status, DateOnly? de, DateOnly? ate, int? page, int? pageSize, CancellationToken ct) =>
             m.Send(new ListarControlesQuery(medicoId, status, de, ate, page ?? 1, pageSize ?? 20), ct))
             .RequireAuthorization(ConfiguracaoApi.Policies.Interno);
