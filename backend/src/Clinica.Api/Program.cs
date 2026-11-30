@@ -85,6 +85,7 @@ api.MapTurnos();
 api.MapProntuario();
 api.MapControles();
 api.MapCobrancas();
+api.MapRelatorios();
 if (app.Environment.IsDevelopment())
 {
     api.MapDev();
