@@ -57,6 +57,9 @@ public sealed class CenarioCobranca : IAsyncDisposable
     public async Task<JsonElement[]> DoDiaAsync(string data = Hoje) =>
         [.. (await Navegador.JsonAsync(await Recepcao.GetAsync($"/api/v1/cobrancas?data={data}"))).EnumerateArray()];
 
+    public async Task<JsonElement[]> DosTurnosAsync(string data) =>
+        [.. (await Navegador.JsonAsync(await Recepcao.GetAsync($"/api/v1/cobrancas?turnosDaData={data}"))).EnumerateArray()];
+
     public Task<HttpResponseMessage> FecharAsync(string data = Hoje) => Recepcao.PostAsync("/api/v1/caixa/fechamentos", new { data });
 
     public async Task<JsonElement> FecharOkAsync(string data = Hoje)
@@ -292,6 +295,28 @@ public sealed class EstornoTests
         var repetido = await c.EstornarAsync(id);
         (repetido.StatusCode, await CenarioAgenda.CodigoAsync(repetido)).ShouldBe((HttpStatusCode.UnprocessableEntity, "cobranca.ja_estornada"));
         (await c.EstornarAsync(Guid.NewGuid())).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [TestMethod]
+    public async Task Pagamento_antecipado_fica_cobrado_no_dia_do_turno_e_entra_no_caixa_do_dia_do_pagamento()
+    {
+        await using var c = await CenarioCobranca.IniciarAsync();
+        // O turno é na segunda 2026-11-23 e o relógio do teste marca 2026-11-18 (dia do pagamento).
+        var turno = await c.MarcarAsync("08:00");
+        await c.CobrarOkAsync(turno, "Dinheiro");
+
+        var doTurno = await c.DosTurnosAsync(CenarioAgenda.Segunda);
+
+        (await c.DoDiaAsync(CenarioAgenda.Segunda)).ShouldBeEmpty();
+        (await c.DoDiaAsync()).Length.ShouldBe(1);
+        doTurno.Single().GetProperty("turnoId").GetGuid().ShouldBe(turno);
+        doTurno.Single().GetProperty("registradaEm").GetString()!.ShouldStartWith(CenarioCobranca.Hoje);
+        (await c.DosTurnosAsync("2026-11-24")).ShouldBeEmpty();
+        (await CenarioAgenda.CodigoAsync(await c.Recepcao.GetAsync("/api/v1/cobrancas"))).ShouldBe("validacao.invalida");
+        var duplo = await c.Recepcao.GetAsync($"/api/v1/cobrancas?data={CenarioCobranca.Hoje}&turnosDaData={CenarioAgenda.Segunda}");
+        duplo.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        var f = await c.FecharOkAsync();
+        (CenarioCobranca.Dec(f, "totalDinheiro"), f.GetProperty("quantidadeCobrancas").GetInt32()).ShouldBe((180m, 1));
     }
 
     [TestMethod]
