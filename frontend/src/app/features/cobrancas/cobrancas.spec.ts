@@ -10,6 +10,7 @@ import { ErroApi } from '../../core/erros/erro-api';
 import { LayoutApp } from '../../core/layout/layout-app';
 import { formatarReais } from '../../shared/pipes/formatos';
 import { DialogoService } from '../../shared/ui/dialogo';
+import { hojeIso } from '../agenda/datas';
 import { Turno } from '../agenda/turnos.api';
 import { Caixa } from './caixa';
 import { Cobranca, CobrancasApi, FechamentoCaixa } from './cobrancas.api';
@@ -109,6 +110,12 @@ describe('CobrancasApi', () => {
     http.expectOne('/api/v1/cobrancas?data=2026-11-18').flush([cobranca()]);
     expect((await dia)[0]!.valorFinal).toBe(180);
 
+    const dosTurnos = api.dosTurnos('2026-11-23');
+    http
+      .expectOne('/api/v1/cobrancas?turnosDaData=2026-11-23')
+      .flush([cobranca({ registradaEm: '2026-11-18T09:00:00-03:00' })]);
+    expect(await dosTurnos).toHaveLength(1);
+
     const previa = api.previa('t1', 'Dinheiro');
     http.expectOne('/api/v1/cobrancas/previa?turnoId=t1&meioPagamento=Dinheiro').flush({ valorFinal: 180 });
     expect((await previa).valorFinal).toBe(180);
@@ -147,7 +154,7 @@ describe('CobrancasApi', () => {
 
 describe('tela de cobranças', () => {
   const montar = async (turnos: Turno[], cobrancas: Cobranca[], dialogo?: { open: ReturnType<typeof vi.fn> }) => {
-    const api = { turnosDoDia: vi.fn().mockResolvedValue(turnos), doDia: vi.fn().mockResolvedValue(cobrancas) };
+    const api = { turnosDoDia: vi.fn().mockResolvedValue(turnos), dosTurnos: vi.fn().mockResolvedValue(cobrancas) };
     TestBed.configureTestingModule({
       providers: [
         { provide: CobrancasApi, useValue: api },
@@ -162,7 +169,7 @@ describe('tela de cobranças', () => {
   it('mostra a situação de cada turno e só oferece cobrar turno não cobrado e não cancelado', async () => {
     const { f } = await montar(
       [turno(), turno({ id: 't2', pacienteNome: 'Bia Lima' }), turno({ id: 't3', status: 'Cancelado' })],
-      [cobranca()],
+      [cobranca({ registradaEm: `${hojeIso()}T08:20:00-03:00` })],
     );
 
     expect(texto(f)).toContain('✓ Cobrado R$ 180,00 (Dinheiro)');
@@ -171,6 +178,21 @@ describe('tela de cobranças', () => {
     expect(botoes(f, /^\s*Cobrar/)).toHaveLength(1);
     expect(botoes(f, /^\s*Cobrar/)[0]!.textContent).toContain('Bia Lima');
     expect(botoes(f, /^\s*Estornar/)).toHaveLength(1);
+  });
+
+  it('pagamento antecipado aparece como cobrado no dia do turno, com o dia em que foi pago', async () => {
+    const { f } = await montar(
+      [turno({ inicio: '2026-11-23T08:30:00-03:00' })],
+      [cobranca({ registradaEm: '2026-11-18T09:00:00-03:00' })],
+    );
+
+    const campo = el(f).querySelector('#cob-data') as HTMLInputElement;
+    campo.value = '2026-11-23';
+    campo.dispatchEvent(new Event('input'));
+    await estavel(f);
+
+    expect(texto(f)).toContain('✓ Cobrado R$ 180,00 (Dinheiro, pago em 18/11/2026)');
+    expect(botoes(f, /^\s*Cobrar/)).toHaveLength(0);
   });
 
   it('turno com cobrança estornada volta a ser cobrável e o estorno aparece na lista', async () => {
@@ -190,7 +212,7 @@ describe('tela de cobranças', () => {
         .fn()
         .mockReturnValueOnce(new Promise<Turno[]>((r) => (liberarHoje = r)))
         .mockResolvedValueOnce([turno({ id: 't9', pacienteNome: 'Paciente Escolhida' })]),
-      doDia: vi.fn().mockResolvedValue([]),
+      dosTurnos: vi.fn().mockResolvedValue([]),
     };
     TestBed.configureTestingModule({ providers: [{ provide: CobrancasApi, useValue: api }] });
     const f = TestBed.createComponent(Cobrancas);
@@ -217,7 +239,7 @@ describe('tela de cobranças', () => {
 
     expect(open.mock.calls[0]![0]).toBe(DialogoCobrar);
     expect(open.mock.calls[0]![1].data.turnoId).toBe('t1');
-    expect(api.doDia).toHaveBeenCalledTimes(2);
+    expect(api.dosTurnos).toHaveBeenCalledTimes(2);
     expect(texto(f)).toContain('Cobrança registrada.');
   });
 
@@ -230,7 +252,7 @@ describe('tela de cobranças', () => {
 
     expect(open.mock.calls[0]![0]).toBe(DialogoEstornar);
     expect(open.mock.calls[0]![1].data.cobrancaId).toBe('c1');
-    expect(api.doDia).toHaveBeenCalledTimes(1);
+    expect(api.dosTurnos).toHaveBeenCalledTimes(1);
   });
 });
 
