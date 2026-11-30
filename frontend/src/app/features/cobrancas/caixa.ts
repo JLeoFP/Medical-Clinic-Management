@@ -115,10 +115,14 @@ export class Caixa implements OnInit {
   private async carregar(): Promise<void> {
     this.erro.set(null);
     this.carregado.set(false);
+    const data = this.data();
     try {
-      const f = await this.api.fechamento(this.data());
+      const f = await this.api.fechamento(data);
+      const cobrancas = f ? [] : await this.api.doDia(data);
+      // Descarta a resposta de uma data que o usuário já trocou (a carga anterior pode chegar depois da nova).
+      if (data !== this.data()) return;
       this.fechamento.set(f);
-      this.cobrancas.set(f ? [] : await this.api.doDia(this.data()));
+      this.cobrancas.set(cobrancas);
       this.carregado.set(true);
     } catch (e) {
       this.erro.set(mensagem(e));
