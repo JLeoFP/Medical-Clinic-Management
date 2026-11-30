@@ -985,7 +985,8 @@ sequenceDiagram
 ### 12.1 Aplicações e rotas
 | Aplicação / área | Rota | Tela | Perfis | Requisitos |
 |---|---|---|---|---|
-| Pública | `/entrar` | Login interno | Anon | RF-36 |
+| Pública | `/` e rotas desconhecidas | Porta de entrada: sem sessão vai a `/portal/entrar`; com sessão, ao início do perfil | Anon, todos | RF-21 |
+| Pública | `/entrar` | Login interno (acessível pelo link "Acesso da clínica" em `/portal/entrar`) | Anon | RF-36 |
 | Pública | `/recuperar-senha`, `/redefinir-senha` | Recuperação de senha | Anon | RF-24 |
 | Interna | `/app/inicio` | Início por perfil: Recepção → lista de trabalho; Médico → turnos do dia; Admin → indicadores | Adm, Med, Rec | RNF-04, RF-11, RF-35 |
 | Interna | `/app/pacientes`, `/app/pacientes/novo`, `/app/pacientes/:id` | Busca, cadastro e ficha | Adm, Med, Rec | RF-01 a RF-03 |
