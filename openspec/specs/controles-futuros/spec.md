@@ -4,6 +4,7 @@
 Criar o próximo controle a partir da evolução, sugerir horários, conduzir o controle pela máquina de estados, vinculá-lo aos turnos, cancelá-lo com motivo e consultá-lo com filtros, sem expor conteúdo clínico.
 
 ## Requirements
+
 ### Requirement: Criação do controle na evolução
 O sistema SHALL permitir ao Médico, ao registrar a evolução, indicar o próximo controle como prazo (quantidade de 1 a 60 em semanas ou meses) ou data aproximada, calculando a data prevista a partir da data local do atendimento e criando o controle vinculado à evolução. Origem: RF-07, RF-09, HU-01.
 
@@ -46,10 +47,14 @@ O sistema SHALL manter o status do controle conforme o fluxo `Pendente → NaJan
 - **THEN** o controle passa a `Contatado`
 
 ### Requirement: Vínculo entre turno e controle
-O sistema SHALL vincular o controle ao turno marcado pela Recepção: com `controleId` informado na marcação (campo opcional de API-30) ou, na ausência dele, o controle `NaJanela`/`Contatado` mais antigo do mesmo paciente e médico; o controle passa a `Agendado` e sai da lista de trabalho. Ao cancelar o turno o controle volta a `NaJanela`; ao atender o turno vai a `Realizado`, tudo na mesma transação do turno. Origem: RF-13, HU-03.
+O sistema SHALL vincular o controle ao turno marcado pela Recepção ou pelo portal: com `controleId` informado na marcação da Recepção (campo opcional de API-30) ou, na ausência dele — sempre no portal —, o controle `NaJanela`/`Contatado` mais antigo do mesmo paciente e médico; o controle passa a `Agendado` e sai da lista de trabalho. Ao cancelar o turno, pela Recepção ou pelo portal, o controle volta a `NaJanela`; ao atender o turno vai a `Realizado`, tudo na mesma transação do turno. Origem: RF-13, HU-03, HU-06.
 
 #### Scenario: Turno marcado para um controle
 - **WHEN** a Recepção marca um turno para a Ana com o médico responsável, existindo um controle `Contatado` dela
+- **THEN** o controle passa a `Agendado` e deixa a lista de trabalho
+
+#### Scenario: Turno marcado pelo portal
+- **WHEN** a Ana marca pelo portal um turno com o médico de um controle `NaJanela` dela
 - **THEN** o controle passa a `Agendado` e deixa a lista de trabalho
 
 #### Scenario: Atendimento registrado
@@ -59,6 +64,10 @@ O sistema SHALL vincular o controle ao turno marcado pela Recepção: com `contr
 #### Scenario: Turno cancelado
 - **WHEN** o turno vinculado é cancelado
 - **THEN** o controle volta a `NaJanela` sem turno e reaparece na lista de trabalho
+
+#### Scenario: Turno cancelado pelo portal
+- **WHEN** a Ana cancela pelo portal o turno vinculado, respeitando a antecedência mínima
+- **THEN** o controle volta a `NaJanela` e reaparece na lista de trabalho
 
 #### Scenario: `controleId` inválido
 - **WHEN** o `controleId` é de outro paciente ou não está `NaJanela`/`Contatado`
