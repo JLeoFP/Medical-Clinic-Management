@@ -7,6 +7,7 @@ import { ErroApi } from '../../core/erros/erro-api';
 import { Inicio } from '../inicio/inicio';
 import { TurnosApi } from '../agenda/turnos.api';
 import { ConsultaControles } from './consulta-controles';
+import { PaginaListaTrabalho } from './pagina-lista-trabalho';
 import { Controle, ConsultaControlesStore, ControlesApi, ItemListaTrabalho, ListaTrabalhoStore } from './controles.api';
 import { controlesRoutes } from './controles.routes';
 import { ListaTrabalho } from './lista-trabalho';
@@ -339,6 +340,26 @@ describe('consulta geral de controles', () => {
   });
 });
 
+describe('páginas de controles', () => {
+  it('a lista de trabalho tem um único h1 "Controles"', async () => {
+    provedores(apis(), sessao(['Recepcao']));
+    const f = TestBed.createComponent(PaginaListaTrabalho);
+    await f.whenStable();
+
+    const h1 = [...(f.nativeElement as HTMLElement).querySelectorAll('h1')].map((h) => h.textContent?.trim());
+    expect(h1).toEqual(['Controles']);
+  });
+
+  it('a consulta geral tem um único h1 "Todos os controles"', async () => {
+    provedores(apis(), sessao(['Medico'], 'm1'));
+    const f = TestBed.createComponent(ConsultaControles);
+    await f.whenStable();
+
+    const h1 = [...(f.nativeElement as HTMLElement).querySelectorAll('h1')].map((h) => h.textContent?.trim());
+    expect(h1).toEqual(['Todos os controles']);
+  });
+});
+
 describe('início por perfil', () => {
   it('Recepção vê a lista de trabalho no início', async () => {
     const a = apis();
@@ -367,6 +388,9 @@ describe('início por perfil', () => {
     expect(
       (e.querySelector('app-indicadores-controles a[href="/app/controles/todos"]') as HTMLAnchorElement).textContent,
     ).toContain('Ver controles');
+    expect(e.querySelector('app-indicadores-controles a[href="/app/controles/todos"]')!.className).toContain(
+      'min-h-11',
+    );
     expect(a.controles.listaTrabalho).not.toHaveBeenCalled();
   });
 
