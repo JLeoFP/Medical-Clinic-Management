@@ -45,6 +45,16 @@ describe('RecuperarSenha', () => {
     expect(texto(f)).toContain('Se o e-mail estiver cadastrado, enviamos um link.');
   });
 
+  it('usa o cartão de autenticação com um único h1 e links de apoio de 44 px', async () => {
+    const f = TestBed.createComponent(RecuperarSenha);
+    await f.whenStable();
+    const el = f.nativeElement as HTMLElement;
+
+    expect(el.querySelector('app-cartao-autenticacao')).not.toBeNull();
+    expect([...el.querySelectorAll('h1')].map((h) => h.textContent?.trim())).toEqual(['Recuperar senha']);
+    for (const link of el.querySelectorAll('a')) expect(link.className).toContain('min-h-11');
+  });
+
   it('e-mail vazio ou inválido não chama a API', async () => {
     const f = TestBed.createComponent(RecuperarSenha);
     await f.whenStable();
@@ -82,6 +92,22 @@ describe('RedefinirSenha', () => {
     expect(redefinir).toHaveBeenCalledWith('u1', 't1', 'NovaSenha456');
     expect(texto(f)).toContain('Senha redefinida.');
     expect((f.nativeElement as HTMLElement).querySelector('a[href="/entrar"]')).not.toBeNull();
+  });
+
+  it('usa o cartão de autenticação com um único h1 "Nova senha"', async () => {
+    const f = await abrir();
+
+    expect([...(f.nativeElement as HTMLElement).querySelectorAll('h1')].map((h) => h.textContent?.trim())).toEqual([
+      'Nova senha',
+    ]);
+  });
+
+  it('o link de solicitar novo link tem alvo de 44 px', async () => {
+    const f = await abrir('', '');
+
+    expect((f.nativeElement as HTMLElement).querySelector('a[href="/recuperar-senha"]')!.className).toContain(
+      'min-h-11',
+    );
   });
 
   it('link vencido ou usado oferece solicitar um novo', async () => {

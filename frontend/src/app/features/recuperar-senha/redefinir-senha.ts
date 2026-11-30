@@ -5,22 +5,28 @@ import { ErroApi } from '../../core/erros/erro-api';
 import { Aviso } from '../../shared/ui/aviso';
 import { Botao } from '../../shared/ui/botao';
 import { Campo } from '../../shared/ui/campo';
+import { CartaoAutenticacao } from '../../shared/ui/cartao-autenticacao';
 import { validarIgual, validarSenha } from '../../shared/validacao/validadores';
 import { RecuperacaoApi } from './recuperacao.api';
 
 /** Destino do link do e-mail (`/redefinir-senha?u=…&token=…`, RF-24): define a nova senha. */
 @Component({
   selector: 'app-redefinir-senha',
-  imports: [FormField, FormRoot, RouterLink, Campo, Botao, Aviso],
+  imports: [FormField, FormRoot, RouterLink, Campo, Botao, Aviso, CartaoAutenticacao],
   template: `
-    <main class="mx-auto mt-8 max-w-sm rounded-campo bg-superficie p-6 shadow sm:mt-16">
-      <h1 class="mb-4 text-2xl font-semibold">Nova senha</h1>
+    <app-cartao-autenticacao titulo="Nova senha">
       @if (concluido()) {
         <app-aviso tipo="sucesso" mensagem="Senha redefinida. Agora você já pode entrar." />
-        <p class="mt-4"><a routerLink="/entrar" class="underline">Entrar</a></p>
+        <p class="mt-2">
+          <a routerLink="/entrar" class="inline-flex min-h-11 items-center text-marca-700 underline">Entrar</a>
+        </p>
       } @else if (linkInvalido() || !u() || !token()) {
         <app-aviso mensagem="O link expirou ou já foi usado. Solicite um novo link de recuperação." />
-        <p class="mt-4"><a routerLink="/recuperar-senha" class="underline">Solicitar novo link</a></p>
+        <p class="mt-2">
+          <a routerLink="/recuperar-senha" class="inline-flex min-h-11 items-center text-marca-700 underline"
+            >Solicitar novo link</a
+          >
+        </p>
       } @else {
         <form [formRoot]="formulario" class="flex flex-col gap-4" novalidate>
           <app-campo para="novaSenha" rotulo="Nova senha" [erros]="mensagens(formulario.novaSenha())">
@@ -48,7 +54,7 @@ import { RecuperacaoApi } from './recuperacao.api';
           <app-botao tipo="submit" [carregando]="formulario().submitting()">Redefinir senha</app-botao>
         </form>
       }
-    </main>
+    </app-cartao-autenticacao>
   `,
 })
 export class RedefinirSenha {
