@@ -17,8 +17,13 @@ import { Campo } from '../../shared/ui/campo';
   selector: 'app-entrar',
   imports: [FormField, FormRoot, RouterLink, Campo, Botao, Aviso, LucideLogIn],
   template: `
-    <main class="mx-auto mt-8 max-w-sm rounded-campo bg-superficie p-6 shadow sm:mt-16">
-      <h1 class="mb-4 text-2xl font-semibold">{{ area() === 'portal' ? 'Portal do paciente' : 'Entrar' }}</h1>
+    <main
+      class="mx-auto mt-6 w-[calc(100%-2rem)] max-w-sm rounded-cartao bg-superficie p-6 shadow-cartao sm:mt-16 sm:p-8"
+    >
+      <p class="font-titulo text-lg leading-tight font-bold text-marca-700">
+        Clínica Médica <span class="text-marca-600">Futura</span>
+      </p>
+      <h1 class="mt-4 mb-6 text-2xl font-bold">{{ area() === 'portal' ? 'Portal do paciente' : 'Entrar' }}</h1>
       <form [formRoot]="formulario" class="flex flex-col gap-4" novalidate>
         <app-campo para="email" rotulo="E-mail" [erros]="mensagens(formulario.email())">
           <input
@@ -46,10 +51,14 @@ import { Campo } from '../../shared/ui/campo';
           Entrar
         </app-botao>
       </form>
-      <p class="mt-4 flex flex-col gap-2 text-sm">
-        <a routerLink="/recuperar-senha" class="underline">Esqueci minha senha</a>
+      <p class="mt-4 flex flex-col text-sm">
+        <a routerLink="/recuperar-senha" class="inline-flex min-h-11 items-center text-marca-700 underline"
+          >Esqueci minha senha</a
+        >
         @if (area() === 'portal') {
-          <a routerLink="/portal/cadastro" class="underline">Ainda não tenho conta</a>
+          <a routerLink="/portal/cadastro" class="inline-flex min-h-11 items-center text-marca-700 underline"
+            >Ainda não tenho conta</a
+          >
         }
       </p>
     </main>
