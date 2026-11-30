@@ -21,5 +21,5 @@
 ## 4. Verificação final
 
 - [x] 4.1 Rodar `npm run format:check`, `ng lint`, `ng build` e a suíte Vitest completa (`npx ng test --watch=false`); todos verdes
-- [ ] 4.2 Reconstruir o `web` do compose, esperar `/entrar` responder 200, rodar os E2E (Playwright) e conferir em 360 px e 1280 px cada tela migrada, incluindo `/entrar`, `/portal/entrar`, `/recuperar-senha` e `/redefinir-senha`; um `h1` por tela e sem rolagem horizontal da página
+- [x] 4.2 Reconstruir o `web` do compose, esperar `/entrar` responder 200, rodar os E2E (Playwright) e conferir em 360 px e 1280 px cada tela migrada, incluindo `/entrar`, `/portal/entrar`, `/recuperar-senha` e `/redefinir-senha`; um `h1` por tela e sem rolagem horizontal da página
 - [ ] 4.3 Atualizar o TDD §22.9 (fase 4 implementada) e abrir o PR com `.github/pull_request_template.md`
