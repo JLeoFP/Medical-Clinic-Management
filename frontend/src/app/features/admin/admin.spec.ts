@@ -10,6 +10,7 @@ import { DialogoService } from '../../shared/ui/dialogo';
 import { MedicosApi, ParametrosApi, TiposAtendimentoApi, UsuariosApi } from './admin.api';
 import { validarAgenda } from './medicos/agenda';
 import { AgendaEditor } from './medicos/agenda-editor';
+import { Medicos } from './medicos/medicos';
 import { ParametrosClinica } from './parametros/parametros';
 import { TiposAtendimento } from './tipos-atendimento/tipos-atendimento';
 import { Usuarios } from './usuarios/usuarios';
@@ -365,5 +366,45 @@ describe('tipos de atendimento e parâmetros', () => {
       descontoDinheiroPercentual: 10,
       antecedenciaCancelamentoHoras: 24,
     });
+  });
+});
+
+describe('cabeçalho das telas de administração', () => {
+  const vazio = { items: [], page: 1, pageSize: 20, totalItems: 0 };
+  const casos: [string, unknown, string][] = [
+    ['Médicos', Medicos, 'Médicos'],
+    ['Tipos de atendimento', TiposAtendimento, 'Tipos de atendimento'],
+    ['Usuários', Usuarios, 'Usuários'],
+    ['Parâmetros da clínica', ParametrosClinica, 'Parâmetros da clínica'],
+  ];
+
+  it.each(casos)('%s tem um único h1 no cabeçalho padronizado', async (_nome, componente, titulo) => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: MedicosApi, useValue: { listar: vi.fn().mockResolvedValue([]) } },
+        { provide: UsuariosApi, useValue: { listar: vi.fn().mockResolvedValue(vazio) } },
+        { provide: TiposAtendimentoApi, useValue: { listar: vi.fn().mockResolvedValue([]) } },
+        {
+          provide: ParametrosApi,
+          useValue: {
+            obter: vi
+              .fn()
+              .mockResolvedValue({
+                janelaAgendaMeses: 2,
+                descontoDinheiroPercentual: 10,
+                antecedenciaCancelamentoHoras: 24,
+              }),
+          },
+        },
+        { provide: DialogoService, useValue: { confirmar: vi.fn() } },
+      ],
+    });
+    const f = TestBed.createComponent(componente as never) as {
+      nativeElement: HTMLElement;
+      whenStable(): Promise<void>;
+    };
+    await f.whenStable();
+
+    expect([...f.nativeElement.querySelectorAll('h1')].map((h) => h.textContent?.trim())).toEqual([titulo]);
   });
 });

@@ -4,6 +4,8 @@ import { ErroApi } from '../../../core/erros/erro-api';
 import { errosDeCampo } from '../../../core/erros/erros-formulario';
 import { Aviso } from '../../../shared/ui/aviso';
 import { Botao } from '../../../shared/ui/botao';
+import { CabecalhoPagina } from '../../../shared/ui/cabecalho-pagina';
+import { Cartao } from '../../../shared/ui/cartao';
 import { Campo } from '../../../shared/ui/campo';
 import { Medico, MedicosApi, UsuariosApi, Usuario } from '../admin.api';
 import { AgendaEditor } from './agenda-editor';
@@ -15,87 +17,93 @@ const VAZIO = { usuarioId: '', nome: '', especialidade: '', registroProfissional
 /** Cadastro de médicos e acesso ao editor de agenda (`/app/admin/medicos`, RF-16). */
 @Component({
   selector: 'app-medicos',
-  imports: [FormField, FormRoot, Campo, Botao, Aviso, AgendaEditor],
+  imports: [FormField, FormRoot, Campo, Botao, Aviso, AgendaEditor, CabecalhoPagina, Cartao],
   template: `
-    <h1 class="mb-4 text-2xl font-semibold">Médicos</h1>
+    <app-cabecalho-pagina titulo="Médicos" />
     <app-aviso [mensagem]="erro()" />
     <app-aviso tipo="sucesso" [mensagem]="sucesso()" />
 
     @if (aberto()) {
-      <form [formRoot]="formulario" class="mb-6 flex max-w-md flex-col gap-4" novalidate aria-labelledby="titulo-form">
-        <h2 id="titulo-form" class="text-lg font-semibold">{{ editando() ? 'Editar médico' : 'Novo médico' }}</h2>
-        @if (!editando()) {
-          <app-campo para="usuarioId" rotulo="Usuário (perfil Médico)" [erros]="mensagens(formulario.usuarioId())">
-            <select
-              id="usuarioId"
-              [formField]="formulario.usuarioId"
-              aria-describedby="usuarioId-erro"
+      <app-cartao class="mb-6">
+        <form [formRoot]="formulario" class="flex max-w-md flex-col gap-4" novalidate aria-labelledby="titulo-form">
+          <h2 id="titulo-form" class="text-lg font-semibold">{{ editando() ? 'Editar médico' : 'Novo médico' }}</h2>
+          @if (!editando()) {
+            <app-campo para="usuarioId" rotulo="Usuário (perfil Médico)" [erros]="mensagens(formulario.usuarioId())">
+              <select
+                id="usuarioId"
+                [formField]="formulario.usuarioId"
+                aria-describedby="usuarioId-erro"
+                class="rounded-campo border border-borda p-2"
+              >
+                <option value="">Selecione…</option>
+                @for (u of disponiveis(); track u.id) {
+                  <option [value]="u.id">{{ u.nome }} ({{ u.email }})</option>
+                }
+              </select>
+            </app-campo>
+          }
+          <app-campo para="nome" rotulo="Nome" [erros]="mensagens(formulario.nome())">
+            <input
+              id="nome"
+              [formField]="formulario.nome"
+              aria-describedby="nome-erro"
               class="rounded-campo border border-borda p-2"
-            >
-              <option value="">Selecione…</option>
-              @for (u of disponiveis(); track u.id) {
-                <option [value]="u.id">{{ u.nome }} ({{ u.email }})</option>
-              }
-            </select>
+            />
           </app-campo>
-        }
-        <app-campo para="nome" rotulo="Nome" [erros]="mensagens(formulario.nome())">
-          <input
-            id="nome"
-            [formField]="formulario.nome"
-            aria-describedby="nome-erro"
-            class="rounded-campo border border-borda p-2"
-          />
-        </app-campo>
-        <app-campo para="especialidade" rotulo="Especialidade" [erros]="mensagens(formulario.especialidade())">
-          <input
-            id="especialidade"
-            [formField]="formulario.especialidade"
-            aria-describedby="especialidade-erro"
-            class="rounded-campo border border-borda p-2"
-          />
-        </app-campo>
-        <app-campo
-          para="registroProfissional"
-          rotulo="Registro profissional (CRM/UF)"
-          [erros]="mensagens(formulario.registroProfissional())"
-        >
-          <input
-            id="registroProfissional"
-            [formField]="formulario.registroProfissional"
-            aria-describedby="registroProfissional-erro"
-            class="rounded-campo border border-borda p-2"
-          />
-        </app-campo>
-        @if (editando()) {
-          <label class="flex items-center gap-2"><input type="checkbox" [formField]="formulario.ativo" /> Ativo</label>
-        }
-        <app-aviso [mensagem]="erroGeral()" />
-        <div class="flex gap-2">
-          <app-botao tipo="submit" [carregando]="formulario().submitting()">Salvar</app-botao>
-          <app-botao variante="secundario" (clicar)="fechar()">Cancelar</app-botao>
-        </div>
-      </form>
+          <app-campo para="especialidade" rotulo="Especialidade" [erros]="mensagens(formulario.especialidade())">
+            <input
+              id="especialidade"
+              [formField]="formulario.especialidade"
+              aria-describedby="especialidade-erro"
+              class="rounded-campo border border-borda p-2"
+            />
+          </app-campo>
+          <app-campo
+            para="registroProfissional"
+            rotulo="Registro profissional (CRM/UF)"
+            [erros]="mensagens(formulario.registroProfissional())"
+          >
+            <input
+              id="registroProfissional"
+              [formField]="formulario.registroProfissional"
+              aria-describedby="registroProfissional-erro"
+              class="rounded-campo border border-borda p-2"
+            />
+          </app-campo>
+          @if (editando()) {
+            <label class="flex items-center gap-2"
+              ><input type="checkbox" [formField]="formulario.ativo" /> Ativo</label
+            >
+          }
+          <app-aviso [mensagem]="erroGeral()" />
+          <div class="flex gap-2">
+            <app-botao tipo="submit" [carregando]="formulario().submitting()">Salvar</app-botao>
+            <app-botao variante="secundario" (clicar)="fechar()">Cancelar</app-botao>
+          </div>
+        </form>
+      </app-cartao>
     } @else {
       <app-botao (clicar)="novo()">Novo médico</app-botao>
     }
 
-    <ul class="mt-6 flex flex-col gap-2" aria-label="Médicos">
-      @for (m of medicos(); track m.id) {
-        <li class="flex flex-wrap items-center gap-3 border-b border-borda py-2">
-          <span class="grow">
-            <strong>{{ m.nome }}</strong> — {{ m.especialidade }} ({{ m.registroProfissional }})
-            @if (!m.ativo) {
-              <em> · Inativo</em>
-            }
-          </span>
-          <app-botao variante="secundario" (clicar)="editar(m)">Editar {{ m.nome }}</app-botao>
-          <app-botao variante="secundario" (clicar)="agendaDe.set(m)">Agenda de {{ m.nome }}</app-botao>
-        </li>
-      } @empty {
-        <li class="text-texto-suave">Nenhum médico cadastrado.</li>
-      }
-    </ul>
+    <app-cartao class="mt-6">
+      <ul class="flex flex-col gap-2" aria-label="Médicos">
+        @for (m of medicos(); track m.id) {
+          <li class="flex flex-wrap items-center gap-3 border-b border-borda py-2">
+            <span class="grow">
+              <strong>{{ m.nome }}</strong> — {{ m.especialidade }} ({{ m.registroProfissional }})
+              @if (!m.ativo) {
+                <em> · Inativo</em>
+              }
+            </span>
+            <app-botao variante="secundario" (clicar)="editar(m)">Editar {{ m.nome }}</app-botao>
+            <app-botao variante="secundario" (clicar)="agendaDe.set(m)">Agenda de {{ m.nome }}</app-botao>
+          </li>
+        } @empty {
+          <li class="text-texto-suave">Nenhum médico cadastrado.</li>
+        }
+      </ul>
+    </app-cartao>
 
     @if (agendaDe(); as m) {
       @for (item of [m]; track item.id) {

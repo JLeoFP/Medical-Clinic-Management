@@ -3,6 +3,8 @@ import { email, form, FormField, FormRoot, required, validate } from '@angular/f
 import { errosDeCampo } from '../../../core/erros/erros-formulario';
 import { Aviso } from '../../../shared/ui/aviso';
 import { Botao } from '../../../shared/ui/botao';
+import { CabecalhoPagina } from '../../../shared/ui/cabecalho-pagina';
+import { Cartao } from '../../../shared/ui/cartao';
 import { Campo } from '../../../shared/ui/campo';
 import { DialogoService } from '../../../shared/ui/dialogo';
 import { Paginacao } from '../../../shared/ui/paginacao';
@@ -23,62 +25,64 @@ const COLUNAS = [
 @Component({
   selector: 'app-usuarios',
   providers: [UsuariosStore],
-  imports: [FormField, FormRoot, Campo, Botao, Aviso, Tabela, Paginacao],
+  imports: [FormField, FormRoot, Campo, Botao, Aviso, Tabela, Paginacao, CabecalhoPagina, Cartao],
   template: `
-    <h1 class="mb-4 text-2xl font-semibold">Usuários</h1>
+    <app-cabecalho-pagina titulo="Usuários" />
     <app-aviso [mensagem]="store.erro()" />
     <app-aviso tipo="sucesso" [mensagem]="sucesso()" />
 
     @if (aberto()) {
-      <form [formRoot]="formulario" class="mb-6 flex max-w-md flex-col gap-4" novalidate aria-labelledby="titulo-form">
-        <h2 id="titulo-form" class="text-lg font-semibold">{{ editandoId() ? 'Editar usuário' : 'Novo usuário' }}</h2>
-        <app-campo para="nome" rotulo="Nome" [erros]="mensagens(formulario.nome())">
-          <input
-            id="nome"
-            [formField]="formulario.nome"
-            aria-describedby="nome-erro"
-            class="rounded-campo border border-borda p-2"
-          />
-        </app-campo>
-        <app-campo para="email" rotulo="E-mail" [erros]="mensagens(formulario.email())">
-          <input
-            id="email"
-            type="email"
-            [formField]="formulario.email"
-            aria-describedby="email-erro"
-            class="rounded-campo border border-borda p-2"
-          />
-        </app-campo>
-        <app-campo para="perfil" rotulo="Perfil" [erros]="mensagens(formulario.perfil())">
-          <select
-            id="perfil"
-            [formField]="formulario.perfil"
-            aria-describedby="perfil-erro"
-            class="rounded-campo border border-borda p-2"
-          >
-            @for (p of perfis; track p.valor) {
-              <option [value]="p.valor">{{ p.rotulo }}</option>
-            }
-          </select>
-        </app-campo>
-        @if (!editandoId()) {
-          <app-campo para="senha" rotulo="Senha inicial" [erros]="mensagens(formulario.senha())">
+      <app-cartao class="mb-6">
+        <form [formRoot]="formulario" class="flex max-w-md flex-col gap-4" novalidate aria-labelledby="titulo-form">
+          <h2 id="titulo-form" class="text-lg font-semibold">{{ editandoId() ? 'Editar usuário' : 'Novo usuário' }}</h2>
+          <app-campo para="nome" rotulo="Nome" [erros]="mensagens(formulario.nome())">
             <input
-              id="senha"
-              type="password"
-              autocomplete="new-password"
-              [formField]="formulario.senha"
-              aria-describedby="senha-erro"
+              id="nome"
+              [formField]="formulario.nome"
+              aria-describedby="nome-erro"
               class="rounded-campo border border-borda p-2"
             />
           </app-campo>
-        }
-        <app-aviso [mensagem]="erroGeral()" />
-        <div class="flex gap-2">
-          <app-botao tipo="submit" [carregando]="formulario().submitting()">Salvar</app-botao>
-          <app-botao variante="secundario" (clicar)="fechar()">Cancelar</app-botao>
-        </div>
-      </form>
+          <app-campo para="email" rotulo="E-mail" [erros]="mensagens(formulario.email())">
+            <input
+              id="email"
+              type="email"
+              [formField]="formulario.email"
+              aria-describedby="email-erro"
+              class="rounded-campo border border-borda p-2"
+            />
+          </app-campo>
+          <app-campo para="perfil" rotulo="Perfil" [erros]="mensagens(formulario.perfil())">
+            <select
+              id="perfil"
+              [formField]="formulario.perfil"
+              aria-describedby="perfil-erro"
+              class="rounded-campo border border-borda p-2"
+            >
+              @for (p of perfis; track p.valor) {
+                <option [value]="p.valor">{{ p.rotulo }}</option>
+              }
+            </select>
+          </app-campo>
+          @if (!editandoId()) {
+            <app-campo para="senha" rotulo="Senha inicial" [erros]="mensagens(formulario.senha())">
+              <input
+                id="senha"
+                type="password"
+                autocomplete="new-password"
+                [formField]="formulario.senha"
+                aria-describedby="senha-erro"
+                class="rounded-campo border border-borda p-2"
+              />
+            </app-campo>
+          }
+          <app-aviso [mensagem]="erroGeral()" />
+          <div class="flex gap-2">
+            <app-botao tipo="submit" [carregando]="formulario().submitting()">Salvar</app-botao>
+            <app-botao variante="secundario" (clicar)="fechar()">Cancelar</app-botao>
+          </div>
+        </form>
+      </app-cartao>
     } @else {
       <app-botao (clicar)="novo()">Novo usuário</app-botao>
     }
@@ -89,7 +93,7 @@ const COLUNAS = [
         <app-botao variante="perigo" (clicar)="desativar(linha['id'])">Desativar</app-botao>
       }
     </ng-template>
-    <div class="mt-6">
+    <app-cartao class="mt-6">
       <app-tabela descricao="Usuários internos" [colunas]="colunas" [linhas]="linhas()" [acoes]="acoes" />
       <app-paginacao
         [pagina]="store.pagina().page"
@@ -97,7 +101,7 @@ const COLUNAS = [
         [totalItens]="store.pagina().totalItems"
         (mudar)="store.carregar($event)"
       />
-    </div>
+    </app-cartao>
   `,
 })
 export class Usuarios implements OnInit {
