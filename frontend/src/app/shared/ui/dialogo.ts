@@ -15,7 +15,7 @@ export interface DadosConfirmacao {
   imports: [Botao],
   template: `
     <div
-      class="w-96 max-w-full rounded-campo bg-superficie p-6 shadow-xl"
+      class="w-96 max-w-full rounded-cartao bg-superficie p-6 shadow-cartao"
       role="alertdialog"
       aria-labelledby="dlg-titulo"
       aria-describedby="dlg-msg"
