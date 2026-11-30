@@ -89,13 +89,25 @@ export interface FiltroControles {
   ate: string;
 }
 
-/** API-18 a API-21. */
+/** Indicadores de acompanhamento dos controles (API-22), sem dados de pacientes. */
+export interface IndicadoresControles {
+  naJanela: number;
+  contatados: number;
+  agendados: number;
+  vencidosSemTurno: number;
+}
+
+/** API-18 a API-22. */
 @Injectable({ providedIn: 'root' })
 export class ControlesApi {
   private readonly http = inject(HttpClient);
 
   listaTrabalho(): Promise<ItemListaTrabalho[]> {
     return firstValueFrom(this.http.get<ItemListaTrabalho[]>('/api/v1/controles/lista-trabalho'));
+  }
+
+  indicadores(): Promise<IndicadoresControles> {
+    return firstValueFrom(this.http.get<IndicadoresControles>('/api/v1/controles/indicadores'));
   }
 
   consultar(filtro: FiltroControles, page: number, pageSize = 20): Promise<Pagina<Controle>> {
