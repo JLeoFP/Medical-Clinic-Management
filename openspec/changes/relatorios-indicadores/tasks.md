@@ -25,7 +25,7 @@
 
 - [x] 5.1 Criar `features/relatorios/relatorios.api.ts` (`faturamento`, `urlExportacao`) e adicionar `indicadores()` a `ControlesApi`; testes Vitest com `HttpTestingController` (parâmetros enviados e URL de exportação com os filtros)
 - [x] 5.2 Criar a página `/app/relatorios` (D7): filtros com padrão no mês corrente, agrupamento, médico e tipo via `TurnosApi`, `Tabela` com linha de totais em `formatarReais`, links "Exportar CSV"/"Exportar Excel" desabilitados com filtros inválidos; rota lazy com `administradorGuard` e item "Relatórios" em `NAVEGACAO` só para Administrador; testes Vitest: consulta e totais, estado vazio, erro, links de exportação, Recepção sem item e redirecionada a `/app/inicio`
-- [ ] 5.3 Mostrar os indicadores no `/app/inicio` do Administrador (quatro cartões, vencidos com ícone Lucide + texto, link para `/app/controles/todos`, erro com `app-aviso`); Recepção e Médico inalterados; testes Vitest: cartões com contagens, erro sem números, Recepção continua com a lista de trabalho; verificar foco, rótulos e contraste (revisão de UI com o subagente `design-reviewer`)
+- [x] 5.3 Mostrar os indicadores no `/app/inicio` do Administrador (quatro cartões, vencidos com ícone Lucide + texto, link para `/app/controles/todos`, erro com `app-aviso`); Recepção e Médico inalterados; testes Vitest: cartões com contagens, erro sem números, Recepção continua com a lista de trabalho; verificar foco, rótulos e contraste (revisão de UI com o subagente `design-reviewer`)
 
 ## 6. Documentação e verificação final
 

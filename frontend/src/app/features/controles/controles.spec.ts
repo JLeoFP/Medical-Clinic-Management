@@ -50,6 +50,7 @@ const apis = () => ({
     tentativas: vi.fn().mockResolvedValue([]),
     registrarTentativa: vi.fn().mockResolvedValue({}),
     cancelar: vi.fn().mockResolvedValue({}),
+    indicadores: vi.fn().mockResolvedValue({ naJanela: 3, contatados: 2, agendados: 4, vencidosSemTurno: 2 }),
   },
   turnos: {
     listar: vi.fn().mockResolvedValue([]),
@@ -348,6 +349,57 @@ describe('início por perfil', () => {
 
     expect((f.nativeElement as HTMLElement).textContent).toContain('Controles para contatar');
     expect((f.nativeElement as HTMLElement).textContent).toContain('Vencido');
+  });
+
+  it('Administrador vê os quatro cartões com as contagens e o link para os controles', async () => {
+    const a = apis();
+    provedores(a, sessao(['Administrador']));
+    const f = TestBed.createComponent(Inicio);
+    await f.whenStable();
+    f.detectChanges();
+
+    const e = f.nativeElement as HTMLElement;
+    const cartoes = [...e.querySelectorAll('dl > div')].map(
+      (d) => `${d.querySelector('dt')!.textContent!.trim()} ${d.querySelector('dd')!.textContent!.trim()}`,
+    );
+    expect(cartoes).toEqual(['Na janela 3', 'Contatados 2', 'Agendados 4', 'Vencidos sem turno 2']);
+    expect(e.querySelector('dl svg')).not.toBeNull(); // vencidos: ícone além da cor
+    expect((e.querySelector('a[href="/app/controles/todos"]') as HTMLAnchorElement).textContent).toContain('Ver controles');
+    expect(a.controles.listaTrabalho).not.toHaveBeenCalled();
+  });
+
+  it('Administrador sem vencidos não mostra o ícone de alerta', async () => {
+    const a = apis();
+    a.controles.indicadores.mockResolvedValue({ naJanela: 1, contatados: 0, agendados: 0, vencidosSemTurno: 0 });
+    provedores(a, sessao(['Administrador']));
+    const f = TestBed.createComponent(Inicio);
+    await f.whenStable();
+    f.detectChanges();
+
+    expect((f.nativeElement as HTMLElement).querySelector('dl svg')).toBeNull();
+  });
+
+  it('falha ao carregar mostra o erro no lugar dos cartões, sem números', async () => {
+    const a = apis();
+    a.controles.indicadores.mockRejectedValue(new ErroApi(500, null, 'Falha ao carregar os indicadores.'));
+    provedores(a, sessao(['Administrador']));
+    const f = TestBed.createComponent(Inicio);
+    await f.whenStable();
+    f.detectChanges();
+
+    const e = f.nativeElement as HTMLElement;
+    expect(e.textContent).toContain('Falha ao carregar os indicadores.');
+    expect(e.querySelector('dl')).toBeNull();
+  });
+
+  it('Recepção continua com a lista de trabalho e sem indicadores', async () => {
+    const a = apis();
+    provedores(a, sessao(['Recepcao']));
+    const f = TestBed.createComponent(Inicio);
+    await f.whenStable();
+
+    expect(a.controles.indicadores).not.toHaveBeenCalled();
+    expect((f.nativeElement as HTMLElement).textContent).toContain('Controles para contatar');
   });
 
   it('Médico não pede a lista de trabalho', async () => {
