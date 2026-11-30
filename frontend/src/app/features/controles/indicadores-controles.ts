@@ -2,13 +2,14 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideTriangleAlert } from '@lucide/angular';
 import { Aviso } from '../../shared/ui/aviso';
+import { LinkBotao } from '../../shared/ui/link-botao';
 import { mensagem } from '../agenda/turnos.api';
 import { ControlesApi, IndicadoresControles } from './controles.api';
 
 /** Indicadores dos controles futuros no início do Administrador (RF-35): contagens por situação e vencidos sem turno. */
 @Component({
   selector: 'app-indicadores-controles',
-  imports: [RouterLink, LucideTriangleAlert, Aviso],
+  imports: [RouterLink, LucideTriangleAlert, Aviso, LinkBotao],
   template: `
     <section aria-labelledby="titulo-indicadores">
       <h2 id="titulo-indicadores" class="text-xl font-semibold">Acompanhamento dos controles</h2>
@@ -44,7 +45,7 @@ import { ControlesApi, IndicadoresControles } from './controles.api';
           </div>
         </dl>
         <p class="mt-2">
-          <a routerLink="/app/controles/todos" class="inline-flex min-h-11 items-center underline">Ver controles</a>
+          <a routerLink="/app/controles/todos" appLinkBotao="fantasma">Ver controles</a>
         </p>
       } @else if (!erro()) {
         <p role="status" class="mt-2">Carregando…</p>
