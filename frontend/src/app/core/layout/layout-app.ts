@@ -28,6 +28,8 @@ export interface ItemNavegacao {
   rota: string;
   rotulo: string;
   perfis: readonly string[];
+  /** Frase curta exibida no atalho do início. */
+  descricao: string;
   /** Ícone decorativo (`aria-hidden`); o item é anunciado pelo rótulo. */
   icone: LucideIcon;
   /** Só fica ativo na rota exata (evita `/app/controles` ativo em `/app/controles/todos`). */
@@ -38,29 +40,91 @@ const INTERNOS = ['Administrador', 'Medico', 'Recepcao'] as const;
 
 /** Navegação por perfil (a API reaplica a autorização; aqui é só UX). */
 export const NAVEGACAO: readonly ItemNavegacao[] = [
-  { rota: '/app/inicio', rotulo: 'Início', perfis: INTERNOS, icone: LucideHouse },
-  { rota: '/app/pacientes', rotulo: 'Pacientes', perfis: INTERNOS, icone: LucideUsers },
-  { rota: '/app/agenda', rotulo: 'Agenda', perfis: INTERNOS, icone: LucideCalendarDays },
+  {
+    rota: '/app/inicio',
+    descricao: 'Resumo do seu dia na clínica',
+    rotulo: 'Início',
+    perfis: INTERNOS,
+    icone: LucideHouse,
+  },
+  {
+    rota: '/app/pacientes',
+    descricao: 'Buscar e cadastrar pacientes',
+    rotulo: 'Pacientes',
+    perfis: INTERNOS,
+    icone: LucideUsers,
+  },
+  {
+    rota: '/app/agenda',
+    descricao: 'Marcar e acompanhar turnos',
+    rotulo: 'Agenda',
+    perfis: INTERNOS,
+    icone: LucideCalendarDays,
+  },
   {
     rota: '/app/controles',
+    descricao: 'Contatar pacientes com controle a vencer',
     rotulo: 'Controles',
     perfis: ['Administrador', 'Recepcao'],
     icone: LucideClipboardList,
     exato: true,
   },
-  { rota: '/app/controles/todos', rotulo: 'Todos os controles', perfis: INTERNOS, icone: LucideListChecks },
-  { rota: '/app/cobrancas', rotulo: 'Cobranças', perfis: ['Administrador', 'Recepcao'], icone: LucideReceipt },
-  { rota: '/app/caixa', rotulo: 'Caixa', perfis: ['Administrador', 'Recepcao'], icone: LucideWallet },
-  { rota: '/app/relatorios', rotulo: 'Relatórios', perfis: ['Administrador'], icone: LucideChartColumn },
-  { rota: '/app/admin/usuarios', rotulo: 'Usuários', perfis: ['Administrador'], icone: LucideUserCog },
-  { rota: '/app/admin/medicos', rotulo: 'Médicos', perfis: ['Administrador'], icone: LucideStethoscope },
+  {
+    rota: '/app/controles/todos',
+    descricao: 'Consultar todos os controles futuros',
+    rotulo: 'Todos os controles',
+    perfis: INTERNOS,
+    icone: LucideListChecks,
+  },
+  {
+    rota: '/app/cobrancas',
+    descricao: 'Cobrar turnos e estornar pagamentos',
+    rotulo: 'Cobranças',
+    perfis: ['Administrador', 'Recepcao'],
+    icone: LucideReceipt,
+  },
+  {
+    rota: '/app/caixa',
+    descricao: 'Conferir e fechar o caixa do dia',
+    rotulo: 'Caixa',
+    perfis: ['Administrador', 'Recepcao'],
+    icone: LucideWallet,
+  },
+  {
+    rota: '/app/relatorios',
+    descricao: 'Faturamento e indicadores',
+    rotulo: 'Relatórios',
+    perfis: ['Administrador'],
+    icone: LucideChartColumn,
+  },
+  {
+    rota: '/app/admin/usuarios',
+    descricao: 'Gerenciar usuários internos',
+    rotulo: 'Usuários',
+    perfis: ['Administrador'],
+    icone: LucideUserCog,
+  },
+  {
+    rota: '/app/admin/medicos',
+    descricao: 'Médicos e agendas',
+    rotulo: 'Médicos',
+    perfis: ['Administrador'],
+    icone: LucideStethoscope,
+  },
   {
     rota: '/app/admin/tipos-atendimento',
+    descricao: 'Tipos de atendimento e valores',
     rotulo: 'Tipos de atendimento',
     perfis: ['Administrador'],
     icone: LucideTags,
   },
-  { rota: '/app/admin/parametros', rotulo: 'Parâmetros', perfis: ['Administrador'], icone: LucideSettings },
+  {
+    rota: '/app/admin/parametros',
+    descricao: 'Parâmetros da clínica',
+    rotulo: 'Parâmetros',
+    perfis: ['Administrador'],
+    icone: LucideSettings,
+  },
 ];
 
 const ROTULOS_PERFIL: Record<string, string> = {

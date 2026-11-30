@@ -1,21 +1,72 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { LucideArrowRight, LucideDynamicIcon } from '@lucide/angular';
 import { AuthStore } from '../../core/auth/auth.store';
+import { NAVEGACAO } from '../../core/layout/layout-app';
 import { Aviso } from '../../shared/ui/aviso';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
+import { Cartao } from '../../shared/ui/cartao';
+import { LinkBotao } from '../../shared/ui/link-botao';
 import { hojeIso, horaDe } from '../agenda/datas';
 import { IndicadoresControlesBloco } from '../controles/indicadores-controles';
 import { ListaTrabalho } from '../controles/lista-trabalho';
 import { mensagem, Turno, TurnosApi } from '../agenda/turnos.api';
 
-/** Página inicial: o Médico vê os turnos de hoje com acesso ao prontuário; a Recepção, a lista de trabalho de controles; o Administrador, os indicadores dos controles. */
+/**
+ * Página inicial: boas-vindas, atalhos para as áreas do perfil e os blocos de trabalho. O Médico vê os turnos de
+ * hoje com acesso ao prontuário; a Recepção, a lista de trabalho de controles; o Administrador, os indicadores.
+ */
 @Component({
   selector: 'app-inicio',
-  imports: [RouterLink, Aviso, IndicadoresControlesBloco, ListaTrabalho],
+  imports: [
+    RouterLink,
+    LucideArrowRight,
+    LucideDynamicIcon,
+    Aviso,
+    CabecalhoPagina,
+    Cartao,
+    LinkBotao,
+    IndicadoresControlesBloco,
+    ListaTrabalho,
+  ],
   template: `
-    <h1 class="text-2xl font-semibold">Início</h1>
+    <app-cabecalho-pagina titulo="Início" />
+    <section
+      aria-labelledby="boas-vindas"
+      class="mb-6 rounded-cartao border border-borda bg-gradient-to-r from-marca-50 to-superficie p-6 shadow-cartao sm:p-8"
+    >
+      <p id="boas-vindas" class="font-titulo text-2xl font-bold sm:text-3xl">
+        Olá, <span class="text-marca-700">{{ nome() }}</span>
+      </p>
+      <div class="mt-3 h-1 w-16 rounded bg-marca-600"></div>
+      <p class="mt-3 max-w-xl text-texto-suave">
+        Na Clínica Médica Futura trabalhamos para oferecer sempre a melhor atenção aos pacientes, com cuidado e
+        tecnologia.
+      </p>
+    </section>
+
+    <nav aria-label="Atalhos" class="mb-6">
+      <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        @for (a of atalhos(); track a.rota) {
+          <li>
+            <a
+              [routerLink]="a.rota"
+              class="flex h-full min-h-11 items-center gap-3 rounded-cartao border border-borda bg-superficie p-4 shadow-cartao hover:bg-marca-50"
+            >
+              <svg [lucideIcon]="a.icone" aria-hidden="true" class="size-8 shrink-0 text-marca-600"></svg>
+              <span class="grow">
+                <span class="block font-semibold">{{ a.rotulo }}</span>
+                <span class="block text-sm text-texto-suave">{{ a.descricao }}</span>
+              </span>
+              <svg lucideArrowRight aria-hidden="true" class="size-5 shrink-0 text-marca-700"></svg>
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+
     @if (medicoId()) {
-      <section aria-labelledby="titulo-turnos" class="mt-4">
-        <h2 id="titulo-turnos" class="text-xl font-semibold">Seus turnos de hoje</h2>
+      <app-cartao titulo="Seus turnos de hoje">
         <app-aviso [mensagem]="erro()" />
         @if (carregando()) {
           <p role="status">Carregando…</p>
@@ -24,7 +75,7 @@ import { mensagem, Turno, TurnosApi } from '../agenda/turnos.api';
         } @else {
           <ul class="mt-2 flex flex-col gap-2">
             @for (t of turnos(); track t.id) {
-              <li class="flex items-center justify-between gap-3 rounded-campo border border-borda bg-superficie p-3">
+              <li class="flex flex-wrap items-center justify-between gap-3 rounded-campo border border-borda p-3">
                 <span>
                   <span class="font-medium">{{ horaDe(t.inicio) }}</span> · {{ t.pacienteNome }} ·
                   {{ t.tipoAtendimentoNome }}
@@ -33,7 +84,7 @@ import { mensagem, Turno, TurnosApi } from '../agenda/turnos.api';
                   }
                 </span>
                 @if (t.status !== 'Cancelado') {
-                  <a [routerLink]="['/app/pacientes', t.pacienteId, 'prontuario']" class="underline"
+                  <a appLinkBotao="secundario" [routerLink]="['/app/pacientes', t.pacienteId, 'prontuario']"
                     >Abrir prontuário</a
                   >
                 }
@@ -41,13 +92,13 @@ import { mensagem, Turno, TurnosApi } from '../agenda/turnos.api';
             }
           </ul>
         }
-      </section>
+      </app-cartao>
     }
     @if (ehAdministrador()) {
-      <div class="mt-4"><app-indicadores-controles /></div>
+      <app-cartao class="mt-4"><app-indicadores-controles /></app-cartao>
     }
     @if (ehRecepcao()) {
-      <div class="mt-4"><app-lista-trabalho /></div>
+      <app-cartao class="mt-4"><app-lista-trabalho /></app-cartao>
     }
   `,
 })
@@ -55,6 +106,12 @@ export class Inicio implements OnInit {
   private readonly api = inject(TurnosApi);
   private readonly auth = inject(AuthStore);
 
+  protected readonly nome = computed(() => this.auth.usuario()?.nome ?? '');
+  /** Atalhos: os itens do menu permitidos ao perfil, menos o próprio início (mesma regra do menu). */
+  protected readonly atalhos = computed(() => {
+    const perfis = this.auth.usuario()?.perfis ?? [];
+    return NAVEGACAO.filter((i) => i.rota !== '/app/inicio' && i.perfis.some((p) => perfis.includes(p)));
+  });
   protected readonly medicoId = computed(() => this.auth.usuario()?.medicoId ?? null);
   protected readonly ehRecepcao = computed(() => (this.auth.usuario()?.perfis ?? []).includes('Recepcao'));
   protected readonly ehAdministrador = computed(() => (this.auth.usuario()?.perfis ?? []).includes('Administrador'));
