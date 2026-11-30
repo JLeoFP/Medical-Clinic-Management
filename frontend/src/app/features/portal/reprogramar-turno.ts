@@ -18,7 +18,8 @@ import { SeletorHorario } from './seletor-horario';
       <app-aviso [mensagem]="erro()" />
       @if (turno(); as t) {
         <p class="mb-4">
-          Turno atual: <strong>{{ formatarData(t.inicio.slice(0, 10)) }} às {{ hora(t.inicio) }}</strong> com {{ t.medicoNome }}.
+          Turno atual: <strong>{{ formatarData(t.inicio.slice(0, 10)) }} às {{ hora(t.inicio) }}</strong> com
+          {{ t.medicoNome }}.
         </p>
         <div class="flex flex-col gap-4">
           <app-seletor-horario #seletor [medicoId]="t.medicoId" (horario)="novoInicio.set($event)" />
@@ -57,7 +58,9 @@ export class ReprogramarTurno implements OnInit {
         this.turno.set(turno);
       } else {
         this.erro.set(
-          turno ? 'Este turno não pode mais ser alterado pelo portal. Entre em contato com a clínica.' : 'Turno não encontrado.',
+          turno
+            ? 'Este turno não pode mais ser alterado pelo portal. Entre em contato com a clínica.'
+            : 'Turno não encontrado.',
         );
       }
     } catch (e) {

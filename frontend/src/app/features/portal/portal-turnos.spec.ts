@@ -125,7 +125,13 @@ describe('MeusTurnos', () => {
 
   it('separa próximos e anteriores e só oferece ações quando pode alterar', async () => {
     const f = await abrir([
-      turno({ id: 'passado', inicio: '2000-01-03T08:00:00-03:00', fim: '2000-01-03T08:30:00-03:00', status: 'Atendido', podeAlterar: false }),
+      turno({
+        id: 'passado',
+        inicio: '2000-01-03T08:00:00-03:00',
+        fim: '2000-01-03T08:30:00-03:00',
+        status: 'Atendido',
+        podeAlterar: false,
+      }),
       turno({ id: 'livre', podeAlterar: true }),
       turno({ id: 'tarde', inicio: '2099-11-24T08:30:00-03:00', fim: '2099-11-24T09:00:00-03:00', podeAlterar: false }),
     ]);
@@ -169,7 +175,11 @@ describe('MeusTurnos', () => {
     const f = await abrir([turno()]);
     dialogo.confirmar.mockResolvedValue(true);
     portal.cancelar.mockRejectedValue(
-      new ErroApi(422, 'turno.antecedencia_insuficiente', 'Só é possível alterar o turno com 24 h de antecedência. Entre em contato com a clínica.'),
+      new ErroApi(
+        422,
+        'turno.antecedencia_insuficiente',
+        'Só é possível alterar o turno com 24 h de antecedência. Entre em contato com a clínica.',
+      ),
     );
 
     botao(f, 'Cancelar turno')!.click();
@@ -268,7 +278,9 @@ describe('NovoTurno', () => {
   });
 
   it('horário tomado (409) volta aos horários, recarrega e não cria turno', async () => {
-    portal.marcar.mockRejectedValue(new ErroApi(409, 'turno.horario_ocupado', 'O horário já está ocupado para este médico.'));
+    portal.marcar.mockRejectedValue(
+      new ErroApi(409, 'turno.horario_ocupado', 'O horário já está ocupado para este médico.'),
+    );
     const f = await abrir();
     await ateHorario(f);
     botao(f, '08:00')!.click();
@@ -341,7 +353,9 @@ describe('ReprogramarTurno', () => {
   });
 
   it('novo horário ocupado (409) mantém o turno e atualiza os horários', async () => {
-    portal.reprogramar.mockRejectedValue(new ErroApi(409, 'turno.horario_ocupado', 'O horário já está ocupado para este médico.'));
+    portal.reprogramar.mockRejectedValue(
+      new ErroApi(409, 'turno.horario_ocupado', 'O horário já está ocupado para este médico.'),
+    );
     const f = await abrir([turno()]);
     escolher(f, 'data', '2026-11-23');
     await estavel(f);
