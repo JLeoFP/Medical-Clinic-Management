@@ -18,4 +18,4 @@
 
 - [x] 3.1 Rodar `npm run format:check`, `ng lint`, `ng build` e a suíte Vitest completa; todos verdes
 - [x] 3.2 Rodar os E2E (Playwright) contra o compose e conferir no navegador, em 360 px e em desktop, uma tela com tabela, um formulário e um aviso (revisão do `design-reviewer`); sem rolagem horizontal da página
-- [ ] 3.3 Atualizar o TDD §12.3 com os tokens finais se algum valor mudar, registrar a fase 1 em §22 e abrir o PR de `feat/redesign-interface` com `.github/pull_request_template.md`
+- [x] 3.3 Atualizar o TDD §12.3 com os tokens finais se algum valor mudar, registrar a fase 1 em §22 e abrir o PR de `feat/redesign-interface` com `.github/pull_request_template.md`
