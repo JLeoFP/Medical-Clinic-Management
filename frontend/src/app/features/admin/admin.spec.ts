@@ -387,13 +387,11 @@ describe('cabeçalho das telas de administração', () => {
         {
           provide: ParametrosApi,
           useValue: {
-            obter: vi
-              .fn()
-              .mockResolvedValue({
-                janelaAgendaMeses: 2,
-                descontoDinheiroPercentual: 10,
-                antecedenciaCancelamentoHoras: 24,
-              }),
+            obter: vi.fn().mockResolvedValue({
+              janelaAgendaMeses: 2,
+              descontoDinheiroPercentual: 10,
+              antecedenciaCancelamentoHoras: 24,
+            }),
           },
         },
         { provide: DialogoService, useValue: { confirmar: vi.fn() } },
