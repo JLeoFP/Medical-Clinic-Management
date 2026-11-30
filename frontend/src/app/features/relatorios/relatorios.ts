@@ -54,34 +54,34 @@ function rotuloPeriodo(periodo: string, agrupamento: Agrupamento): string {
   template: `
     <h1 class="mb-4 text-2xl font-semibold">Relatórios</h1>
     <form class="mb-4 flex flex-wrap items-end gap-3" (submit)="$event.preventDefault(); consultar()" role="search">
-      <div class="flex flex-col gap-1">
+      <div class="flex min-w-0 flex-col gap-1">
         <label for="rel-de" class="font-medium">De</label>
         <input
           id="rel-de"
           name="de"
           type="date"
-          class="rounded-campo border border-borda p-2"
+          class="max-w-full rounded-campo border border-borda p-2"
           [ngModel]="de()"
           (ngModelChange)="de.set($event)"
         />
       </div>
-      <div class="flex flex-col gap-1">
+      <div class="flex min-w-0 flex-col gap-1">
         <label for="rel-ate" class="font-medium">Até</label>
         <input
           id="rel-ate"
           name="ate"
           type="date"
-          class="rounded-campo border border-borda p-2"
+          class="max-w-full rounded-campo border border-borda p-2"
           [ngModel]="ate()"
           (ngModelChange)="ate.set($event)"
         />
       </div>
-      <div class="flex flex-col gap-1">
+      <div class="flex min-w-0 flex-col gap-1">
         <label for="rel-agrupamento" class="font-medium">Agrupar por</label>
         <select
           id="rel-agrupamento"
           name="agrupamento"
-          class="rounded-campo border border-borda p-2"
+          class="max-w-full rounded-campo border border-borda p-2"
           [ngModel]="agrupamento()"
           (ngModelChange)="agrupamento.set($event)"
         >
@@ -90,12 +90,12 @@ function rotuloPeriodo(periodo: string, agrupamento: Agrupamento): string {
           }
         </select>
       </div>
-      <div class="flex flex-col gap-1">
+      <div class="flex min-w-0 flex-col gap-1">
         <label for="rel-medico" class="font-medium">Médico</label>
         <select
           id="rel-medico"
           name="medicoId"
-          class="rounded-campo border border-borda p-2"
+          class="max-w-full rounded-campo border border-borda p-2"
           [ngModel]="medicoId()"
           (ngModelChange)="medicoId.set($event)"
         >
@@ -105,12 +105,12 @@ function rotuloPeriodo(periodo: string, agrupamento: Agrupamento): string {
           }
         </select>
       </div>
-      <div class="flex flex-col gap-1">
+      <div class="flex min-w-0 flex-col gap-1">
         <label for="rel-tipo" class="font-medium">Tipo de atendimento</label>
         <select
           id="rel-tipo"
           name="tipoAtendimentoId"
-          class="rounded-campo border border-borda p-2"
+          class="max-w-full rounded-campo border border-borda p-2"
           [ngModel]="tipoId()"
           (ngModelChange)="tipoId.set($event)"
         >
@@ -138,7 +138,9 @@ function rotuloPeriodo(periodo: string, agrupamento: Agrupamento): string {
           <a class="rounded-campo border border-borda px-3 py-1 underline" [href]="urlExportacao('xlsx')" download>Exportar Excel</a>
         }
       </div>
-      <app-tabela descricao="Faturamento e atendimentos por período" [colunas]="colunas" [linhas]="linhas()" />
+      <div class="overflow-x-auto">
+        <app-tabela descricao="Faturamento e atendimentos por período" [colunas]="colunas" [linhas]="linhas()" />
+      </div>
     }
   `,
 })

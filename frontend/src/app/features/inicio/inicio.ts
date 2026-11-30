@@ -3,13 +3,14 @@ import { RouterLink } from '@angular/router';
 import { AuthStore } from '../../core/auth/auth.store';
 import { Aviso } from '../../shared/ui/aviso';
 import { hojeIso, horaDe } from '../agenda/datas';
+import { IndicadoresControlesBloco } from '../controles/indicadores-controles';
 import { ListaTrabalho } from '../controles/lista-trabalho';
 import { mensagem, Turno, TurnosApi } from '../agenda/turnos.api';
 
-/** Página inicial: o Médico vê os turnos de hoje com acesso ao prontuário; a Recepção, a lista de trabalho de controles; os demais, só o título. */
+/** Página inicial: o Médico vê os turnos de hoje com acesso ao prontuário; a Recepção, a lista de trabalho de controles; o Administrador, os indicadores dos controles. */
 @Component({
   selector: 'app-inicio',
-  imports: [RouterLink, Aviso, ListaTrabalho],
+  imports: [RouterLink, Aviso, IndicadoresControlesBloco, ListaTrabalho],
   template: `
     <h1 class="text-2xl font-semibold">Início</h1>
     @if (medicoId()) {
@@ -42,6 +43,9 @@ import { mensagem, Turno, TurnosApi } from '../agenda/turnos.api';
         }
       </section>
     }
+    @if (ehAdministrador()) {
+      <div class="mt-4"><app-indicadores-controles /></div>
+    }
     @if (ehRecepcao()) {
       <div class="mt-4"><app-lista-trabalho /></div>
     }
@@ -53,6 +57,7 @@ export class Inicio implements OnInit {
 
   protected readonly medicoId = computed(() => this.auth.usuario()?.medicoId ?? null);
   protected readonly ehRecepcao = computed(() => (this.auth.usuario()?.perfis ?? []).includes('Recepcao'));
+  protected readonly ehAdministrador = computed(() => (this.auth.usuario()?.perfis ?? []).includes('Administrador'));
   protected readonly turnos = signal<Turno[]>([]);
   protected readonly carregando = signal(false);
   protected readonly erro = signal<string | null>(null);
