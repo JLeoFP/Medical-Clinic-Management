@@ -24,3 +24,26 @@ test('login do admin semeado, sessão sobrevive à recarga e escrita sem token �
   expect(resposta.status()).toBe(400);
   expect((await resposta.json()).code).toBe('seguranca.antiforgery_invalido');
 });
+
+test('a raiz e as rotas desconhecidas levam ao portal; o pessoal chega ao seu login e, com sessão, a raiz vai ao início', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/portal\/entrar$/);
+  await expect(page.getByRole('link', { name: 'Ainda não tenho conta' })).toBeVisible();
+
+  await page.goto('/rota-que-nao-existe');
+  await expect(page).toHaveURL(/\/portal\/entrar$/);
+
+  await page.getByRole('link', { name: 'Acesso da clínica' }).click();
+  await expect(page).toHaveURL(/\/entrar$/);
+  await expect(page.getByRole('link', { name: 'Ainda não tenho conta' })).toHaveCount(0);
+
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByLabel('Senha').fill(senha);
+  await page.getByRole('button', { name: 'Entrar' }).click();
+  await expect(page).toHaveURL(/\/app\/inicio$/);
+
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/app\/inicio$/);
+});
