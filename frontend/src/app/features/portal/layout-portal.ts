@@ -13,7 +13,10 @@ import { Botao } from '../../shared/ui/botao';
       Ir para o conteúdo
     </a>
     <header class="flex flex-wrap items-center justify-between gap-2 bg-marca-700 px-4 py-3 text-white">
-      <span class="text-lg font-semibold">Clínica · Portal do paciente</span>
+      <p class="leading-tight">
+        <span class="font-titulo text-lg font-bold">Clínica Médica Futura</span>
+        <span class="block text-sm">Portal do paciente</span>
+      </p>
       @if (auth.usuario(); as u) {
         <div class="flex items-center gap-3">
           <span>{{ u.nome }}</span>

@@ -1,5 +1,8 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
+import { Cartao } from '../../shared/ui/cartao';
+import { LinkBotao } from '../../shared/ui/link-botao';
 import { Aviso } from '../../shared/ui/aviso';
 import { Botao } from '../../shared/ui/botao';
 import { DialogoService } from '../../shared/ui/dialogo';
@@ -10,22 +13,17 @@ import { PortalApi, TurnoPortal } from './portal.api';
 /** Meus turnos (`/portal/turnos`, RF-22, RF-23, HU-07, HU-11): próximos e anteriores, com ações só quando permitido. */
 @Component({
   selector: 'app-meus-turnos',
-  imports: [RouterLink, Aviso, Botao],
+  imports: [RouterLink, Aviso, Botao, CabecalhoPagina, Cartao, LinkBotao],
   template: `
     <section aria-labelledby="titulo-turnos">
-      <h1 id="titulo-turnos" class="mb-4 text-2xl font-semibold">Meus turnos</h1>
+      <app-cabecalho-pagina titulo="Meus turnos" idTitulo="titulo-turnos" />
       <app-aviso [mensagem]="erro()" />
       <app-aviso tipo="sucesso" [mensagem]="sucesso()" />
       @if (carregando()) {
         <p role="status">Carregando seus turnos…</p>
       } @else {
         <p class="mb-4">
-          <a
-            routerLink="/portal/turnos/novo"
-            class="inline-block rounded-campo bg-marca-600 px-4 py-2 font-medium text-white"
-          >
-            Marcar um turno
-          </a>
+          <a routerLink="/portal/turnos/novo" appLinkBotao>Marcar um turno</a>
         </p>
         @if (turnos().length === 0) {
           <p>Você ainda não tem turnos. Marque o primeiro quando quiser.</p>
@@ -34,22 +32,21 @@ import { PortalApi, TurnoPortal } from './portal.api';
           <h2 class="mt-4 text-lg font-semibold">Próximos</h2>
           <ul class="mt-2 flex flex-col gap-3">
             @for (t of proximos(); track t.id) {
-              <li class="rounded-campo border border-borda bg-superficie p-3" [attr.data-turno]="t.id">
-                <p class="font-medium">{{ quando(t) }}</p>
-                <p>{{ t.medicoNome }} · {{ t.tipoAtendimentoNome }}</p>
-                @if (t.podeAlterar) {
-                  <div class="mt-2 flex flex-wrap gap-2">
-                    <a
-                      [routerLink]="['/portal/turnos', t.id, 'reprogramar']"
-                      class="rounded-campo border border-borda px-4 py-2"
-                    >
-                      Reprogramar
-                    </a>
-                    <app-botao variante="perigo" (clicar)="cancelar(t)">Cancelar turno</app-botao>
-                  </div>
-                } @else {
-                  <p class="mt-2 text-sm">Para alterar este turno, entre em contato com a clínica.</p>
-                }
+              <li [attr.data-turno]="t.id">
+                <app-cartao>
+                  <p class="font-medium">{{ quando(t) }}</p>
+                  <p>{{ t.medicoNome }} · {{ t.tipoAtendimentoNome }}</p>
+                  @if (t.podeAlterar) {
+                    <div class="mt-2 flex flex-wrap gap-2">
+                      <a [routerLink]="['/portal/turnos', t.id, 'reprogramar']" appLinkBotao="secundario"
+                        >Reprogramar</a
+                      >
+                      <app-botao variante="perigo" (clicar)="cancelar(t)">Cancelar turno</app-botao>
+                    </div>
+                  } @else {
+                    <p class="mt-2 text-sm">Para alterar este turno, entre em contato com a clínica.</p>
+                  }
+                </app-cartao>
               </li>
             }
           </ul>
@@ -58,9 +55,11 @@ import { PortalApi, TurnoPortal } from './portal.api';
           <h2 class="mt-6 text-lg font-semibold">Anteriores</h2>
           <ul class="mt-2 flex flex-col gap-3">
             @for (t of anteriores(); track t.id) {
-              <li class="rounded-campo border border-borda bg-superficie p-3">
-                <p class="font-medium">{{ quando(t) }} · {{ t.status }}</p>
-                <p>{{ t.medicoNome }} · {{ t.tipoAtendimentoNome }}</p>
+              <li>
+                <app-cartao>
+                  <p class="font-medium">{{ quando(t) }} · {{ t.status }}</p>
+                  <p>{{ t.medicoNome }} · {{ t.tipoAtendimentoNome }}</p>
+                </app-cartao>
               </li>
             }
           </ul>

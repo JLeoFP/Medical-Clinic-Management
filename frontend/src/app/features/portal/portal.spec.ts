@@ -6,6 +6,7 @@ import { ErroApi } from '../../core/erros/erro-api';
 import { CadastroPortal } from './cadastro-portal';
 import { CompletarCadastro } from './completar-cadastro';
 import { ConfirmarPortal } from './confirmar-portal';
+import { LayoutPortal } from './layout-portal';
 import { PortalApi } from './portal.api';
 
 type Fixture = ComponentFixture<unknown>;
@@ -27,6 +28,8 @@ async function enviar(f: Fixture): Promise<void> {
   await f.whenStable();
 }
 
+const h1 = (f: Fixture) =>
+  [...(f.nativeElement as HTMLElement).querySelectorAll('h1')].map((h) => h.textContent?.trim());
 const texto = (f: Fixture) => (f.nativeElement as HTMLElement).textContent ?? '';
 
 describe('CadastroPortal', () => {
@@ -38,6 +41,15 @@ describe('CadastroPortal', () => {
       imports: [CadastroPortal],
       providers: [provideRouter([]), { provide: PortalApi, useValue: { criarConta } }],
     });
+  });
+
+  it('tem um único h1 "Criar conta" e o link de apoio tem alvo de 44 px', async () => {
+    const f = TestBed.createComponent(CadastroPortal);
+    await f.whenStable();
+
+    expect(h1(f)).toEqual(['Criar conta']);
+    const link = (f.nativeElement as HTMLElement).querySelector('a[href="/portal/entrar"]')!;
+    expect(link.className).toContain('min-h-11');
   });
 
   it('mostra a mensagem genérica devolvida pela API, sem indicar se o e-mail existia', async () => {
@@ -92,6 +104,14 @@ describe('ConfirmarPortal', () => {
   }
 
   beforeEach(() => confirmarEmail.mockReset());
+
+  it('tem um único h1 "Confirmar e-mail" e o link para entrar tem alvo de 44 px', async () => {
+    confirmarEmail.mockResolvedValue({ cadastroPendente: false });
+    const f = await abrir('u1', 't1');
+
+    expect(h1(f)).toEqual(['Confirmar e-mail']);
+    expect((f.nativeElement as HTMLElement).querySelector('a[href="/portal/entrar"]')!.className).toContain('min-h-11');
+  });
 
   it('vinculado: informa que já pode entrar', async () => {
     confirmarEmail.mockResolvedValue({ cadastroPendente: false });
@@ -156,6 +176,12 @@ describe('CompletarCadastro', () => {
     restaurar.mockReset();
   });
 
+  it('tem um único h1 "Complete seu cadastro"', async () => {
+    const f = await abrir();
+
+    expect(h1(f)).toEqual(['Complete seu cadastro']);
+  });
+
   it('mostra o e-mail da conta só para leitura, sem campo de e-mail', async () => {
     const f = await abrir();
     expect(texto(f)).toContain('bruno@exemplo.com');
@@ -197,5 +223,25 @@ describe('CompletarCadastro', () => {
     await enviar(f);
     expect(completarCadastro).not.toHaveBeenCalled();
     expect(texto(f)).toContain('Informe o nome.');
+  });
+});
+
+describe('LayoutPortal', () => {
+  it('mostra a marca da clínica e "Portal do paciente" no cabeçalho, com o nome e o botão Sair', async () => {
+    TestBed.configureTestingModule({
+      imports: [LayoutPortal],
+      providers: [
+        provideRouter([]),
+        { provide: AuthStore, useValue: { usuario: signal({ nome: 'Ana' }), sair: vi.fn() } },
+      ],
+    });
+    const f = TestBed.createComponent(LayoutPortal);
+    await f.whenStable();
+
+    const cabecalho = (f.nativeElement as HTMLElement).querySelector('header')!;
+    expect(cabecalho.textContent).toContain('Clínica Médica Futura');
+    expect(cabecalho.textContent).toContain('Portal do paciente');
+    expect(cabecalho.textContent).toContain('Ana');
+    expect(cabecalho.textContent).toContain('Sair');
   });
 });
