@@ -46,6 +46,15 @@ public sealed class ControlesRepositorio(ClinicaDbContext db) : IControles
                    p.Telefone, p.Email, p.TelefoneFamiliar, db.TentativasContato.Count(t => t.ControleId == c.Id))).ToListAsync(ct);
 
     /// <inheritdoc />
+    public async Task<IndicadoresControlesDto> IndicadoresAsync(DateOnly hoje, CancellationToken ct) =>
+        await db.Controles.AsNoTracking().GroupBy(_ => 1).Select(g => new IndicadoresControlesDto(
+                g.Count(c => c.Status == StatusControle.NaJanela),
+                g.Count(c => c.Status == StatusControle.Contatado),
+                g.Count(c => c.Status == StatusControle.Agendado),
+                g.Count(c => Trabalhaveis.Contains(c.Status) && c.DataPrevista < hoje)))
+            .FirstOrDefaultAsync(ct) ?? new(0, 0, 0, 0);
+
+    /// <inheritdoc />
     public async Task<(IReadOnlyList<ControleDto> Itens, int Total)> ListarAsync(FiltroControles f, int pagina, int tamanho, CancellationToken ct)
     {
         var consulta = db.Controles.AsNoTracking().Where(c =>
