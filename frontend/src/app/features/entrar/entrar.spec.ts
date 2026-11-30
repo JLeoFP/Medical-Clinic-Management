@@ -68,6 +68,18 @@ describe('Entrar', () => {
     expect(entrar).toHaveBeenCalledWith('a@b.com', 'errada');
     expect(el.textContent).toContain('E-mail ou senha incorretos.');
     expect((el.querySelector('#email') as HTMLInputElement).value).toBe('a@b.com');
+    const aviso = el.querySelector('app-aviso [role="alert"]');
+    expect(aviso?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('mantém os rótulos e mostra a marca da clínica', async () => {
+    const f = TestBed.createComponent(Entrar);
+    await f.whenStable();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Clínica Médica');
+    expect(el.querySelector('label[for="email"]')?.textContent).toContain('E-mail');
+    expect(el.querySelector('label[for="senha"]')?.textContent).toContain('Senha');
+    expect(el.querySelector('button[type="submit"]')?.textContent).toContain('Entrar');
   });
 
   it('login válido navega para o returnUrl', async () => {
