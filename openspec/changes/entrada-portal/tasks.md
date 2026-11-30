@@ -10,4 +10,4 @@
 ## 3. Verificação final
 
 - [x] 3.1 Rodar `npm run format:check`, `ng lint`, `ng build` e a suíte Vitest completa; reconstruir o `web`, esperar `/entrar` responder 200 e rodar os E2E; todos verdes
-- [ ] 3.2 Atualizar o TDD §12.1 (entrada pela raiz) e abrir o PR com `.github/pull_request_template.md`
+- [x] 3.2 Atualizar o TDD §12.1 (entrada pela raiz) e abrir o PR com `.github/pull_request_template.md`
