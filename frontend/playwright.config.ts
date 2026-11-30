@@ -4,6 +4,8 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: './e2e',
   timeout: 60_000,
+  // Os fluxos 1 e 3 deslocam o relógio compartilhado da API de desenvolvimento; em paralelo, um quebraria o outro.
+  workers: 1,
   // A primeira carga do ng serve (vite) é lenta.
   expect: { timeout: 20_000 },
   use: { baseURL: process.env['E2E_BASE_URL'] ?? 'http://localhost:4200', locale: 'pt-BR' },
