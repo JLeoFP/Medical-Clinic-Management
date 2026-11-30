@@ -1,5 +1,6 @@
 using Clinica.Application.Agenda;
 using Clinica.Application.Cadastros;
+using Clinica.Application.Cobrancas;
 using Clinica.Application.Common;
 using Clinica.Application.Pacientes;
 using Clinica.Domain.Agenda;
@@ -114,17 +115,19 @@ public sealed class MarcarTurnoPortalHandler(
 /// <param name="Id">Turno cancelado (vem da rota).</param>
 public sealed record CancelarTurnoPortalCommand(Guid Id) : ICommand<TurnoResumoDto>;
 
-/// <summary>Cancela o turno do paciente; turno alheio responde 404.</summary>
+/// <summary>Cancela o turno do paciente; turno alheio responde 404 e turno pago é recusado (ordem: 404 → situação → antecedência → cobrança).</summary>
 public sealed class CancelarTurnoPortalHandler(
-    IPacientes pacientes, ITurnos turnos, IParametros parametros, IUsuarioAtual atual, RelogioClinica relogio)
+    IPacientes pacientes, ITurnos turnos, ICobrancas cobrancas, IParametros parametros, IUsuarioAtual atual, RelogioClinica relogio)
     : IRequestHandler<CancelarTurnoPortalCommand, TurnoResumoDto>
 {
     /// <inheritdoc />
     public async Task<TurnoResumoDto> Handle(CancelarTurnoPortalCommand r, CancellationToken ct)
     {
         var paciente = await PacienteDaSessao.ObterAsync(pacientes, atual, ct);
+        await turnos.BloquearAsync(r.Id, ct);
         var turno = await PacienteDaSessao.ObterTurnoAsync(turnos, r.Id, paciente.Id, ct);
         turno.ExigirAntecedencia(relogio.AgoraUtc, (await parametros.ObterAsync(ct)).AntecedenciaCancelamentoHoras);
+        await TurnoPago.ExigirSemCobrancaAsync(cobrancas, turno.Id, ct);
         turno.Cancelar(null, relogio.AgoraUtc);
         return TurnoResumoDto.De(turno);
     }

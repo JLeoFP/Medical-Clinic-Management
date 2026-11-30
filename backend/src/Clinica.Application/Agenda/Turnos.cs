@@ -1,4 +1,5 @@
 using Clinica.Application.Cadastros;
+using Clinica.Application.Cobrancas;
 using Clinica.Application.Common;
 using Clinica.Application.Pacientes;
 using Clinica.Domain.Agenda;
@@ -57,6 +58,9 @@ public interface ITurnos
 {
     /// <summary>Obtém o turno rastreado.</summary>
     Task<Turno?> ObterAsync(Guid id, CancellationToken ct);
+
+    /// <summary>Bloqueia a linha do turno até o fim da transação (<c>FOR UPDATE</c>); chame antes de <see cref="ObterAsync"/>.</summary>
+    Task BloquearAsync(Guid id, CancellationToken ct);
 
     /// <summary>Marca o turno para inserção.</summary>
     void Adicionar(Turno turno);
@@ -224,13 +228,19 @@ public sealed class CancelarTurnoValidator : AbstractValidator<CancelarTurnoComm
     public CancelarTurnoValidator() => RuleFor(x => x.Motivo).MaximumLength(Turno.MotivoMaximo);
 }
 
-/// <summary>Cancela e libera o horário (o índice único é parcial).</summary>
-public sealed class CancelarTurnoHandler(ITurnos turnos, RelogioClinica relogio) : IRequestHandler<CancelarTurnoCommand, TurnoResumoDto>
+/// <summary>Cancela e libera o horário (o índice único é parcial); turno pago é recusado (RF-29).</summary>
+public sealed class CancelarTurnoHandler(ITurnos turnos, ICobrancas cobrancas, RelogioClinica relogio) : IRequestHandler<CancelarTurnoCommand, TurnoResumoDto>
 {
     /// <inheritdoc />
     public async Task<TurnoResumoDto> Handle(CancelarTurnoCommand r, CancellationToken ct)
     {
+        await turnos.BloquearAsync(r.Id, ct);
         var turno = await turnos.ObterAsync(r.Id, ct) ?? throw new NaoEncontradoException("Turno não encontrado.");
+        if (turno.Status == StatusTurno.Agendado)
+        {
+            await TurnoPago.ExigirSemCobrancaAsync(cobrancas, turno.Id, ct);
+        }
+
         turno.Cancelar(r.Motivo, relogio.AgoraUtc);
         return TurnoResumoDto.De(turno);
     }
