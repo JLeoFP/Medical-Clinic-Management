@@ -1,7 +1,7 @@
 ## 1. Entrada pela raiz
 
-- [ ] 1.1 Criar `entradaInicial()` em `core/auth/destino.ts` (início do perfil com sessão; `/portal/entrar` sem sessão) e usá-la em `redirectTo` da raiz e do `**` em `app.routes.ts` (D1); testes de unidade: visitante → `/portal/entrar`, interno → `/app/inicio`, paciente → `/portal/inicio`, cadastro pendente → `/portal/completar-cadastro`; verificar com `npx ng test --watch=false`
-- [ ] 1.2 Mostrar "Acesso da clínica" em `Entrar` quando `area() === 'portal'`, com alvo de 44 px (D2); testes: o link existe e aponta a `/entrar` em `/portal/entrar` e não aparece em `/entrar`; verificar com Vitest
+- [x] 1.1 Criar `entradaInicial()` em `core/auth/destino.ts` (início do perfil com sessão; `/portal/entrar` sem sessão) e usá-la em `redirectTo` da raiz e do `**` em `app.routes.ts` (D1); testes de unidade: visitante → `/portal/entrar`, interno → `/app/inicio`, paciente → `/portal/inicio`, cadastro pendente → `/portal/completar-cadastro`; verificar com `npx ng test --watch=false`
+- [x] 1.2 Mostrar "Acesso da clínica" em `Entrar` quando `area() === 'portal'`, com alvo de 44 px (D2); testes: o link existe e aponta a `/entrar` em `/portal/entrar` e não aparece em `/entrar`; verificar com Vitest
 
 ## 2. E2E
 
