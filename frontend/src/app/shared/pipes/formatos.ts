@@ -16,6 +16,11 @@ export function formatarTelefone(valor: string | null | undefined): string {
   return valor ?? '';
 }
 
+const reais = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+/** `180` → `R$ 180,00` (valores negativos com sinal). */
+export const formatarReais = (valor: number): string => reais.format(valor);
+
 /** Idade completa em anos a partir de `YYYY-MM-DD` (RN-12: nunca persistida). */
 export function calcularIdade(nascimento: string | null | undefined, hoje: Date = new Date()): number | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(nascimento ?? '');

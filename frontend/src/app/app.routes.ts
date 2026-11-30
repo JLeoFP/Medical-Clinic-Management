@@ -51,6 +51,18 @@ export const routes: Routes = [
         loadChildren: () => import('./features/controles/controles.routes').then((m) => m.controlesRoutes),
       },
       {
+        path: 'cobrancas',
+        title: 'Cobranças',
+        canMatch: [algumPerfilGuard('Administrador', 'Recepcao')],
+        loadComponent: () => import('./features/cobrancas/cobrancas').then((m) => m.Cobrancas),
+      },
+      {
+        path: 'caixa',
+        title: 'Caixa',
+        canMatch: [algumPerfilGuard('Administrador', 'Recepcao')],
+        loadComponent: () => import('./features/cobrancas/caixa').then((m) => m.Caixa),
+      },
+      {
         path: 'admin',
         canMatch: [administradorGuard],
         loadChildren: () => import('./features/admin/admin.routes').then((m) => m.adminRoutes),

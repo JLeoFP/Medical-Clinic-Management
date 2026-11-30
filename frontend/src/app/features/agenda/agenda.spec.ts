@@ -183,6 +183,28 @@ describe('tela da agenda', () => {
     expect(api.listar).toHaveBeenCalledTimes(2);
   });
 
+  it('turno pago: mostra a orientação do servidor ao recusar o cancelamento', async () => {
+    const confirmar = vi.fn().mockResolvedValue(true);
+    const { f, api, el } = await montar(
+      ['Recepcao'],
+      [turno()],
+      [{ provide: DialogoService, useValue: { confirmar } }],
+    );
+    api.cancelar.mockRejectedValue(
+      new ErroApi(
+        422,
+        'turno.possui_cobranca',
+        'O turno já foi pago. Entre em contato com a clínica para estornar a cobrança antes de cancelar.',
+      ),
+    );
+
+    clicar(el, /^\s*Cancelar/);
+    await f.whenStable();
+    f.detectChanges();
+
+    expect(el.textContent).toContain('O turno já foi pago.');
+  });
+
   it('cancelar não faz nada quando o usuário desiste', async () => {
     const confirmar = vi.fn().mockResolvedValue(false);
     const { f, api, el } = await montar(
