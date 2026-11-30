@@ -129,6 +129,9 @@ public sealed class Cobranca : AggregateRoot, IAuditavel
 
         (Estornada, EstornadaEm, EstornadaPor, JustificativaEstorno) = (true, agora.ToUniversalTime(), usuarioId, justificativa.Trim());
     }
+
+    /// <summary>Vincula a cobrança ao fechamento da data em que foi registrada.</summary>
+    public void VincularAo(FechamentoCaixa fechamento) => FechamentoCaixaId = fechamento.Id;
 }
 
 /// <summary>Totais agregados de uma data local (TDD §8.7).</summary>
@@ -138,7 +141,18 @@ public sealed class Cobranca : AggregateRoot, IAuditavel
 /// <param name="Descontos">Soma dos descontos das cobranças registradas na data.</param>
 /// <param name="Estornos">Soma do valor final das cobranças estornadas na data.</param>
 /// <param name="Quantidade">Cobranças registradas na data.</param>
-public sealed record TotaisCaixa(decimal Dinheiro, decimal Credito, decimal Debito, decimal Descontos, decimal Estornos, int Quantidade);
+public sealed record TotaisCaixa(decimal Dinheiro, decimal Credito, decimal Debito, decimal Descontos, decimal Estornos, int Quantidade)
+{
+    /// <summary>Soma as cobranças registradas na data (inclusive as estornadas depois) e recebe o total estornado na data.</summary>
+    /// <param name="registradas">Cobranças registradas na data.</param>
+    /// <param name="estornos">Soma do valor final das cobranças estornadas na data, de qualquer dia de registro.</param>
+    public static TotaisCaixa De(IReadOnlyCollection<Cobranca> registradas, decimal estornos)
+    {
+        decimal Soma(MeioPagamento m) => registradas.Where(c => c.MeioPagamento == m).Sum(c => c.ValorFinal);
+        return new(Soma(MeioPagamento.Dinheiro), Soma(MeioPagamento.Credito), Soma(MeioPagamento.Debito),
+            registradas.Sum(c => c.Desconto), estornos, registradas.Count);
+    }
+}
 
 /// <summary>Fechamento de caixa de uma data local; imutável, um por data (RF-30).</summary>
 public sealed class FechamentoCaixa : AggregateRoot, IAuditavel

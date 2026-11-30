@@ -73,6 +73,22 @@ public sealed class CobrancaTests
     }
 
     [TestMethod]
+    public void Totais_somam_registradas_por_meio_inclusive_estornadas_e_vinculam()
+    {
+        var dinheiro = new Cobranca(NovoTurno(), MeioPagamento.Dinheiro, 200m, 10m, Guid.NewGuid(), Agora);
+        var debito = new Cobranca(NovoTurno(), MeioPagamento.Debito, 200m, 10m, Guid.NewGuid(), Agora);
+        debito.Estornar("erro", Guid.NewGuid(), Agora);
+
+        var totais = TotaisCaixa.De([dinheiro, debito], estornos: 200m);
+        var f = new FechamentoCaixa(new DateOnly(2026, 11, 18), totais, Guid.NewGuid(), Agora);
+        dinheiro.VincularAo(f);
+
+        totais.ShouldBe(new TotaisCaixa(180m, 0m, 200m, 20m, 200m, 2));
+        f.TotalGeral.ShouldBe(180m);
+        dinheiro.FechamentoCaixaId.ShouldBe(f.Id);
+    }
+
+    [TestMethod]
     public void Fechamento_calcula_o_total_geral_descontando_estornos()
     {
         var f = new FechamentoCaixa(new DateOnly(2026, 11, 18), new TotaisCaixa(180m, 200m, 150m, 20m, 200m, 3), Guid.NewGuid(), Agora);
