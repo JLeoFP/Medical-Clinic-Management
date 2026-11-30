@@ -37,7 +37,7 @@ test('Recepção marca e cancela um turno em tela de tablet, com foco no diálog
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Senha').fill(senha);
   await page.getByRole('button', { name: 'Entrar' }).click();
-  await page.getByRole('link', { name: 'Pacientes' }).waitFor();
+  await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Pacientes' }).waitFor();
 
   // Massa de dados pela API: médico com agenda todos os dias, tipo de atendimento e paciente.
   const usuario = await api<{ id: string }>(page, 'POST', '/api/v1/usuarios', {
@@ -74,7 +74,7 @@ test('Recepção marca e cancela um turno em tela de tablet, com foco no diálog
     numero: '10',
   });
 
-  await page.getByRole('link', { name: 'Agenda' }).click();
+  await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Agenda' }).click();
   await page.getByLabel('Médico').selectOption({ label: `${nomeMedico} — Clínica geral` });
   await page.getByLabel('Data').fill(amanha());
   await expect(page.getByText('Nenhum registro encontrado.')).toBeVisible();

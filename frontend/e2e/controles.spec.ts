@@ -29,7 +29,7 @@ async function entrar(page: Page, email: string, senha: string): Promise<void> {
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Senha').fill(senha);
   await page.getByRole('button', { name: 'Entrar' }).click();
-  await page.getByRole('link', { name: 'Pacientes' }).waitFor();
+  await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Pacientes' }).waitFor();
 }
 
 const iso = (d: Date) =>
@@ -129,7 +129,7 @@ test('Fluxo 1: controle de 6 meses chega à lista da Recepção, é agendado e r
     await expect(item.locator('ol li')).toContainText('Não atendeu');
 
     // Recepção marca o turno pela agenda; o controle sai da lista de trabalho.
-    await page.getByRole('link', { name: 'Agenda' }).click();
+    await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Agenda' }).click();
     await page.getByLabel('Médico').selectOption({ label: `${nomeMedico} — Clínica geral` });
     const dia = new Date(alvo);
     dia.setDate(dia.getDate() + 2);
@@ -147,10 +147,13 @@ test('Fluxo 1: controle de 6 meses chega à lista da Recepção, é agendado e r
     await dialogo.getByRole('button', { name: 'Marcar', exact: true }).click();
     await expect(page.locator('app-aviso').getByText('Turno marcado.')).toBeVisible();
 
-    await page.getByRole('link', { name: 'Controles', exact: true }).click();
+    await page
+      .getByRole('navigation', { name: 'Principal' })
+      .getByRole('link', { name: 'Controles', exact: true })
+      .click();
     await expect(page.getByRole('heading', { name: 'Controles para contatar' })).toBeVisible();
     await expect(page.locator('li[data-controle]', { hasText: nomePaciente })).toHaveCount(0);
-    await page.getByRole('link', { name: 'Todos os controles' }).click();
+    await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Todos os controles' }).click();
     await expect(page.getByRole('row', { name: new RegExp(`${nomePaciente} Teste.*Agendado`) })).toBeVisible();
 
     // Médico registra o atendimento do turno (a SPA só vincula turnos "de hoje" pelo relógio do navegador, então usa a API).
@@ -168,7 +171,7 @@ test('Fluxo 1: controle de 6 meses chega à lista da Recepção, é agendado e r
 
     // Recepção confere o controle realizado e a ficha sem conteúdo clínico.
     await entrar(page, emailRecepcao, senhaInterna);
-    await page.getByRole('link', { name: 'Todos os controles' }).click();
+    await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Todos os controles' }).click();
     await expect(page.getByRole('row', { name: new RegExp(`${nomePaciente} Teste.*Realizado`) })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
   } finally {

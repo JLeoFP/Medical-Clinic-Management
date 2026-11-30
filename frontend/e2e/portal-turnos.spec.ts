@@ -101,7 +101,7 @@ test('Fluxo 2 (turnos): cria conta, marca, vê, reprograma e cancela um turno; t
   await admin.getByLabel('E-mail').fill(emailAdmin);
   await admin.getByLabel('Senha').fill(senhaAdmin);
   await admin.getByRole('button', { name: 'Entrar' }).click();
-  await admin.getByRole('link', { name: 'Pacientes' }).waitFor();
+  await admin.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Pacientes' }).waitFor();
   const usuario = await api<{ id: string }>(admin, 'POST', '/api/v1/usuarios', {
     nome: nomeMedico,
     email: `medico${sufixo}@clinica.local`,

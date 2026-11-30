@@ -28,7 +28,7 @@ async function entrar(page: Page, email: string, senha: string): Promise<void> {
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Senha').fill(senha);
   await page.getByRole('button', { name: 'Entrar' }).click();
-  await page.getByRole('link', { name: 'Pacientes' }).waitFor();
+  await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Pacientes' }).waitFor();
 }
 
 /** Aviso visível na tela (o anúncio oculto do LiveAnnouncer repete o texto, então não serve como alvo). */
@@ -108,7 +108,7 @@ test('Fluxo 3: Recepção cobra em dinheiro e fecha o caixa do dia', async ({ pa
     });
 
     // Cobrança em dinheiro pela tela, com a prévia calculada pela API.
-    await page.getByRole('link', { name: 'Cobranças' }).click();
+    await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Cobranças' }).click();
     await page.getByRole('heading', { name: 'Cobranças', level: 1 }).waitFor();
     await page.getByLabel('Data').fill(data);
     const linha = page.getByRole('row', { name: new RegExp(nomePaciente) });
@@ -124,7 +124,7 @@ test('Fluxo 3: Recepção cobra em dinheiro e fecha o caixa do dia', async ({ pa
     await expect(linha).toContainText('✓ Cobrado R$ 180,00 (Dinheiro)');
 
     // Fechamento do caixa: conferência, confirmação e totais.
-    await page.getByRole('link', { name: 'Caixa', exact: true }).click();
+    await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Caixa', exact: true }).click();
     await page.getByRole('heading', { name: 'Caixa', level: 1 }).waitFor();
     await page.getByLabel('Data').fill(data);
     await expect(page.getByRole('heading', { name: `Cobranças de ${dataBr} (caixa aberto)` })).toBeVisible();
@@ -139,7 +139,7 @@ test('Fluxo 3: Recepção cobra em dinheiro e fecha o caixa do dia', async ({ pa
     await expect(page.getByRole('button', { name: 'Fechar caixa' })).toHaveCount(0);
 
     // Com o caixa do dia fechado, o estorno é recusado com a mensagem do servidor (caixa.fechado).
-    await page.getByRole('link', { name: 'Cobranças' }).click();
+    await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Cobranças' }).click();
     await page.getByRole('heading', { name: 'Cobranças', level: 1 }).waitFor();
     await page.getByLabel('Data').fill(data);
     await page
