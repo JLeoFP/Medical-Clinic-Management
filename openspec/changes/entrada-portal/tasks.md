@@ -5,9 +5,9 @@
 
 ## 2. E2E
 
-- [ ] 2.1 Procurar `goto('/')` e esperas do login interno em `frontend/e2e/` e ajustar; adicionar o cenário "visitante abre `/` e vê `/portal/entrar` com 'Ainda não tenho conta'" e "Acesso da clínica leva a `/entrar`" (D3: `/app/inicio` sem sessão continua em `/entrar`); verificar com `npx playwright test`
+- [x] 2.1 Procurar `goto('/')` e esperas do login interno em `frontend/e2e/` e ajustar; adicionar o cenário "visitante abre `/` e vê `/portal/entrar` com 'Ainda não tenho conta'" e "Acesso da clínica leva a `/entrar`" (D3: `/app/inicio` sem sessão continua em `/entrar`); verificar com `npx playwright test`
 
 ## 3. Verificação final
 
-- [ ] 3.1 Rodar `npm run format:check`, `ng lint`, `ng build` e a suíte Vitest completa; reconstruir o `web`, esperar `/entrar` responder 200 e rodar os E2E; todos verdes
+- [x] 3.1 Rodar `npm run format:check`, `ng lint`, `ng build` e a suíte Vitest completa; reconstruir o `web`, esperar `/entrar` responder 200 e rodar os E2E; todos verdes
 - [ ] 3.2 Atualizar o TDD §12.1 (entrada pela raiz) e abrir o PR com `.github/pull_request_template.md`
