@@ -19,7 +19,7 @@
 ## 4. Exportação (API-44)
 
 - [x] 4.1 Adicionar `ClosedXML` ao `Directory.Packages.props` e à Infrastructure; criar a porta `IExportadorFaturamento` e `ExportadorFaturamento` em `Clinica.Infrastructure/Exportacao` (D4: BOM, `;`, pt-BR, linha "Total"; planilha "Faturamento" com números e datas); verificar com `dotnet build` sem avisos novos
-- [ ] 4.2 Implementar `ExportarFaturamentoQuery` (mesma validação + `formato` csv|xlsx) e `GET /relatorios/faturamento/exportar` devolvendo `Results.File` com nome `faturamento-<de>-<ate>.<ext>`; testes de integração: cenário "Exportação" da HU-09 (CSV mensal filtrado por médico igual ao JSON de API-43, com BOM e `;`), `.xlsx` aberto com ClosedXML com as mesmas linhas e valores numéricos, `formato=pdf` → 400, Recepção → 403
+- [x] 4.2 Implementar `ExportarFaturamentoQuery` (mesma validação + `formato` csv|xlsx) e `GET /relatorios/faturamento/exportar` devolvendo `Results.File` com nome `faturamento-<de>-<ate>.<ext>`; testes de integração: cenário "Exportação" da HU-09 (CSV mensal filtrado por médico igual ao JSON de API-43, com BOM e `;`), `.xlsx` aberto com ClosedXML com as mesmas linhas e valores numéricos, `formato=pdf` → 400, Recepção → 403
 
 ## 5. Frontend
 

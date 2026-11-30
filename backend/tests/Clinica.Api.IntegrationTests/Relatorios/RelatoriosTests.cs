@@ -262,3 +262,88 @@ public sealed class RelatorioValidacaoEAcessoTests
         (await c.ConsultarAsync(consulta, c.Cobranca.Fabrica.NovoNavegador())).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
     }
 }
+
+[TestClass]
+public sealed class ExportacaoFaturamentoTests
+{
+    private static readonly byte[] Bom = [0xEF, 0xBB, 0xBF];
+
+    private static string Ptbr(decimal v) => v.ToString("0.00", System.Globalization.CultureInfo.GetCultureInfo("pt-BR"));
+
+    private static async Task<CenarioRelatorio> ComMovimentoAsync()
+    {
+        var c = await CenarioRelatorio.IniciarAsync();
+        var turnoA = await c.Cobranca.MarcarAsync("08:00");
+        var turnoOutro = await c.Cobranca.Prontuario.MarcarComoAsync(c.MedicoOutro, "08:00");
+        await c.Cobranca.CobrarOkAsync(turnoA, "Debito"); // 200,00
+        await c.Cobranca.CobrarOkAsync(turnoOutro, "Dinheiro"); // 180,00
+        await c.MarcarStatusAsync(turnoA, "Atendido");
+        return c;
+    }
+
+    [TestMethod]
+    public async Task Hu09_exportacao_csv_mensal_filtrada_por_medico_traz_as_mesmas_linhas_do_json()
+    {
+        await using var c = await ComMovimentoAsync();
+        var filtro = $"de=2026-11-01&ate=2026-12-31&agrupamento=mes&medicoId={c.MedicoA}";
+        var json = await c.ConsultarOkAsync(filtro);
+
+        var r = await c.Admin.GetAsync($"/api/v1/relatorios/faturamento/exportar?{filtro}&formato=csv");
+
+        r.StatusCode.ShouldBe(HttpStatusCode.OK);
+        r.Content.Headers.ContentType!.ToString().ShouldBe("text/csv; charset=utf-8");
+        r.Content.Headers.ContentDisposition!.FileName.ShouldBe("faturamento-2026-11-01-2026-12-31.csv");
+        var bytes = await r.Content.ReadAsByteArrayAsync();
+        bytes.Take(3).ShouldBe(Bom);
+        var linhas = System.Text.Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3).Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+        linhas[0].ShouldBe("Período;Cobrado;Estornos;Faturamento;Cobranças;Atendimentos;Pacientes atendidos");
+        var esperadas = CenarioRelatorio.Linhas(json).Select(l =>
+            $"{DateOnly.Parse(l.GetProperty("periodo").GetString()!):dd/MM/yyyy};{Ptbr(CenarioRelatorio.Dec(l, "cobrado"))};{Ptbr(CenarioRelatorio.Dec(l, "estornos"))};"
+            + $"{Ptbr(CenarioRelatorio.Dec(l, "faturamento"))};{l.GetProperty("quantidadeCobrancas").GetInt32()};{l.GetProperty("atendimentos").GetInt32()};{l.GetProperty("pacientesAtendidos").GetInt32()}");
+        linhas[1..^1].ShouldBe(esperadas);
+        linhas[^1].ShouldBe("Total;200,00;0,00;200,00;1;1;1");
+    }
+
+    [TestMethod]
+    public async Task Exportacao_xlsx_tem_as_mesmas_linhas_com_valores_numericos()
+    {
+        await using var c = await ComMovimentoAsync();
+        var filtro = "de=2026-11-17&ate=2026-11-19&agrupamento=dia";
+        var json = await c.ConsultarOkAsync(filtro);
+
+        var r = await c.Admin.GetAsync($"/api/v1/relatorios/faturamento/exportar?{filtro}&formato=xlsx");
+
+        r.StatusCode.ShouldBe(HttpStatusCode.OK);
+        r.Content.Headers.ContentType!.MediaType.ShouldBe("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        r.Content.Headers.ContentDisposition!.FileName.ShouldBe("faturamento-2026-11-17-2026-11-19.xlsx");
+        using var livro = new ClosedXML.Excel.XLWorkbook(await r.Content.ReadAsStreamAsync());
+        var planilha = livro.Worksheet("Faturamento");
+        var linhas = CenarioRelatorio.Linhas(json);
+        for (var i = 0; i < linhas.Length; i++)
+        {
+            planilha.Cell(i + 2, 1).GetDateTime().ShouldBe(DateTime.Parse(linhas[i].GetProperty("periodo").GetString()!, System.Globalization.CultureInfo.InvariantCulture));
+            planilha.Cell(i + 2, 2).GetDouble().ShouldBe((double)CenarioRelatorio.Dec(linhas[i], "cobrado"));
+            planilha.Cell(i + 2, 5).GetDouble().ShouldBe(linhas[i].GetProperty("quantidadeCobrancas").GetInt32());
+        }
+
+        var total = linhas.Length + 2;
+        planilha.Cell(total, 1).GetString().ShouldBe("Total");
+        planilha.Cell(total, 4).GetDouble().ShouldBe(380d);
+        planilha.Cell(total, 6).GetDouble().ShouldBe(0d); // o turno atendido é de 2026-11-23, fora do intervalo
+    }
+
+    [TestMethod]
+    public async Task Formato_invalido_ou_ausente_responde_400_e_so_o_administrador_exporta()
+    {
+        await using var c = await CenarioRelatorio.IniciarAsync();
+        const string filtro = "de=2026-11-01&ate=2026-11-30&agrupamento=mes";
+
+        var pdf = await c.Admin.GetAsync($"/api/v1/relatorios/faturamento/exportar?{filtro}&formato=pdf");
+        (await c.Admin.GetAsync($"/api/v1/relatorios/faturamento/exportar?{filtro}")).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        pdf.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await Navegador.JsonAsync(pdf)).GetProperty("errors").TryGetProperty("formato", out _).ShouldBeTrue();
+        (await c.Cobranca.Recepcao.GetAsync($"/api/v1/relatorios/faturamento/exportar?{filtro}&formato=csv")).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        (await c.Cobranca.Fabrica.NovoNavegador().GetAsync($"/api/v1/relatorios/faturamento/exportar?{filtro}&formato=csv")).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+    }
+}
