@@ -27,14 +27,20 @@ import { ControlesApi, IndicadoresControles } from './controles.api';
             <dt class="text-sm">Agendados</dt>
             <dd class="text-2xl font-semibold">{{ i.agendados }}</dd>
           </div>
-          <div class="rounded-campo border bg-superficie p-3" [class.border-borda]="i.vencidosSemTurno === 0" [class.border-perigo]="i.vencidosSemTurno > 0">
+          <div
+            class="rounded-campo border bg-superficie p-3"
+            [class.border-borda]="i.vencidosSemTurno === 0"
+            [class.border-perigo]="i.vencidosSemTurno > 0"
+          >
             <dt class="inline-flex items-center gap-1 text-sm" [class.text-perigo]="i.vencidosSemTurno > 0">
               @if (i.vencidosSemTurno > 0) {
                 <svg lucideTriangleAlert aria-hidden="true" class="size-4"></svg>
               }
               Vencidos sem turno
             </dt>
-            <dd class="text-2xl font-semibold" [class.text-perigo]="i.vencidosSemTurno > 0">{{ i.vencidosSemTurno }}</dd>
+            <dd class="text-2xl font-semibold" [class.text-perigo]="i.vencidosSemTurno > 0">
+              {{ i.vencidosSemTurno }}
+            </dd>
           </div>
         </dl>
         <p class="mt-2"><a routerLink="/app/controles/todos" class="underline">Ver controles</a></p>
