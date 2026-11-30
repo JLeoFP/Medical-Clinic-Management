@@ -2350,6 +2350,16 @@ Dividida em cinco incrementos (o 1d do plano original foi dividido em 1d-i e 1d-
 - Migrations sempre aditivas (DT-36); nenhuma fase altera decisões do registro (seção 20) sem uma nova DT.
 - Itens v2 (RF-38, RF-39) não entram no roadmap; seus pontos de extensão (DT-40) não exigem implementação.
 
+### 22.9 Redesenho da interface (DT-50)
+Incremento visual sem mudança de API, dados ou regras, em fases com PR próprio.
+
+| Fase | Escopo | Change OpenSpec | Estado |
+|---|---|---|---|
+| 1 | Tokens, fontes locais e componentes `shared/ui` | `redesign-tokens-componentes` | Implementada na branch `feat/redesign-interface` |
+| 2 a 4 | Sidebar e login, início e telas | a propor | Pendente |
+
+Pendências da revisão visual da fase 1, para as fases seguintes: alvos de 44 px nos links do menu e nos botões próprios das telas (migrar para `app-botao`) e `input type=date` fora de `app-campo`.
+
 ## 23. Riscos técnicos e dívida técnica
 
 | Risco / dívida | Probabilidade | Impacto | Mitigação / plano |
