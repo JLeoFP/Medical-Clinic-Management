@@ -23,7 +23,7 @@ test('Recepção cadastra, busca e abre a ficha de um paciente em tela de tablet
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Senha').fill(senha);
   await page.getByRole('button', { name: 'Entrar' }).click();
-  await page.getByRole('link', { name: 'Pacientes' }).click();
+  await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Pacientes' }).click();
   await page.getByRole('link', { name: 'Novo paciente' }).click();
 
   // Envio vazio: o foco vai para o primeiro campo com erro.

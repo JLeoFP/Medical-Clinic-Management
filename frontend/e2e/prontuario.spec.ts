@@ -27,7 +27,7 @@ async function entrar(page: Page, email: string, senha: string): Promise<void> {
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Senha').fill(senha);
   await page.getByRole('button', { name: 'Entrar' }).click();
-  await page.getByRole('link', { name: 'Pacientes' }).waitFor();
+  await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Pacientes' }).waitFor();
 }
 
 test('Médico registra e corrige uma evolução; Recepção não acessa o prontuário', async ({ page }) => {
