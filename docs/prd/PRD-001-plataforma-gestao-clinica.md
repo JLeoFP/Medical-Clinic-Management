@@ -445,10 +445,12 @@ stateDiagram-v2
 3. Confirma o turno; se houver controle *Na janela*/*Contatado* com o mesmo médico, ele é vinculado.
 
 ### 9.3 Atendimento e cobrança
-1. O paciente é atendido; o turno tem um tipo de atendimento.
-2. A recepção registra a cobrança e escolhe o meio de pagamento.
+1. O paciente chega à clínica e passa pela recepção; o turno tem um tipo de atendimento.
+2. Em geral **antes da consulta**, a recepção registra a cobrança e escolhe o meio de pagamento; a cobrança também pode ser registrada depois do atendimento. _Fonte: Clarificação com usuário (2026-11-30)._
 3. O sistema calcula a tarifa e o desconto e grava a cobrança.
-4. No fim do dia, a recepção gera o fechamento de caixa.
+4. O paciente é atendido pelo médico.
+5. Se o atendimento não acontecer depois do pagamento, a recepção estorna a cobrança com justificativa (RN-11) antes de cancelar o turno.
+6. No fim do dia, a recepção gera o fechamento de caixa.
 
 ### 9.4 Criação de conta e recuperação de senha no portal
 1. O paciente cria a conta informando e-mail e senha.
