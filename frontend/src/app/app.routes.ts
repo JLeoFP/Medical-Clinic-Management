@@ -63,6 +63,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/cobrancas/caixa').then((m) => m.Caixa),
       },
       {
+        path: 'relatorios',
+        title: 'Relatórios',
+        canMatch: [administradorGuard],
+        loadComponent: () => import('./features/relatorios/relatorios').then((m) => m.Relatorios),
+      },
+      {
         path: 'admin',
         canMatch: [administradorGuard],
         loadChildren: () => import('./features/admin/admin.routes').then((m) => m.adminRoutes),
