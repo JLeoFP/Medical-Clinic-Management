@@ -1,12 +1,12 @@
 ## 0. Preparação
 
-- [ ] 0.1 Procurar em `frontend/e2e/` os seletores frágeis a `Cartao` com título (`getByRole('region')` e `getByRole('heading')` sem nome) e escopá-los ou nomeá-los antes de migrar; verificar com `npx playwright test --list` sem erros de compilação
+- [x] 0.1 Procurar em `frontend/e2e/` os seletores frágeis a `Cartao` com título (`getByRole('region')` e `getByRole('heading')` sem nome) e escopá-los ou nomeá-los antes de migrar; verificar com `npx playwright test --list` sem erros de compilação
 
 ## 1. Cabeçalho e cartão nas telas de operação
 
-- [ ] 1.1 Agenda (`agenda.ts`): `CabecalhoPagina` e filtros/grade em `Cartao`; teste de `h1` único; verificar com Vitest
-- [ ] 1.2 Cobranças e caixa (`cobrancas.ts`, `caixa.ts`): `CabecalhoPagina`, filtros/tabela em `Cartao` e resumo do fechamento em `Cartao` com `h2`; testes de `h1` único; verificar com Vitest
-- [ ] 1.3 Relatórios (`relatorios.ts`): `CabecalhoPagina`, filtros e resultado em `Cartao`, "Baixar CSV/XLSX" como `LinkBotao` secundário e indisponíveis com `min-h-11`; testes: `href` e `download` preservados, `h1` único; verificar com Vitest
+- [x] 1.1 Agenda (`agenda.ts`): `CabecalhoPagina` e filtros/grade em `Cartao`; teste de `h1` único; verificar com Vitest
+- [x] 1.2 Cobranças e caixa (`cobrancas.ts`, `caixa.ts`): `CabecalhoPagina`, filtros/tabela em `Cartao` e resumo do fechamento em `Cartao` com `h2`; testes de `h1` único; verificar com Vitest
+- [x] 1.3 Relatórios (`relatorios.ts`): `CabecalhoPagina`, filtros e resultado em `Cartao`, "Exportar CSV/Excel" como `LinkBotao` secundário e indisponíveis com `min-h-11`; testes: `href` e `download` preservados, `h1` único; verificar com Vitest
 
 ## 2. Controles
 
