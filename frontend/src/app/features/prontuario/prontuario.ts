@@ -6,6 +6,8 @@ import { ErroApi } from '../../core/erros/erro-api';
 import { errosDeCampo } from '../../core/erros/erros-formulario';
 import { Aviso } from '../../shared/ui/aviso';
 import { Botao } from '../../shared/ui/botao';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
+import { LinkBotao } from '../../shared/ui/link-botao';
 import { Campo } from '../../shared/ui/campo';
 import { focarPrimeiroErro } from '../../shared/ui/foco';
 import { formatarData, hojeIso, horaDe } from '../agenda/datas';
@@ -31,11 +33,11 @@ const opcional = (v: string) => (v.trim() === '' ? null : v.trim());
 /** Prontuário do paciente (`/app/pacientes/:id/prontuario`): história clínica e nova evolução; só o Médico (RF-04 a RF-06). */
 @Component({
   selector: 'app-prontuario',
-  imports: [FormField, FormRoot, RouterLink, Campo, Botao, Aviso, CorrecaoEvolucao],
+  imports: [FormField, FormRoot, RouterLink, Campo, Botao, Aviso, CabecalhoPagina, LinkBotao, CorrecaoEvolucao],
   providers: [ProntuarioStore],
   template: `
-    <a [routerLink]="['/app/pacientes', id()]" class="underline">← Voltar à ficha</a>
-    <h1 class="mt-4 text-2xl font-semibold">Prontuário{{ nome() ? ' de ' + nome() : '' }}</h1>
+    <a appLinkBotao="fantasma" [routerLink]="['/app/pacientes', id()]">← Voltar à ficha</a>
+    <app-cabecalho-pagina [titulo]="'Prontuário' + (nome() ? ' de ' + nome() : '')" />
     <app-aviso [mensagem]="store.erro()" />
 
     <section aria-labelledby="titulo-historia" class="mt-6">

@@ -151,6 +151,19 @@ describe('tela de busca', () => {
     expect(el.textContent).toContain('Novo paciente');
   });
 
+  it('tem um único h1 e "Novo paciente" é link de botão com 44 px no cabeçalho', async () => {
+    const api = { buscar: vi.fn().mockResolvedValue(pagina()) };
+    provedores(['Recepcao'], api);
+    const f = TestBed.createComponent(BuscarPacientes);
+    await f.whenStable();
+    const el = f.nativeElement as HTMLElement;
+
+    expect(el.querySelectorAll('h1').length).toBe(1);
+    const novo = el.querySelector('header a[href="/app/pacientes/novo"]') as HTMLAnchorElement;
+    expect(novo.textContent).toContain('Novo paciente');
+    expect(novo.className).toContain('min-h-11');
+  });
+
   it('estado vazio mostra a mensagem da tabela', async () => {
     const api = { buscar: vi.fn().mockResolvedValue(pagina()) };
     provedores(['Medico'], api);

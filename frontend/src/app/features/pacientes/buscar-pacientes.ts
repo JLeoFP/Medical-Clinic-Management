@@ -5,6 +5,8 @@ import { AuthStore } from '../../core/auth/auth.store';
 import { formatarCpf, formatarTelefone } from '../../shared/pipes/formatos';
 import { Aviso } from '../../shared/ui/aviso';
 import { Botao } from '../../shared/ui/botao';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
+import { LinkBotao } from '../../shared/ui/link-botao';
 import { Paginacao } from '../../shared/ui/paginacao';
 import { Tabela } from '../../shared/ui/tabela';
 import { PacientesStore, validarTermo } from './pacientes.api';
@@ -20,9 +22,13 @@ const COLUNAS = [
 @Component({
   selector: 'app-buscar-pacientes',
   providers: [PacientesStore],
-  imports: [FormsModule, RouterLink, Aviso, Botao, Tabela, Paginacao],
+  imports: [FormsModule, RouterLink, Aviso, Botao, CabecalhoPagina, LinkBotao, Tabela, Paginacao],
   template: `
-    <h1 class="mb-4 text-2xl font-semibold">Pacientes</h1>
+    <app-cabecalho-pagina titulo="Pacientes">
+      @if (podeCadastrar()) {
+        <a acao appLinkBotao routerLink="/app/pacientes/novo">Novo paciente</a>
+      }
+    </app-cabecalho-pagina>
     <form class="mb-2 flex flex-wrap items-end gap-3" (submit)="$event.preventDefault(); buscar()" role="search">
       <div class="flex grow flex-col gap-1">
         <label for="busca" class="font-medium">Buscar por nome, sobrenome ou CPF</label>
@@ -38,13 +44,6 @@ const COLUNAS = [
         />
       </div>
       <app-botao tipo="submit" [carregando]="store.carregando()">Buscar</app-botao>
-      @if (podeCadastrar()) {
-        <a
-          routerLink="/app/pacientes/novo"
-          class="rounded-campo bg-marca-600 px-4 py-2 font-medium text-white hover:bg-marca-700"
-          >Novo paciente</a
-        >
-      }
     </form>
     <p id="busca-ajuda" class="mb-2 text-sm text-texto-suave">
       A busca encontra nomes e sobrenomes que <strong>começam</strong> com o termo, ou CPF (com ou sem máscara).
@@ -55,7 +54,9 @@ const COLUNAS = [
     <app-aviso [mensagem]="store.erro()" />
 
     <ng-template #acoes let-linha>
-      <a [routerLink]="['/app/pacientes', linha['id']]" class="underline">Abrir ficha de {{ linha['nomeCompleto'] }}</a>
+      <a appLinkBotao="fantasma" [routerLink]="['/app/pacientes', linha['id']]"
+        >Abrir ficha de {{ linha['nomeCompleto'] }}</a
+      >
     </ng-template>
     <app-tabela descricao="Pacientes" [colunas]="colunas" [linhas]="linhas()" [acoes]="acoes" />
     <app-paginacao
