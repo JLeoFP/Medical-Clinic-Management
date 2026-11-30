@@ -296,6 +296,181 @@ namespace Clinica.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Clinica.Domain.Cobrancas.Cobranca", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Desconto")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("desconto");
+
+                    b.Property<bool>("Estornada")
+                        .HasColumnType("boolean")
+                        .HasColumnName("estornada");
+
+                    b.Property<DateTimeOffset?>("EstornadaEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("estornada_em");
+
+                    b.Property<Guid?>("EstornadaPor")
+                        .HasColumnType("uuid")
+                        .HasColumnName("estornada_por");
+
+                    b.Property<Guid?>("FechamentoCaixaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("fechamento_caixa_id");
+
+                    b.Property<Guid>("FuncionarioId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("funcionario_id");
+
+                    b.Property<string>("JustificativaEstorno")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("justificativa_estorno");
+
+                    b.Property<Guid>("MedicoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("medico_id");
+
+                    b.Property<string>("MeioPagamento")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("meio_pagamento");
+
+                    b.Property<Guid>("PacienteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("paciente_id");
+
+                    b.Property<decimal>("PercentualDesconto")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("percentual_desconto");
+
+                    b.Property<DateTimeOffset>("RegistradaEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("registrada_em");
+
+                    b.Property<Guid>("TipoAtendimentoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tipo_atendimento_id");
+
+                    b.Property<Guid>("TurnoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("turno_id");
+
+                    b.Property<decimal>("ValorBruto")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("valor_bruto");
+
+                    b.Property<decimal>("ValorFinal")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("valor_final");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EstornadaEm");
+
+                    b.HasIndex("EstornadaPor");
+
+                    b.HasIndex("FechamentoCaixaId");
+
+                    b.HasIndex("FuncionarioId");
+
+                    b.HasIndex("PacienteId");
+
+                    b.HasIndex("RegistradaEm");
+
+                    b.HasIndex("TurnoId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_cobrancas_turno_ativa")
+                        .HasFilter("estornada = false");
+
+                    b.HasIndex("MedicoId", "RegistradaEm");
+
+                    b.HasIndex("TipoAtendimentoId", "RegistradaEm");
+
+                    b.ToTable("cobrancas", "clinica", t =>
+                        {
+                            t.HasCheckConstraint("ck_cobrancas_estorno", "estornada = false or (justificativa_estorno is not null and estornada_em is not null and estornada_por is not null)");
+
+                            t.HasCheckConstraint("ck_cobrancas_meio_pagamento", "meio_pagamento in ('Credito','Debito','Dinheiro')");
+
+                            t.HasCheckConstraint("ck_cobrancas_valor_bruto", "valor_bruto >= 0");
+
+                            t.HasCheckConstraint("ck_cobrancas_valor_final", "valor_final = valor_bruto - desconto");
+                        });
+                });
+
+            modelBuilder.Entity("Clinica.Domain.Cobrancas.FechamentoCaixa", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateOnly>("Data")
+                        .HasColumnType("date")
+                        .HasColumnName("data");
+
+                    b.Property<DateTimeOffset>("FechadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fechado_em");
+
+                    b.Property<Guid>("FuncionarioId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("funcionario_id");
+
+                    b.Property<int>("QuantidadeCobrancas")
+                        .HasColumnType("integer")
+                        .HasColumnName("quantidade_cobrancas");
+
+                    b.Property<decimal>("TotalCredito")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("total_credito");
+
+                    b.Property<decimal>("TotalDebito")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("total_debito");
+
+                    b.Property<decimal>("TotalDescontos")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("total_descontos");
+
+                    b.Property<decimal>("TotalDinheiro")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("total_dinheiro");
+
+                    b.Property<decimal>("TotalEstornos")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("total_estornos");
+
+                    b.Property<decimal>("TotalGeral")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("total_geral");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Data")
+                        .IsUnique()
+                        .HasDatabaseName("ux_fechamentos_caixa_data");
+
+                    b.HasIndex("FuncionarioId");
+
+                    b.ToTable("fechamentos_caixa", "clinica");
+                });
+
             modelBuilder.Entity("Clinica.Domain.Configuracao.Parametro", b =>
                 {
                     b.Property<string>("Chave")
@@ -1005,6 +1180,58 @@ namespace Clinica.Infrastructure.Persistence.Migrations
                     b.HasOne("Clinica.Infrastructure.Identity.Usuario", null)
                         .WithOne()
                         .HasForeignKey("Clinica.Domain.Cadastros.Medico", "UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Clinica.Domain.Cobrancas.Cobranca", b =>
+                {
+                    b.HasOne("Clinica.Infrastructure.Identity.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("EstornadaPor")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Clinica.Domain.Cobrancas.FechamentoCaixa", null)
+                        .WithMany()
+                        .HasForeignKey("FechamentoCaixaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Clinica.Infrastructure.Identity.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("FuncionarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Clinica.Domain.Cadastros.Medico", null)
+                        .WithMany()
+                        .HasForeignKey("MedicoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Clinica.Domain.Pacientes.Paciente", null)
+                        .WithMany()
+                        .HasForeignKey("PacienteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Clinica.Domain.Cadastros.TipoAtendimento", null)
+                        .WithMany()
+                        .HasForeignKey("TipoAtendimentoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Clinica.Domain.Agenda.Turno", null)
+                        .WithMany()
+                        .HasForeignKey("TurnoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Clinica.Domain.Cobrancas.FechamentoCaixa", b =>
+                {
+                    b.HasOne("Clinica.Infrastructure.Identity.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("FuncionarioId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

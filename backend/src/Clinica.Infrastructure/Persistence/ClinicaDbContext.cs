@@ -3,6 +3,7 @@ using System.Text;
 using Clinica.Domain.Agenda;
 using Clinica.Domain.Auditoria;
 using Clinica.Domain.Cadastros;
+using Clinica.Domain.Cobrancas;
 using Clinica.Domain.Configuracao;
 using Clinica.Domain.Controles;
 using Clinica.Domain.Pacientes;
@@ -53,6 +54,12 @@ public sealed class ClinicaDbContext(DbContextOptions<ClinicaDbContext> opcoes)
 
     /// <summary>Tentativas de contato.</summary>
     public DbSet<TentativaContato> TentativasContato => Set<TentativaContato>();
+
+    /// <summary>Cobranças.</summary>
+    public DbSet<Cobranca> Cobrancas => Set<Cobranca>();
+
+    /// <summary>Fechamentos de caixa.</summary>
+    public DbSet<FechamentoCaixa> FechamentosCaixa => Set<FechamentoCaixa>();
 
     /// <summary>Trilha de auditoria.</summary>
     public DbSet<RegistroAuditoria> Auditoria => Set<RegistroAuditoria>();
@@ -265,6 +272,58 @@ public sealed class ClinicaDbContext(DbContextOptions<ClinicaDbContext> opcoes)
             e.HasOne<ControleFuturo>().WithMany().HasForeignKey(x => x.ControleId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<Usuario>().WithMany().HasForeignKey(x => x.FuncionarioId).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(x => new { x.ControleId, x.RealizadaEm });
+        });
+
+        b.Entity<FechamentoCaixa>(e =>
+        {
+            e.ToTable("fechamentos_caixa");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            foreach (var total in new[]
+                {
+                    nameof(FechamentoCaixa.TotalDinheiro), nameof(FechamentoCaixa.TotalCredito), nameof(FechamentoCaixa.TotalDebito),
+                    nameof(FechamentoCaixa.TotalDescontos), nameof(FechamentoCaixa.TotalEstornos), nameof(FechamentoCaixa.TotalGeral),
+                })
+            {
+                e.Property<decimal>(total).HasPrecision(12, 2);
+            }
+
+            e.Ignore(x => x.EventosDeDominio);
+            e.HasOne<Usuario>().WithMany().HasForeignKey(x => x.FuncionarioId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => x.Data).IsUnique().HasDatabaseName("ux_fechamentos_caixa_data");
+        });
+
+        b.Entity<Cobranca>(e =>
+        {
+            e.ToTable("cobrancas", t =>
+            {
+                t.HasCheckConstraint("ck_cobrancas_meio_pagamento", "meio_pagamento in ('Credito','Debito','Dinheiro')");
+                t.HasCheckConstraint("ck_cobrancas_valor_bruto", "valor_bruto >= 0");
+                t.HasCheckConstraint("ck_cobrancas_valor_final", "valor_final = valor_bruto - desconto");
+                t.HasCheckConstraint("ck_cobrancas_estorno", "estornada = false or (justificativa_estorno is not null and estornada_em is not null and estornada_por is not null)");
+            });
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.MeioPagamento).HasConversion<string>().HasMaxLength(10);
+            e.Property(x => x.ValorBruto).HasPrecision(10, 2);
+            e.Property(x => x.PercentualDesconto).HasPrecision(5, 2);
+            e.Property(x => x.Desconto).HasPrecision(10, 2);
+            e.Property(x => x.ValorFinal).HasPrecision(10, 2);
+            e.Property(x => x.JustificativaEstorno).HasMaxLength(Cobranca.JustificativaMaxima);
+            e.Ignore(x => x.EventosDeDominio);
+            e.HasOne<Turno>().WithMany().HasForeignKey(x => x.TurnoId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Paciente>().WithMany().HasForeignKey(x => x.PacienteId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Medico>().WithMany().HasForeignKey(x => x.MedicoId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<TipoAtendimento>().WithMany().HasForeignKey(x => x.TipoAtendimentoId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Usuario>().WithMany().HasForeignKey(x => x.FuncionarioId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Usuario>().WithMany().HasForeignKey(x => x.EstornadaPor).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<FechamentoCaixa>().WithMany().HasForeignKey(x => x.FechamentoCaixaId).OnDelete(DeleteBehavior.Restrict);
+            // Uma cobrança ativa por turno; estornadas não contam (RF-28, D5).
+            e.HasIndex(x => x.TurnoId).IsUnique().HasDatabaseName("ux_cobrancas_turno_ativa").HasFilter("estornada = false");
+            e.HasIndex(x => x.RegistradaEm);
+            e.HasIndex(x => x.EstornadaEm);
+            e.HasIndex(x => new { x.MedicoId, x.RegistradaEm });
+            e.HasIndex(x => new { x.TipoAtendimentoId, x.RegistradaEm });
         });
 
         b.Entity<RegistroAuditoria>(e =>

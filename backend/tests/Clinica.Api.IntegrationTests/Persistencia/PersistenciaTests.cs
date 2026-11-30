@@ -59,6 +59,43 @@ public sealed class PersistenciaTests
     }
 
     [TestMethod]
+    public async Task Cobrancas_tem_checks_indices_unicos_e_papel_sem_delete()
+    {
+        var banco = await Ambiente.NovoBancoAsync();
+        var dono = Ambiente.ConexaoDono(banco);
+        (await EscalarAsync<long>(dono,
+            "select count(*) from pg_indexes where schemaname='clinica' and indexname='ux_cobrancas_turno_ativa' " +
+            "and indexdef like 'CREATE UNIQUE INDEX%' and indexdef like '%WHERE (estornada = false)%'")).ShouldBe(1);
+        (await EscalarAsync<long>(dono,
+            "select count(*) from pg_indexes where schemaname='clinica' and indexname='ux_fechamentos_caixa_data' and indexdef like 'CREATE UNIQUE INDEX%'")).ShouldBe(1);
+
+        await using var c = new NpgsqlConnection(Ambiente.ConexaoApp(banco));
+        await c.OpenAsync();
+        // O CHECK é avaliado antes das FKs, então ids inexistentes bastam para provar cada restrição.
+        const string Insert = "insert into clinica.cobrancas (id, turno_id, paciente_id, medico_id, tipo_atendimento_id, meio_pagamento, valor_bruto, " +
+            "percentual_desconto, desconto, valor_final, registrada_em, funcionario_id, estornada) values (gen_random_uuid(), gen_random_uuid(), " +
+            "gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), {0}, now(), gen_random_uuid(), {1})";
+        foreach (var (valores, estornada, restricao) in new[]
+        {
+            ("'Pix', 100, 0, 0, 100", "false", "ck_cobrancas_meio_pagamento"),
+            ("'Dinheiro', 100, 10, 10, 95", "false", "ck_cobrancas_valor_final"),
+            ("'Debito', -1, 0, 0, -1", "false", "ck_cobrancas_valor_bruto"),
+            ("'Debito', 100, 0, 0, 100", "true", "ck_cobrancas_estorno"),
+        })
+        {
+            await using var cmd = new NpgsqlCommand(string.Format(System.Globalization.CultureInfo.InvariantCulture, Insert, valores, estornada), c);
+            var ex = await Should.ThrowAsync<PostgresException>(() => cmd.ExecuteNonQueryAsync());
+            (ex.SqlState, ex.ConstraintName).ShouldBe(("23514", restricao));
+        }
+
+        foreach (var sql in new[] { "delete from clinica.cobrancas", "delete from clinica.fechamentos_caixa" })
+        {
+            await using var cmd = new NpgsqlCommand(sql, c);
+            (await Should.ThrowAsync<PostgresException>(() => cmd.ExecuteNonQueryAsync())).SqlState.ShouldBe("42501");
+        }
+    }
+
+    [TestMethod]
     public async Task Api_sobe_contra_esquema_migrado_sem_alterar_o_esquema()
     {
         var banco = await Ambiente.NovoBancoAsync();
