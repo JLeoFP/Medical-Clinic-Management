@@ -1,25 +1,78 @@
 @import 'tailwindcss';
 
-/* Tokens do design (DT-46). Contraste AA: texto principal sobre fundo >= 4.5:1. */
+/* Fontes locais (DT-50, RNF-01): só o subconjunto latino, servido da própria origem. */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2-variations');
+}
+
+@font-face {
+  font-family: 'Manrope Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2') format('woff2-variations');
+}
+
+/* Tokens do design (DT-46, DT-50). Contraste AA verificado em `shared/ui/paleta.spec.ts`. */
 @theme {
-  --color-marca-50: #eff6ff;
-  --color-marca-600: #1d4ed8;
-  --color-marca-700: #1e40af;
+  --color-fundo: #f6f9fb;
   --color-superficie: #ffffff;
-  --color-fundo: #f1f5f9;
-  --color-texto: #0f172a;
-  --color-texto-suave: #475569;
-  --color-borda: #cbd5e1;
-  --color-perigo: #b91c1c;
-  --color-sucesso: #15803d;
-  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --color-texto: #10222e;
+  --color-texto-suave: #4a5d69;
+  --color-borda: #cbd8de;
+  --color-borda-campo: #7a8f99;
+  --color-menu: #12303c;
+  --color-menu-texto: #e6f0f3;
+  --color-menu-suave: #a9bfc8;
+  --color-marca-50: #e8f4f6;
+  --color-marca-300: #5cc2d1;
+  --color-marca-600: #0e6b7a;
+  --color-marca-700: #0a5461;
+  --color-perigo: #b42318;
+  --color-perigo-fundo: #fdecea;
+  --color-sucesso: #166534;
+  --color-sucesso-fundo: #e6f4ea;
+  --color-aviso: #7a4f00;
+  --color-aviso-fundo: #fff4d6;
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-titulo: 'Manrope Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --radius-campo: 0.5rem;
+  --radius-cartao: 1rem;
+  --radius-botao: 0.75rem;
+  --shadow-cartao: 0 1px 2px rgb(16 34 46 / 0.06), 0 4px 12px rgb(16 34 46 / 0.06);
 }
 
 html {
   background-color: var(--color-fundo);
   color: var(--color-texto);
   font-family: var(--font-sans);
+  font-size: 16px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-titulo);
+}
+
+td,
+th {
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Borda de campos com contraste >= 3:1 (RNF-09). Fica fora das camadas de propósito: CSS sem camada
+ * vence as utilidades do Tailwind (`border-borda`), então os templates não precisam mudar.
+ */
+input:not([type='checkbox'], [type='radio']),
+select,
+textarea {
+  border-color: var(--color-borda-campo);
+  min-height: 2.75rem;
 }
 
 /* Foco sempre visível para navegação por teclado (RNF-09). */
