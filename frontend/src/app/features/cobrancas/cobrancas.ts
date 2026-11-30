@@ -62,7 +62,7 @@ interface Linha extends Record<string, unknown> {
     <app-tabela [descricao]="'Turnos de ' + dataTexto()" [colunas]="colunas" [linhas]="linhas()" [acoes]="acoes" />
 
     @if (estornadas().length > 0) {
-      <h2 class="mt-6 mb-2 text-lg font-semibold">Estornos de cobranças registradas em {{ dataTexto() }}</h2>
+      <h2 class="mt-6 mb-2 text-lg font-semibold">Cobranças estornadas dos turnos de {{ dataTexto() }}</h2>
       <ul class="flex flex-col gap-1">
         @for (c of estornadas(); track c.id) {
           <li>
@@ -100,8 +100,10 @@ export class Cobrancas implements OnInit {
   protected readonly linhas = computed<Linha[]>(() =>
     this.turnos().map((t) => {
       const ativa = this.cobrancas().find((c) => c.turnoId === t.id && !c.estornada) ?? null;
+      const diaPagamento = ativa?.registradaEm.slice(0, 10);
+      const antecipado = diaPagamento && diaPagamento !== this.data() ? `, pago em ${formatarData(diaPagamento)}` : '';
       const situacao = ativa
-        ? `✓ Cobrado ${formatarReais(ativa.valorFinal)} (${rotuloMeio(ativa.meioPagamento)})`
+        ? `✓ Cobrado ${formatarReais(ativa.valorFinal)} (${rotuloMeio(ativa.meioPagamento)}${antecipado})`
         : t.status === 'Cancelado'
           ? '✕ Turno cancelado'
           : 'Não cobrado';
@@ -129,12 +131,12 @@ export class Cobrancas implements OnInit {
     await this.carregar();
   }
 
-  // shortcut: a API-50 traz as cobranças registradas na data; um turno pago num dia anterior aparece como "Não cobrado" e a API recusa com 409. Subir para consulta por turno se o pagamento antecipado for comum.
   private async carregar(): Promise<void> {
     this.erro.set(null);
     const data = this.data();
     try {
-      const [turnos, cobrancas] = await Promise.all([this.api.turnosDoDia(data), this.api.doDia(data)]);
+      // Cobranças dos turnos da data, mesmo as pagas antecipadamente em outro dia (que seguem no caixa do dia do pagamento).
+      const [turnos, cobrancas] = await Promise.all([this.api.turnosDoDia(data), this.api.dosTurnos(data)]);
       // Descarta a resposta de uma data que o usuário já trocou (a carga anterior pode chegar depois da nova).
       if (data !== this.data()) return;
       this.turnos.set(turnos);

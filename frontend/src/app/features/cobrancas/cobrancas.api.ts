@@ -63,8 +63,14 @@ export class CobrancasApi {
     return firstValueFrom(this.http.get<Turno[]>('/api/v1/turnos', { params: { data } }));
   }
 
+  /** Cobranças registradas na data (conferência do caixa). */
   doDia(data: string): Promise<Cobranca[]> {
     return firstValueFrom(this.http.get<Cobranca[]>('/api/v1/cobrancas', { params: { data } }));
+  }
+
+  /** Cobranças dos turnos da data, mesmo as pagas antecipadamente em outro dia. */
+  dosTurnos(turnosDaData: string): Promise<Cobranca[]> {
+    return firstValueFrom(this.http.get<Cobranca[]>('/api/v1/cobrancas', { params: { turnosDaData } }));
   }
 
   previa(turnoId: string, meioPagamento: MeioPagamento): Promise<ValoresCobranca> {
