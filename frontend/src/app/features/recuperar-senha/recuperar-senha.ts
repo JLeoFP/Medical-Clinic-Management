@@ -5,15 +5,15 @@ import { ErroApi } from '../../core/erros/erro-api';
 import { Aviso } from '../../shared/ui/aviso';
 import { Botao } from '../../shared/ui/botao';
 import { Campo } from '../../shared/ui/campo';
+import { CartaoAutenticacao } from '../../shared/ui/cartao-autenticacao';
 import { RecuperacaoApi } from './recuperacao.api';
 
 /** Pedido do link de redefinição (`/recuperar-senha`, RF-24): a confirmação é a mesma para qualquer e-mail (RN-13). */
 @Component({
   selector: 'app-recuperar-senha',
-  imports: [FormField, FormRoot, RouterLink, Campo, Botao, Aviso],
+  imports: [FormField, FormRoot, RouterLink, Campo, Botao, Aviso, CartaoAutenticacao],
   template: `
-    <main class="mx-auto mt-8 max-w-sm rounded-campo bg-superficie p-6 shadow sm:mt-16">
-      <h1 class="mb-4 text-2xl font-semibold">Recuperar senha</h1>
+    <app-cartao-autenticacao titulo="Recuperar senha">
       @if (enviado(); as mensagem) {
         <app-aviso tipo="sucesso" [mensagem]="mensagem" />
       } @else {
@@ -33,11 +33,15 @@ import { RecuperacaoApi } from './recuperacao.api';
           <app-botao tipo="submit" [carregando]="formulario().submitting()">Enviar link</app-botao>
         </form>
       }
-      <p class="mt-4 flex flex-col gap-2 text-sm">
-        <a routerLink="/entrar" class="underline">Voltar para entrar</a>
-        <a routerLink="/portal/entrar" class="underline">Portal do paciente</a>
+      <p class="mt-4 flex flex-col text-sm">
+        <a routerLink="/entrar" class="inline-flex min-h-11 items-center text-marca-700 underline"
+          >Voltar para entrar</a
+        >
+        <a routerLink="/portal/entrar" class="inline-flex min-h-11 items-center text-marca-700 underline"
+          >Portal do paciente</a
+        >
       </p>
-    </main>
+    </app-cartao-autenticacao>
   `,
 })
 export class RecuperarSenha {
