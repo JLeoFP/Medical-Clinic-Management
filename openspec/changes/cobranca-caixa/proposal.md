@@ -28,7 +28,7 @@ Fora desta change: relatórios, exportação CSV/XLSX, indicadores de controles 
 ## Impact
 
 - Backend: domínio `Clinica.Domain/Cobranca` (`Cobranca`, `MeioPagamento`, `CalculadoraCobranca`, `FechamentoCaixa`); comandos/queries em `Clinica.Application/Cobranca`; `CobrancasEndpoints` e `CaixaEndpoints` com a policy `AdministradorOuRecepcao` existente; checagem de cobrança ativa nos handlers de cancelamento (API-32, API-36). Migration com `cobrancas` e `fechamentos_caixa` (TDD §9.2).
-- Frontend: `features/cobrancas` e `features/caixa`, itens em `NAVEGACAO`; reuso de `TurnosApi`, `Tabela`, `DialogoService` e `CurrencyPipe` com o locale pt-BR já configurado; E2E `cobranca-caixa.spec.ts` usando `/dev/relogio`.
+- Frontend: `features/cobrancas` (telas de cobranças e de caixa), itens em `NAVEGACAO`; reuso de `Tabela`, `DialogoService`, `datas.ts` e do tipo `Turno` da agenda, mais `formatarReais` em `shared/pipes`; E2E `cobranca-caixa.spec.ts` usando `/dev/relogio`.
 - Dependências novas: nenhuma (ClosedXML entra só na 3b).
 - Rastreabilidade: RF-25 a RF-30, RN-04, RN-05, RN-06, RN-10, RN-11, HU-08, HU-09 (fechamento), HU-10 (tarifa); CMP-06, CMP-07, CMP-08; API-32, API-36, API-38 a API-42, API-50 (nova); DT-14, DT-15, DT-26; TDD §8.6, §8.7, §9.2, §22.5.
 - Documentos: o TDD já registra a divisão 3a/3b, API-50 e as regras novas (commit `docs(tdd)` desta branch); ao fim, recebe os novos códigos de erro em §10.4, os contratos de API-40 a API-42 e API-50 e a matriz §21 com os testes reais.

@@ -57,23 +57,23 @@ No portal, a ordem das verificações é: turno do paciente (404) → situação
 Para a data `d`: `[RelogioClinica.ParaUtc(d 00:00), RelogioClinica.ParaUtc(d+1 00:00))`. As consultas de API-50 e do fechamento filtram `registrada_em` (e `estornada_em` para os estornos) por esse intervalo, aproveitando o índice `(registrada_em)`. *Alternativa descartada:* `AT TIME ZONE` na coluna, que impede o uso do índice; fica para os relatórios agregados da 3b.
 
 ### D7. Agregação do fechamento
-Uma consulta agrupada por `meio_pagamento` sobre as cobranças registradas no intervalo (soma de `valor_final`, de `desconto` e contagem) e outra para a soma de `valor_final` das estornadas no intervalo; `total_geral = dinheiro + crédito + débito − estornos` (pode ser negativo num dia só de estornos). O vínculo usa `ExecuteUpdateAsync` em `fechamento_caixa_id` das cobranças registradas no intervalo, na mesma transação. Volume diário é pequeno (dezenas de linhas).
+As cobranças registradas no intervalo são carregadas rastreadas e somadas no domínio (`TotaisCaixa.De`, por meio, descontos e contagem); uma consulta soma o `valor_final` das estornadas no intervalo; `total_geral = dinheiro + crédito + débito − estornos` (pode ser negativo num dia só de estornos). O vínculo é `Cobranca.VincularAo(fechamento)` nas entidades rastreadas: o EF grava o fechamento antes das atualizações que o referenciam e a auditoria registra cada vínculo. Volume diário é pequeno (dezenas de linhas). *Alternativa descartada na implementação:* `ExecuteUpdateAsync`, que roda antes do `SaveChanges` e violaria a FK para o fechamento ainda não inserido.
 
 ### D8. Contratos da API
 - API-38 `GET /cobrancas/previa?turnoId=&meioPagamento=` → `200 { valorBruto, percentualDesconto, desconto, valorFinal }`.
 - API-39 `POST /cobrancas { turnoId, meioPagamento }` → `201 { id, valorBruto, percentualDesconto, desconto, valorFinal, registradaEm }` (TDD §10.3).
 - API-50 `GET /cobrancas?data=` → `200 [ { id, turnoId, pacienteNome, medicoNome, tipoAtendimentoNome, meioPagamento, valorBruto, desconto, valorFinal, registradaEm, funcionarioNome, estornada, estornadaEm, estornadaPorNome, justificativaEstorno } ]`; `data` obrigatória.
-- API-40 `POST /cobrancas/{id}/estornar { justificativa }` → `200` com a cobrança no formato de API-50.
+- API-40 `POST /cobrancas/{id}/estornar { justificativa }` → `200 { id, estornada, estornadaEm, justificativaEstorno }`; a SPA recarrega API-50 para ver os nomes. `meioPagamento` chega como texto e é validado (400 no campo), como `canal` nos controles.
 - API-41 `POST /caixa/fechamentos { data }` → `201 { data, totalDinheiro, totalCredito, totalDebito, totalDescontos, totalEstornos, totalGeral, quantidadeCobrancas, funcionarioNome, fechadoEm }`; API-42 `GET /caixa/fechamentos/{data}` → `200` no mesmo formato ou 404 `http.404`.
 - Horários devolvidos no fuso da clínica (`RelogioClinica.ParaLocal`), como nos turnos. Todos com `AdministradorOuRecepcao`.
 - Códigos novos: `cobranca.turno_ja_cobrado` (409), `cobranca.turno_cancelado` (422), `cobranca.ja_estornada` (422), `caixa.fechado` (422), `caixa.ja_fechado` (409), `caixa.data_futura` (422), `turno.possui_cobranca` (422).
 
 ### D9. Organização do backend
-`Clinica.Application/Cobrancas/Cobrancas.cs` (comandos, queries, DTOs, `ICobrancas`) e `Caixa.cs` (`ICaixa`), no padrão de `Agenda/Turnos.cs`; repositórios em `Clinica.Infrastructure/Cadastros` como os demais; configurações EF e migration `Cobrancas`. Endpoints `CobrancasEndpoints` e `CaixaEndpoints` registrados como `MapTurnos`.
+`Clinica.Application/Cobrancas/Cobrancas.cs` (comandos, queries, DTOs, `ICobrancas`) e `Caixa.cs` (`ICaixa`), no padrão de `Agenda/Turnos.cs`; repositórios em `Clinica.Infrastructure/Cadastros` como os demais; configurações EF e migration `Cobrancas`. Endpoints de cobranças e caixa num único `CobrancasEndpoints.MapCobrancas`, registrado como `MapTurnos`. A migration também revoga `DELETE`/`TRUNCATE` de `cobrancas` e `fechamentos_caixa` para o papel `clinica_app` (RN-11).
 
 ### D10. SPA
-- `features/cobrancas`: `CobrancasApi` (previa, registrar, doDia, estornar) e página `/app/cobrancas` que cruza `TurnosApi` (turnos da data) com API-50 por `turnoId`; diálogo de cobrança (meio → prévia → confirmar) e diálogo de estorno (justificativa obrigatória) com `DialogoService`; valores com `CurrencyPipe` (`BRL`, locale pt-BR).
-- `features/caixa`: `CaixaApi` (fechar, obter) e página `/app/caixa`: tenta API-42; com 404 mostra API-50 da data e o botão "Fechar caixa" (só para hoje ou datas anteriores) com confirmação.
+- `features/cobrancas`: `CobrancasApi` (previa, registrar, doDia, estornar) e página `/app/cobrancas` que cruza `TurnosApi` (turnos da data) com API-50 por `turnoId`; diálogo de cobrança (meio → prévia → confirmar) e diálogo de estorno (justificativa obrigatória) com `DialogoService`; valores com `formatarReais` (`Intl.NumberFormat` pt-BR/BRL em `shared/pipes/formatos.ts`), que funciona também nas linhas montadas em TypeScript.
+- Página `/app/caixa` em `features/cobrancas`, com o mesmo `CobrancasApi` (fechar, obter; 404 vira `null`): tenta API-42; com 404 mostra API-50 da data e o botão "Fechar caixa" (só para hoje ou datas anteriores) com confirmação.
 - Rotas lazy com `algumPerfilGuard('Administrador', 'Recepcao')` e dois itens em `NAVEGACAO`.
 
 ### D11. E2E fluxo 3
