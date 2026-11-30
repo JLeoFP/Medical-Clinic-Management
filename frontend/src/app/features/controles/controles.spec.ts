@@ -364,7 +364,9 @@ describe('início por perfil', () => {
     );
     expect(cartoes).toEqual(['Na janela 3', 'Contatados 2', 'Agendados 4', 'Vencidos sem turno 2']);
     expect(e.querySelector('dl svg')).not.toBeNull(); // vencidos: ícone além da cor
-    expect((e.querySelector('a[href="/app/controles/todos"]') as HTMLAnchorElement).textContent).toContain('Ver controles');
+    expect((e.querySelector('a[href="/app/controles/todos"]') as HTMLAnchorElement).textContent).toContain(
+      'Ver controles',
+    );
     expect(a.controles.listaTrabalho).not.toHaveBeenCalled();
   });
 

@@ -131,11 +131,19 @@ function rotuloPeriodo(periodo: string, agrupamento: Agrupamento): string {
       <div class="mb-3 flex flex-wrap items-center gap-3">
         <h2 class="text-lg font-semibold">{{ textoIntervalo() }}</h2>
         @if (problema()) {
-          <span aria-disabled="true" class="rounded-campo border border-borda px-3 py-1 text-texto-suave">Exportar CSV</span>
-          <span aria-disabled="true" class="rounded-campo border border-borda px-3 py-1 text-texto-suave">Exportar Excel</span>
+          <span aria-disabled="true" class="rounded-campo border border-borda px-3 py-1 text-texto-suave"
+            >Exportar CSV</span
+          >
+          <span aria-disabled="true" class="rounded-campo border border-borda px-3 py-1 text-texto-suave"
+            >Exportar Excel</span
+          >
         } @else {
-          <a class="rounded-campo border border-borda px-3 py-1 underline" [href]="urlExportacao('csv')" download>Exportar CSV</a>
-          <a class="rounded-campo border border-borda px-3 py-1 underline" [href]="urlExportacao('xlsx')" download>Exportar Excel</a>
+          <a class="rounded-campo border border-borda px-3 py-1 underline" [href]="urlExportacao('csv')" download
+            >Exportar CSV</a
+          >
+          <a class="rounded-campo border border-borda px-3 py-1 underline" [href]="urlExportacao('xlsx')" download
+            >Exportar Excel</a
+          >
         }
       </div>
       <div class="overflow-x-auto">

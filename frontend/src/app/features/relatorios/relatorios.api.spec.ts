@@ -55,7 +55,9 @@ describe('ControlesApi.indicadores', () => {
     const http = TestBed.inject(HttpTestingController);
 
     const r = TestBed.inject(ControlesApi).indicadores();
-    http.expectOne('/api/v1/controles/indicadores').flush({ naJanela: 3, contatados: 2, agendados: 4, vencidosSemTurno: 2 });
+    http
+      .expectOne('/api/v1/controles/indicadores')
+      .flush({ naJanela: 3, contatados: 2, agendados: 4, vencidosSemTurno: 2 });
 
     expect((await r).vencidosSemTurno).toBe(2);
     http.verify();

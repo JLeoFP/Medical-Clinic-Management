@@ -19,10 +19,33 @@ const relatorio = (extra: Partial<RelatorioFaturamento> = {}): RelatorioFaturame
   ate: '2026-11-18',
   agrupamento: 'dia',
   linhas: [
-    { periodo: '2026-11-17', cobrado: 0, estornos: 0, faturamento: 0, quantidadeCobrancas: 0, atendimentos: 0, pacientesAtendidos: 0 },
-    { periodo: '2026-11-18', cobrado: 380, estornos: 0, faturamento: 380, quantidadeCobrancas: 2, atendimentos: 3, pacientesAtendidos: 2 },
+    {
+      periodo: '2026-11-17',
+      cobrado: 0,
+      estornos: 0,
+      faturamento: 0,
+      quantidadeCobrancas: 0,
+      atendimentos: 0,
+      pacientesAtendidos: 0,
+    },
+    {
+      periodo: '2026-11-18',
+      cobrado: 380,
+      estornos: 0,
+      faturamento: 380,
+      quantidadeCobrancas: 2,
+      atendimentos: 3,
+      pacientesAtendidos: 2,
+    },
   ],
-  totais: { cobrado: 380, estornos: 0, faturamento: 380, quantidadeCobrancas: 2, atendimentos: 3, pacientesAtendidos: 2 },
+  totais: {
+    cobrado: 380,
+    estornos: 0,
+    faturamento: 380,
+    quantidadeCobrancas: 2,
+    atendimentos: 3,
+    pacientesAtendidos: 2,
+  },
   ...extra,
 });
 
@@ -52,7 +75,9 @@ describe('tela de relatórios', () => {
     };
     const api = {
       faturamento,
-      urlExportacao: vi.fn((filtro, formato) => `/exportar?de=${filtro.de}&ate=${filtro.ate}&m=${filtro.medicoId}&f=${formato}`),
+      urlExportacao: vi.fn(
+        (filtro, formato) => `/exportar?de=${filtro.de}&ate=${filtro.ate}&m=${filtro.medicoId}&f=${formato}`,
+      ),
     };
     TestBed.configureTestingModule({
       providers: [
@@ -99,8 +124,25 @@ describe('tela de relatórios', () => {
       vi.fn().mockResolvedValue(
         relatorio({
           agrupamento: 'semana',
-          linhas: [{ periodo: '2026-11-16', cobrado: 0, estornos: 200, faturamento: -200, quantidadeCobrancas: 0, atendimentos: 0, pacientesAtendidos: 0 }],
-          totais: { cobrado: 0, estornos: 200, faturamento: -200, quantidadeCobrancas: 0, atendimentos: 0, pacientesAtendidos: 0 },
+          linhas: [
+            {
+              periodo: '2026-11-16',
+              cobrado: 0,
+              estornos: 200,
+              faturamento: -200,
+              quantidadeCobrancas: 0,
+              atendimentos: 0,
+              pacientesAtendidos: 0,
+            },
+          ],
+          totais: {
+            cobrado: 0,
+            estornos: 200,
+            faturamento: -200,
+            quantidadeCobrancas: 0,
+            atendimentos: 0,
+            pacientesAtendidos: 0,
+          },
         }),
       ),
     );
@@ -145,7 +187,14 @@ describe('tela de relatórios', () => {
   });
 
   it('mostra só a tabela com os totais zerados quando não há movimento', async () => {
-    const zero = { cobrado: 0, estornos: 0, faturamento: 0, quantidadeCobrancas: 0, atendimentos: 0, pacientesAtendidos: 0 };
+    const zero = {
+      cobrado: 0,
+      estornos: 0,
+      faturamento: 0,
+      quantidadeCobrancas: 0,
+      atendimentos: 0,
+      pacientesAtendidos: 0,
+    };
     const { f } = await montar(vi.fn().mockResolvedValue(relatorio({ linhas: [], totais: zero })));
 
     expect(el(f).querySelectorAll('tbody tr, tr[cdk-row]').length).toBe(1);
@@ -168,7 +217,10 @@ describe('navegação e rota de relatórios', () => {
     const itens = async (perfis: string[]) => {
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
-        providers: [provideRouter([]), { provide: AuthStore, useValue: { usuario: signal(sessao(perfis)), sair: vi.fn() } }],
+        providers: [
+          provideRouter([]),
+          { provide: AuthStore, useValue: { usuario: signal(sessao(perfis)), sair: vi.fn() } },
+        ],
       });
       const f = TestBed.createComponent(LayoutApp);
       await estavel(f);
