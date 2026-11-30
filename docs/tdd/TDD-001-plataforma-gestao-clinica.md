@@ -782,6 +782,28 @@ GET  /api/v1/caixa/fechamentos/2026-11-24   → 200 (mesmo formato) | 404 sem fe
 ```
 Data futura → 422 `caixa.data_futura`; data já fechada → 409 `caixa.ja_fechado`.
 
+**API-22 — indicadores dos controles (RF-35)**
+```http
+GET /api/v1/controles/indicadores
+→ 200 { "naJanela": 3, "contatados": 2, "agendados": 4, "vencidosSemTurno": 2 }
+```
+`vencidosSemTurno` conta os controles `NaJanela` ou `Contatado` com `data_prevista` anterior a hoje (mesma regra de `vencido` da lista de trabalho); `Pendente`, `Realizado` e `Cancelado` não entram. Resposta sem dados de pacientes. Médico e Paciente → 403.
+
+**API-43 / API-44 — relatório de faturamento e exportação (RF-31 a RF-34, HU-09)**
+```http
+GET /api/v1/relatorios/faturamento?de=2026-11-23&ate=2026-11-25&agrupamento=dia&medicoId=0193a8b2-...
+→ 200 { "de": "2026-11-23", "ate": "2026-11-25", "agrupamento": "dia",
+        "linhas": [ { "periodo": "2026-11-24", "cobrado": 380.00, "estornos": 0.00, "faturamento": 380.00,
+                      "quantidadeCobrancas": 2, "atendimentos": 3, "pacientesAtendidos": 2 }, … ],
+        "totais": { "cobrado": 380.00, "estornos": 0.00, "faturamento": 380.00,
+                    "quantidadeCobrancas": 2, "atendimentos": 3, "pacientesAtendidos": 2 } }
+
+GET /api/v1/relatorios/faturamento/exportar?formato=csv&de=…&ate=…&agrupamento=mes   (mesmos parâmetros de API-43)
+→ 200 text/csv; charset=utf-8 | application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  Content-Disposition: attachment; filename="faturamento-<de>-<ate>.csv|xlsx"
+```
+Uma linha por período do intervalo (inclusive sem movimento), identificada pela data inicial (dia, segunda-feira ou dia 1). `pacientesAtendidos` dos totais são os pacientes distintos do intervalo, não a soma das linhas. CSV em UTF-8 com BOM, separador `;`, decimais com vírgula e datas `dd/MM/aaaa`, última linha "Total"; `.xlsx` com planilha "Faturamento" de valores numéricos. `de`/`ate` ausentes, `ate` anterior a `de`, intervalo maior que 366 dias, `agrupamento` fora de `dia|semana|mes` ou `formato` fora de `csv|xlsx` → 400 com erro no campo; Recepção, Médico e Paciente → 403.
+
 ### 10.4 Catálogo de códigos de erro
 
 Códigos `code` do ProblemDetails (DT-39) introduzidos pela Fase 1. Erros de validação de campo (400) não têm código e usam `errors` por campo.
@@ -2027,11 +2049,11 @@ Não há backup automático (DT-43): o RNF-08 foi removido do PRD e o ambiente c
 | RF-28 | CMP-06 | API-39, API-50 | cobrancas | Integração HU-08 (snapshot, funcionário, concorrência) — ver 21.9 |
 | RF-29 | CMP-06 | API-40, API-50, API-32, API-36 | cobrancas | Persistência (sem `DELETE`); Integração estorno sem exclusão e turno pago não cancelado — ver 21.9 |
 | RF-30 | CMP-07 | API-41, API-42 · `/app/caixa` | fechamentos_caixa, cobrancas | Integração HU-09 (totais, estornos, fuso, concorrência); Vitest; E2E fluxo 3 — ver 21.9 |
-| RF-31 | CMP-07 | API-43 · `/app/relatorios` | cobrancas, turnos | Integração agregação diária |
-| RF-32 | CMP-07 | API-43 | cobrancas, turnos | Integração semana/mês |
-| RF-33 | CMP-07 | API-43 | cobrancas | Integração filtros |
-| RF-34 | CMP-07, CMP-10 | API-44 | — | Unit CSV/XLSX; Integração HU-09 exportação |
-| RF-35 | CMP-05 | API-22 · `/app/inicio` | controles_futuros | Integração indicadores |
+| RF-31 | CMP-07 | API-43 · `/app/relatorios` | cobrancas, turnos | Integração agregação diária, faturamento do dia, 23:30 local; Vitest — ver 21.10 |
+| RF-32 | CMP-07 | API-43 | cobrancas, turnos | Integração semana/mês; Unit `PeriodosRelatorio`, estorno em outro dia, coerência com o caixa — ver 21.10 |
+| RF-33 | CMP-07 | API-43 | cobrancas, turnos | Integração filtros por médico e tipo — ver 21.10 |
+| RF-34 | CMP-07, CMP-10 | API-44 | — | Integração HU-09 exportação (CSV com BOM e `;`, `.xlsx` numérico, formato inválido) — ver 21.10 |
+| RF-35 | CMP-05 | API-22 · `/app/inicio` | controles_futuros | Integração indicadores (3/2/4/2); Vitest dos cartões — ver 21.10 |
 | RF-36 | CMP-01 | Policies; guards | usuarios, perfis | Integração matriz 13.2 |
 | RF-37 | CMP-01 | API-07 a API-10 · admin/usuários | usuarios, sessoes | Integração usuário desativado não autentica e perde as sessões abertas |
 | RN-08 | CMP-04, CMP-08 | API-35, API-36, API-33 (`podeAlterar`) | turnos, parametros | Unit limite inclusivo (24 h exatas aceitas, 1 min antes recusado); Integração com parâmetro alterado; E2E recusa a menos de 24 h |
@@ -2257,6 +2279,18 @@ Dividida em cinco incrementos (o 1d do plano original foi dividido em 1d-i e 1d-
 | **2b Turnos no portal** (`portal-turnos`) | Meus turnos, marcação, cancelamento e reprogramação com antecedência mínima (RF-22, RF-23, RN-08) | CMP-04 · API-33 a API-36, API-49 · `/portal/turnos*` | Cenários Gherkin de HU-06 e HU-07; **E2E fluxo 2** em 360 px |
 - **Critério de conclusão:** os cenários Gherkin de HU-06, HU-07 e HU-11 passam, incluindo respostas idênticas para e-mail existente e inexistente e o link vencido após 1 h; **E2E fluxo 2** em 360 px.
 
+### 21.10 Incremento 3b concluído (change `relatorios-indicadores`)
+
+| Requisito | Entregue no incremento 3b | Testes |
+|---|---|---|
+| RF-31 / RF-32 | API-43 devolve uma linha por período (dia, semana iniciando na segunda ou mês), inclusive sem movimento, e os totais; agregação em três consultas SQL com `date_trunc` sobre o horário local (cobranças por `registrada_em`, estornos por `estornada_em`, turnos *Atendidos* por `inicio` com `ROLLUP` para os pacientes distintos do intervalo); `PeriodosRelatorio` monta as linhas | Unit (`PeriodosRelatorio`: semana iniciada antes de `de`, mês parcial, um dia, sem movimento, faturamento negativo, pacientes do total); Integração (dia, semana e mês, faturamento do dia de 380,00, estorno em outro dia, igualdade com o total geral do caixa, 23:30 local, paciente com dois atendimentos → 3 atendimentos e 2 pacientes, turno agendado ou cancelado fora) |
+| RF-33 | Filtros opcionais por médico e tipo, juntos nas três consultas | Integração (médico, médico + tipo, tipo inexistente → zeros) |
+| RF-34 / DT-29 | API-44 gera CSV (UTF-8 com BOM, `;`, vírgula, `dd/MM/aaaa`, linha "Total") e `.xlsx` (ClosedXML, planilha "Faturamento" com números e datas) do mesmo DTO de API-43 (`IExportadorFaturamento`, CMP-10) | Integração (cenário "Exportação" da HU-09: CSV mensal filtrado por médico igual ao JSON; `.xlsx` aberto com ClosedXML; `formato` inválido → 400; Recepção → 403) |
+| RF-35 | API-22 devolve as contagens em uma consulta agregada; `/app/inicio` do Administrador mostra quatro cartões (vencidos com ícone e texto) e o link para a consulta de controles | Integração (3/2/4/2 com *Pendente* e *Cancelado* fora, sem controles → zeros, Médico → 403, sem sessão → 401); Vitest (cartões, erro sem números, Recepção sem indicadores) |
+| RNF-09 / RF-36 | `/app/relatorios` só para Administrador (item de navegação, `administradorGuard`); filtros com padrão no mês corrente, exportação por link `<a download>` com os filtros aplicados na última consulta, desabilitada com filtros inválidos; a API reaplica a autorização | Vitest (`relatorios.spec.ts`: consulta e totais, estado vazio, erro, links, Recepção sem item e redirecionada a `/app/inicio`); Integração (Recepção, Médico → 403) |
+
+**Decisões do incremento:** o faturamento do relatório é o cobrado menos os estornos, cada um na própria data (mesma regra do caixa, decisão do usuário em 2026-11-30); validação de `de`/`ate`/`agrupamento`/`formato` no handler (erro por campo), intervalo de no máximo 366 dias; sem migration (somente leitura); sem auditoria de leitura nem E2E novo (cobertos por integração e Vitest).
+
 ### 22.5 Fase 3 — Cobrança, caixa e relatórios (`v1.2.0`)
 - **Escopo:** RF-25 a RF-35, HU-08, HU-09 e HU-10.
 - **Entregáveis:** `CalculadoraCobranca`, prévia, registro e estorno (API-38 a API-40); fechamento de caixa (API-41, API-42); relatórios e exportação CSV/XLSX (API-43, API-44, CMP-10, DT-29); indicadores de controles (API-22) e tela inicial do Administrador; alteração de tarifa preservando cobranças antigas (HU-10). Tabelas `cobrancas` e `fechamentos_caixa`.
@@ -2265,7 +2299,7 @@ Dividida em cinco incrementos (o 1d do plano original foi dividido em 1d-i e 1d-
 | Incremento | Escopo | Componentes / endpoints / tabelas | Testes que fecham o incremento |
 |---|---|---|---|
 | **3a Cobrança e caixa** (`cobranca-caixa`, concluído — ver 21.9) | Cálculo, prévia, registro, consulta do dia e estorno de cobranças; bloqueio de cancelamento de turno pago; fechamento de caixa diário; tarifa alterada preserva cobranças (RF-25 a RF-30, RN-04 a RN-06, RN-11) | CMP-06, CMP-07 (caixa) · API-38 a API-42, API-50; regra nova em API-32 e API-36 · `cobrancas`, `fechamentos_caixa` · `/app/cobrancas`, `/app/caixa` | Cenários Gherkin de HU-08, HU-10 ("Alterar tarifa") e "Fechamento de caixa diário" da HU-09; **E2E fluxo 3** |
-| **3b Relatórios e indicadores** (`relatorios-indicadores`) | Faturamento e atendimentos por dia/semana/mês, filtros, exportação CSV/XLSX, indicadores de controles e tela inicial do Administrador (RF-31 a RF-35) | CMP-07 (relatórios), CMP-10, CMP-05 · API-22, API-43, API-44 · `/app/relatorios`, `/app/inicio` (Adm) | Cenário "Exportação" da HU-09; integração de agregação e indicadores |
+| **3b Relatórios e indicadores** (`relatorios-indicadores`, concluído — ver 21.10) | Faturamento e atendimentos por dia/semana/mês, filtros, exportação CSV/XLSX, indicadores de controles e tela inicial do Administrador (RF-31 a RF-35) | CMP-07 (relatórios), CMP-10, CMP-05 · API-22, API-43, API-44 · `/app/relatorios`, `/app/inicio` (Adm) | Cenário "Exportação" da HU-09; integração de agregação e indicadores |
 
 - **Critério de conclusão:** cenários Gherkin de HU-08 a HU-10 (200 → 180 em dinheiro; tarifa alterada não muda cobranças registradas); **E2E fluxo 3**.
 

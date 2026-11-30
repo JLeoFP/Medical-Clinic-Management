@@ -29,7 +29,7 @@
 
 ## 6. Documentação e verificação final
 
-- [ ] 6.1 Atualizar o TDD: contratos de API-22, API-43 e API-44 em §10.3, nota do incremento 3b em §22.5 e matriz §21 (RF-31 a RF-35 e o cenário "Exportação" da HU-09 → testes reais)
+- [x] 6.1 Atualizar o TDD: contratos de API-22, API-43 e API-44 em §10.3, nota do incremento 3b em §22.5 e matriz §21 (RF-31 a RF-35 e o cenário "Exportação" da HU-09 → testes reais)
 - [ ] 6.2 Rodar `dotnet test` (backend completo, cobertura Domain/Application sem queda), `npm test` e o build de produção do frontend, e a suíte E2E existente sem regressões; registrar os números no PR
 
 ## Workflow follow-up
