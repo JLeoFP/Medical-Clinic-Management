@@ -1,0 +1,176 @@
+import { Dialog } from '@angular/cdk/dialog';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { firstValueFrom, Observable } from 'rxjs';
+import { formatarReais } from '../../shared/pipes/formatos';
+import { Aviso } from '../../shared/ui/aviso';
+import { Botao } from '../../shared/ui/botao';
+import { Tabela } from '../../shared/ui/tabela';
+import { formatarData, hojeIso, horaDe } from '../agenda/datas';
+import { mensagem, Turno } from '../agenda/turnos.api';
+import { Cobranca, CobrancasApi, rotuloMeio } from './cobrancas.api';
+import { DialogoCobrar, DialogoEstornar } from './dialogos-cobranca';
+
+/** Linha da tabela: turno da data com a cobrança ativa, se houver. */
+interface Linha extends Record<string, unknown> {
+  turnoId: string;
+  hora: string;
+  pacienteNome: string;
+  medicoNome: string;
+  tipoAtendimentoNome: string;
+  situacao: string;
+  podeCobrar: boolean;
+  cobrancaAtiva: Cobranca | null;
+}
+
+/**
+ * Cobranças do dia (`/app/cobrancas`, HU-08): turnos da data com a situação da cobrança, cobrar com prévia e estornar
+ * com justificativa (RF-26 a RF-29). O pagamento costuma ser feito antes da consulta, então turnos agendados são cobráveis.
+ */
+@Component({
+  selector: 'app-cobrancas',
+  imports: [FormsModule, Aviso, Botao, Tabela],
+  template: `
+    <h1 class="mb-4 text-2xl font-semibold">Cobranças</h1>
+    <div class="mb-3 flex flex-wrap items-end gap-3">
+      <div class="flex flex-col gap-1">
+        <label for="cob-data" class="font-medium">Data</label>
+        <input
+          id="cob-data"
+          type="date"
+          class="rounded-campo border border-borda p-2"
+          [ngModel]="data()"
+          (ngModelChange)="mudarData($event)"
+        />
+      </div>
+      <app-botao variante="secundario" (clicar)="mudarData(hoje())">Hoje</app-botao>
+    </div>
+    <app-aviso [mensagem]="erro()" />
+    <app-aviso tipo="sucesso" [mensagem]="sucesso()" />
+
+    <ng-template #acoes let-linha>
+      @if (linha['podeCobrar']) {
+        <app-botao (clicar)="cobrar(linha)">
+          Cobrar<span class="sr-only"> turno de {{ linha['pacienteNome'] }} às {{ linha['hora'] }}</span>
+        </app-botao>
+      } @else if (linha['cobrancaAtiva']) {
+        <app-botao variante="perigo" (clicar)="estornar(linha)">
+          Estornar<span class="sr-only"> cobrança de {{ linha['pacienteNome'] }} às {{ linha['hora'] }}</span>
+        </app-botao>
+      }
+    </ng-template>
+    <app-tabela [descricao]="'Turnos de ' + dataTexto()" [colunas]="colunas" [linhas]="linhas()" [acoes]="acoes" />
+
+    @if (estornadas().length > 0) {
+      <h2 class="mt-6 mb-2 text-lg font-semibold">Estornos de cobranças registradas em {{ dataTexto() }}</h2>
+      <ul class="flex flex-col gap-1">
+        @for (c of estornadas(); track c.id) {
+          <li>
+            {{ c.pacienteNome }} · {{ reais(c.valorFinal) }} · {{ rotuloMeio(c.meioPagamento) }} — estornada por
+            {{ c.estornadaPorNome }}: {{ c.justificativaEstorno }}
+          </li>
+        }
+      </ul>
+    }
+  `,
+})
+export class Cobrancas implements OnInit {
+  private readonly api = inject(CobrancasApi);
+  private readonly dialog = inject(Dialog);
+
+  protected readonly hoje = hojeIso;
+  protected readonly reais = formatarReais;
+  protected readonly rotuloMeio = rotuloMeio;
+  protected readonly data = signal(hojeIso());
+  protected readonly turnos = signal<Turno[]>([]);
+  protected readonly cobrancas = signal<Cobranca[]>([]);
+  protected readonly erro = signal<string | null>(null);
+  protected readonly sucesso = signal<string | null>(null);
+
+  protected readonly colunas = [
+    { chave: 'hora', titulo: 'Horário' },
+    { chave: 'pacienteNome', titulo: 'Paciente' },
+    { chave: 'medicoNome', titulo: 'Médico' },
+    { chave: 'tipoAtendimentoNome', titulo: 'Tipo' },
+    { chave: 'situacao', titulo: 'Cobrança' },
+  ];
+
+  protected readonly dataTexto = computed(() => formatarData(this.data()));
+  protected readonly estornadas = computed(() => this.cobrancas().filter((c) => c.estornada));
+  protected readonly linhas = computed<Linha[]>(() =>
+    this.turnos().map((t) => {
+      const ativa = this.cobrancas().find((c) => c.turnoId === t.id && !c.estornada) ?? null;
+      const situacao = ativa
+        ? `✓ Cobrado ${formatarReais(ativa.valorFinal)} (${rotuloMeio(ativa.meioPagamento)})`
+        : t.status === 'Cancelado'
+          ? '✕ Turno cancelado'
+          : 'Não cobrado';
+      return {
+        turnoId: t.id,
+        hora: horaDe(t.inicio),
+        pacienteNome: t.pacienteNome,
+        medicoNome: t.medicoNome,
+        tipoAtendimentoNome: t.tipoAtendimentoNome,
+        situacao,
+        podeCobrar: !ativa && t.status !== 'Cancelado',
+        cobrancaAtiva: ativa,
+      };
+    }),
+  );
+
+  ngOnInit(): Promise<void> {
+    return this.carregar();
+  }
+
+  protected async mudarData(data: string): Promise<void> {
+    if (!data) return;
+    this.data.set(data);
+    this.sucesso.set(null);
+    await this.carregar();
+  }
+
+  // shortcut: a API-50 traz as cobranças registradas na data; um turno pago num dia anterior aparece como "Não cobrado" e a API recusa com 409. Subir para consulta por turno se o pagamento antecipado for comum.
+  private async carregar(): Promise<void> {
+    this.erro.set(null);
+    try {
+      const [turnos, cobrancas] = await Promise.all([this.api.turnosDoDia(this.data()), this.api.doDia(this.data())]);
+      this.turnos.set(turnos);
+      this.cobrancas.set(cobrancas);
+    } catch (e) {
+      this.erro.set(mensagem(e));
+    }
+  }
+
+  protected async cobrar(linha: Linha): Promise<void> {
+    const ref = this.dialog.open<boolean>(DialogoCobrar, {
+      data: {
+        turnoId: linha.turnoId,
+        descricao: `${linha.pacienteNome} — ${linha.hora} — ${linha.tipoAtendimentoNome}`,
+      },
+      ariaModal: true,
+      ariaLabelledBy: 'dlg-cobrar-titulo',
+    });
+    await this.depois(ref.closed, 'Cobrança registrada.');
+  }
+
+  protected async estornar(linha: Linha): Promise<void> {
+    const c = linha.cobrancaAtiva!;
+    const ref = this.dialog.open<boolean>(DialogoEstornar, {
+      data: {
+        cobrancaId: c.id,
+        descricao: `${c.pacienteNome} — ${formatarReais(c.valorFinal)} (${rotuloMeio(c.meioPagamento)})`,
+      },
+      ariaModal: true,
+      ariaLabelledBy: 'dlg-estornar-titulo',
+    });
+    await this.depois(ref.closed, 'Cobrança estornada.');
+  }
+
+  private async depois(fechado: Observable<boolean | undefined>, ok: string): Promise<void> {
+    this.sucesso.set(null);
+    if ((await firstValueFrom(fechado)) === true) {
+      this.sucesso.set(ok);
+      await this.carregar();
+    }
+  }
+}
