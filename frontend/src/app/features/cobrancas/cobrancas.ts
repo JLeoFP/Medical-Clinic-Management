@@ -132,8 +132,11 @@ export class Cobrancas implements OnInit {
   // shortcut: a API-50 traz as cobranças registradas na data; um turno pago num dia anterior aparece como "Não cobrado" e a API recusa com 409. Subir para consulta por turno se o pagamento antecipado for comum.
   private async carregar(): Promise<void> {
     this.erro.set(null);
+    const data = this.data();
     try {
-      const [turnos, cobrancas] = await Promise.all([this.api.turnosDoDia(this.data()), this.api.doDia(this.data())]);
+      const [turnos, cobrancas] = await Promise.all([this.api.turnosDoDia(data), this.api.doDia(data)]);
+      // Descarta a resposta de uma data que o usuário já trocou (a carga anterior pode chegar depois da nova).
+      if (data !== this.data()) return;
       this.turnos.set(turnos);
       this.cobrancas.set(cobrancas);
     } catch (e) {

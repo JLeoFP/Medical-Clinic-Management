@@ -183,6 +183,31 @@ describe('tela de cobranças', () => {
     expect(texto(f)).toContain('Turno errado');
   });
 
+  it('resposta atrasada da data anterior não sobrescreve a data escolhida', async () => {
+    let liberarHoje!: (t: Turno[]) => void;
+    const api = {
+      turnosDoDia: vi
+        .fn()
+        .mockReturnValueOnce(new Promise<Turno[]>((r) => (liberarHoje = r)))
+        .mockResolvedValueOnce([turno({ id: 't9', pacienteNome: 'Paciente Escolhida' })]),
+      doDia: vi.fn().mockResolvedValue([]),
+    };
+    TestBed.configureTestingModule({ providers: [{ provide: CobrancasApi, useValue: api }] });
+    const f = TestBed.createComponent(Cobrancas);
+    f.detectChanges();
+
+    const campo = el(f).querySelector('#cob-data') as HTMLInputElement;
+    campo.value = '1994-04-15';
+    campo.dispatchEvent(new Event('input'));
+    await estavel(f);
+    liberarHoje([turno({ pacienteNome: 'Paciente de Hoje' })]);
+    await estavel(f);
+
+    expect(api.turnosDoDia).toHaveBeenLastCalledWith('1994-04-15');
+    expect(texto(f)).toContain('Paciente Escolhida');
+    expect(texto(f)).not.toContain('Paciente de Hoje');
+  });
+
   it('cobrar abre o diálogo do turno e, confirmado, recarrega e avisa', async () => {
     const open = vi.fn().mockReturnValue({ closed: of(true) });
     const { f, api } = await montar([turno()], [], { open });
