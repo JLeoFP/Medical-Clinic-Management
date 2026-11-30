@@ -111,6 +111,7 @@ A plataforma é uma aplicação web composta por uma API REST em **.NET 10** (DT
 | DT-47 | FRW | Formulários com Signal Forms (`@angular/forms/signals`) | Aceita |
 | DT-48 | SEG | Administrador não pode desativar a própria conta | Aceita |
 | DT-49 | DAT | Busca de pacientes por prefixo, com mínimo de caracteres | Aceita |
+| DT-50 | FRW | Identidade visual da clínica: paleta 60/30/10 com acento verde clínico, sidebar escuro e tokens em `@theme`; marca "Clínica Médica Futura" | Aceita |
 | DT-50 | ARQ | Eventos de domínio publicados na transação, antes do commit | Aceita |
 | DT-51 | DAT | Data-base e limites do prazo do controle futuro | Aceita |
 
@@ -1011,6 +1012,7 @@ As áreas `/app` e `/portal` são rotas carregadas sob demanda (`loadChildren`) 
 ### 12.3 Design visual, acessibilidade e responsividade
 - Componentes próprios em `shared/ui` (DT-46) sobre o Angular CDK: tabela (`CdkTable`), paginação, stepper (`CdkStepper`), diálogos (`Dialog`) e avisos (`LiveAnnouncer`); datas com `<input type="date">` nativo. Tailwind CSS 4 é a única ferramenta de estilo: tokens de tema em `@theme`, layout, espaçamento e breakpoints (mobile-first); sem SCSS.
 - Ícones Lucide (`@lucide/angular`), importados um a um como componentes standalone; decorativos com `aria-hidden="true"`.
+- Identidade visual (DT-50): paleta 60/30/10 com acento verde clínico, sidebar escuro na área interna, estados com ícone e texto e bordas de campo com contraste ≥ 3:1.
 - Portal projetado a partir de 360 px (RNF-05); área interna otimizada para desktop, mas utilizável em tablet.
 - Acessibilidade: comportamentos do CDK (`FocusTrap` nos diálogos, `LiveAnnouncer` nos avisos, navegação por teclado no stepper e na tabela), contraste AA, foco visível (`focus-visible` do Tailwind); vencidos destacados com ícone Lucide + texto (não só cor).
 
@@ -1973,6 +1975,25 @@ Não há backup automático (DT-43): o RNF-08 foi removido do PRD e o ambiente c
 **Justificativa:** usa o índice já previsto no §9.2, sem extensão nem custo adicional, e atende ao RF-03.
 
 **Consequências:** (+) simples e rápida; (−) não encontra "contém" (ex.: sobrenome composto no meio); revisitar com `pg_trgm` se a Recepção sentir falta.
+
+### DT-50: Identidade visual da clínica (paleta 60/30/10, sidebar e tokens)
+| Campo | Valor |
+|---|---|
+| **Categoria** | FRW |
+| **Estado** | Aceita |
+| **Data** | 2026-11-30 |
+| **Requisitos relacionados** | RNF-04, RNF-05, RNF-09 |
+| **Fonte** | Clarificação com usuário (2026-11-30); referências em `docs/desing/referencias/`; auditoria do `design-reviewer` |
+
+**Contexto:** A UI atual (cabeçalho azul, navegação horizontal, sem iconos nem sombras) não segue as referências visuais da clínica e tem bordas de campos abaixo de 3:1 de contraste.
+
+**Opções consideradas:** 1. Ajustar só valores de tokens; 2. **Nova identidade em fases (tokens e componentes → layout com sidebar e login → inicio e telas operacionais → portal)**; 3. Redesenho único.
+
+**Decisão:** opção 2. Cores na regra 60/30/10: 60 % neutros claros (`fundo`, `superficie`), 30 % navegação e blocos (`menu` escuro, `marca-50`), 10 % acento verde (`marca-600`); estados `perigo`, `sucesso` e `aviso` sempre com ícone e texto. Bordas de campo com contraste mínimo de 3:1, raios maiores e sombra suave, fonte Inter carregada localmente. Marca exibida: "Clínica Médica Futura". Tokens continuam em `@theme` (DT-46); sem novas dependências de UI.
+
+**Justificativa:** os tokens já concentram as cores (~80 % da UI muda sem tocar nos templates) e a divisão em fases mantém cada PR revisável e os E2E estáveis.
+
+**Consequências:** (+) identidade coerente e AA; (−) o layout com sidebar altera a navegação em 360 px (drawer) e exige rever os E2E; fotos das referências não são usadas (sem assets licenciados).
 
 
 ### DT-50: Eventos de domínio publicados na transação, antes do commit
