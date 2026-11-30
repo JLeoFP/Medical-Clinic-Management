@@ -28,11 +28,11 @@ const STATUS = { Agendado: 'Agendado', Cancelado: '✕ Cancelado', Atendido: '�
     <app-cabecalho-pagina titulo="Agenda" />
     <app-cartao class="mb-4">
       <div class="flex flex-wrap items-end gap-3">
-        <div class="flex flex-col gap-1">
+        <div class="flex min-w-0 max-w-full flex-col gap-1">
           <label for="ag-medico" class="font-medium">Médico</label>
           <select
             id="ag-medico"
-            class="rounded-campo border border-borda p-2"
+            class="max-w-full rounded-campo border border-borda p-2"
             [ngModel]="store.medicoId()"
             (ngModelChange)="mudarMedico($event)"
           >
