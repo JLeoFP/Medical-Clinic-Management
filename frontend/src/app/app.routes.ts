@@ -6,6 +6,7 @@ import {
   internoGuard,
   visitanteGuard,
 } from './core/auth/guards';
+import { entradaInicial } from './core/auth/destino';
 
 export const routes: Routes = [
   {
@@ -75,6 +76,6 @@ export const routes: Routes = [
       },
     ],
   },
-  { path: '', pathMatch: 'full', redirectTo: 'app/inicio' },
-  { path: '**', redirectTo: 'app/inicio' },
+  { path: '', pathMatch: 'full', redirectTo: entradaInicial },
+  { path: '**', redirectTo: entradaInicial },
 ];

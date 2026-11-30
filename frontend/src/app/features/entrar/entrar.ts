@@ -54,6 +54,9 @@ import { CartaoAutenticacao } from '../../shared/ui/cartao-autenticacao';
           <a routerLink="/portal/cadastro" class="inline-flex min-h-11 items-center text-marca-700 underline"
             >Ainda não tenho conta</a
           >
+          <a routerLink="/entrar" class="inline-flex min-h-11 items-center text-marca-700 underline"
+            >Acesso da clínica</a
+          >
         }
       </p>
     </app-cartao-autenticacao>

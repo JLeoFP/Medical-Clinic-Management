@@ -11,7 +11,9 @@ import {
   pacienteGuard,
   visitanteGuard,
 } from '../../core/auth/guards';
+import { entradaInicial } from '../../core/auth/destino';
 import { ErroApi } from '../../core/erros/erro-api';
+import { routes } from '../../app.routes';
 import { Entrar } from './entrar';
 
 const interno = { perfis: ['Recepcao'], cadastroPendente: false };
@@ -82,6 +84,24 @@ describe('Entrar', () => {
     expect(el.querySelector('button[type="submit"]')?.textContent).toContain('Entrar');
   });
 
+  it('em /portal/entrar oferece criar conta e o acesso da clínica, ambos com 44 px; em /entrar não', async () => {
+    const portal = TestBed.createComponent(Entrar);
+    portal.componentRef.setInput('area', 'portal');
+    await portal.whenStable();
+    const links = [...(portal.nativeElement as HTMLElement).querySelectorAll('a')];
+    const clinica = links.find((a) => a.textContent?.trim() === 'Acesso da clínica')!;
+
+    expect(links.some((a) => a.textContent?.trim() === 'Ainda não tenho conta')).toBe(true);
+    expect(clinica.getAttribute('href')).toBe('/entrar');
+    expect(clinica.className).toContain('min-h-11');
+
+    const interna = TestBed.createComponent(Entrar);
+    await interna.whenStable();
+    const textos = [...(interna.nativeElement as HTMLElement).querySelectorAll('a')].map((a) => a.textContent?.trim());
+    expect(textos).not.toContain('Acesso da clínica');
+    expect(textos).not.toContain('Ainda não tenho conta');
+  });
+
   it('login válido navega para o returnUrl', async () => {
     expect(await entrarComo(interno, '/app/pacientes')).toHaveBeenCalledWith('/app/pacientes');
   });
@@ -140,6 +160,27 @@ describe('guards por área', () => {
   const url = (r: unknown) => TestBed.inject(Router).serializeUrl(r as UrlTree);
   const rodar = (guard: typeof internoGuard, segmentos: unknown[] = []) =>
     TestBed.runInInjectionContext(() => guard({} as never, segmentos as never, {} as never));
+
+  it('a raiz e as rotas desconhecidas usam a entrada inicial', () => {
+    expect(routes.find((r) => r.path === '')?.redirectTo).toBe(entradaInicial);
+    expect(routes.find((r) => r.path === '**')?.redirectTo).toBe(entradaInicial);
+  });
+
+  it('entrada inicial: visitante vai ao login do portal', () => {
+    comUsuario(null);
+    expect(TestBed.runInInjectionContext(entradaInicial)).toBe('/portal/entrar');
+  });
+
+  it('entrada inicial: com sessão vai ao início do perfil', () => {
+    comUsuario(interno);
+    expect(TestBed.runInInjectionContext(entradaInicial)).toBe('/app/inicio');
+    TestBed.resetTestingModule();
+    comUsuario(paciente);
+    expect(TestBed.runInInjectionContext(entradaInicial)).toBe('/portal/inicio');
+    TestBed.resetTestingModule();
+    comUsuario(pendente);
+    expect(TestBed.runInInjectionContext(entradaInicial)).toBe('/portal/completar-cadastro');
+  });
 
   it('portal sem sessão vai a /portal/entrar com returnUrl', () => {
     comUsuario(null);
