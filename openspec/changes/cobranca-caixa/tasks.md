@@ -4,8 +4,8 @@
 
 ## 1. Domínio
 
-- [ ] 1.1 Criar `MeioPagamento` e `CalculadoraCobranca` em `Clinica.Domain/Cobranca` (D1); testes unitários: 200 → 20/180 em dinheiro, débito e crédito sem desconto, percentual 15 sobre 150 (22,50/127,50), arredondamento de 99,95 (10,00/89,95), percentual 0 e tarifa 0
-- [ ] 1.2 Criar a entidade `Cobranca` (snapshot de turno, tarifa e percentual; recusa turno `Cancelado` com `cobranca.turno_cancelado`; `Estornar` com justificativa, instante e usuário; `cobranca.ja_estornada`) e `FechamentoCaixa` imutável; testes unitários de cada regra
+- [x] 1.1 Criar `MeioPagamento` e `CalculadoraCobranca` em `Clinica.Domain/Cobrancas` (D1); testes unitários: 200 → 20/180 em dinheiro, débito e crédito sem desconto, percentual 15 sobre 150 (22,50/127,50), arredondamento de 99,95 (10,00/89,95), percentual 0 e tarifa 0
+- [x] 1.2 Criar a entidade `Cobranca` (snapshot de turno, tarifa e percentual; recusa turno `Cancelado` com `cobranca.turno_cancelado`; `Estornar` com justificativa, instante e usuário; `cobranca.ja_estornada`) e `FechamentoCaixa` imutável; testes unitários de cada regra
 
 ## 2. Persistência
 

@@ -24,7 +24,7 @@ O modelo de dados segue o TDD §9.2 (`cobrancas`, `fechamentos_caixa`) e as regr
 
 ## Decisions
 
-### D1. Domínio em `Clinica.Domain/Cobranca`
+### D1. Domínio em `Clinica.Domain/Cobrancas` (plural, como `Pacientes`, para o namespace não colidir com a classe `Cobranca`)
 - `MeioPagamento { Credito, Debito, Dinheiro }`, persistido como texto (CHECK da tabela).
 - `CalculadoraCobranca.Calcular(decimal tarifa, MeioPagamento meio, decimal percentual)` → `(bruto, percentual, desconto, final)`, estática e pura; desconto com `Math.Round(bruto * pct / 100, 2, MidpointRounding.AwayFromZero)` só para `Dinheiro` (para os demais o percentual gravado é 0).
 - `Cobranca : AggregateRoot, IAuditavel`, criada a partir do `Turno` (copia paciente, médico e tipo) e do resultado da calculadora; recusa turno `Cancelado` (`cobranca.turno_cancelado`); `Estornar(justificativa, usuario, agora)` recusa a já estornada (`cobranca.ja_estornada`). Sem método de exclusão.
@@ -69,7 +69,7 @@ Uma consulta agrupada por `meio_pagamento` sobre as cobranças registradas no in
 - Códigos novos: `cobranca.turno_ja_cobrado` (409), `cobranca.turno_cancelado` (422), `cobranca.ja_estornada` (422), `caixa.fechado` (422), `caixa.ja_fechado` (409), `caixa.data_futura` (422), `turno.possui_cobranca` (422).
 
 ### D9. Organização do backend
-`Clinica.Application/Cobranca/Cobrancas.cs` (comandos, queries, DTOs, `ICobrancas`) e `Caixa.cs` (`ICaixa`), no padrão de `Agenda/Turnos.cs`; repositórios em `Clinica.Infrastructure/Cadastros` como os demais; configurações EF e migration `Cobrancas`. Endpoints `CobrancasEndpoints` e `CaixaEndpoints` registrados como `MapTurnos`.
+`Clinica.Application/Cobrancas/Cobrancas.cs` (comandos, queries, DTOs, `ICobrancas`) e `Caixa.cs` (`ICaixa`), no padrão de `Agenda/Turnos.cs`; repositórios em `Clinica.Infrastructure/Cadastros` como os demais; configurações EF e migration `Cobrancas`. Endpoints `CobrancasEndpoints` e `CaixaEndpoints` registrados como `MapTurnos`.
 
 ### D10. SPA
 - `features/cobrancas`: `CobrancasApi` (previa, registrar, doDia, estornar) e página `/app/cobrancas` que cruza `TurnosApi` (turnos da data) com API-50 por `turnoId`; diálogo de cobrança (meio → prévia → confirmar) e diálogo de estorno (justificativa obrigatória) com `DialogoService`; valores com `CurrencyPipe` (`BRL`, locale pt-BR).
