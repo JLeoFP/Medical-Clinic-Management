@@ -15,21 +15,21 @@ import { ControlesApi, IndicadoresControles } from './controles.api';
       <h2 id="titulo-indicadores" class="text-xl font-semibold">Acompanhamento dos controles</h2>
       <app-aviso [mensagem]="erro()" />
       @if (indicadores(); as i) {
-        <dl class="mt-2 grid grid-cols-2 gap-3 md:grid-cols-4">
-          <div class="rounded-campo border border-borda bg-superficie p-3">
+        <dl class="mt-2 grid grid-cols-2 items-stretch gap-3 md:grid-cols-4">
+          <div class="flex h-full flex-col-reverse justify-end rounded-campo border border-borda bg-superficie p-3">
             <dt class="text-sm">Na janela</dt>
-            <dd class="text-2xl font-semibold">{{ i.naJanela }}</dd>
+            <dd class="font-titulo text-3xl font-semibold">{{ i.naJanela }}</dd>
           </div>
-          <div class="rounded-campo border border-borda bg-superficie p-3">
+          <div class="flex h-full flex-col-reverse justify-end rounded-campo border border-borda bg-superficie p-3">
             <dt class="text-sm">Contatados</dt>
-            <dd class="text-2xl font-semibold">{{ i.contatados }}</dd>
+            <dd class="font-titulo text-3xl font-semibold">{{ i.contatados }}</dd>
           </div>
-          <div class="rounded-campo border border-borda bg-superficie p-3">
+          <div class="flex h-full flex-col-reverse justify-end rounded-campo border border-borda bg-superficie p-3">
             <dt class="text-sm">Agendados</dt>
-            <dd class="text-2xl font-semibold">{{ i.agendados }}</dd>
+            <dd class="font-titulo text-3xl font-semibold">{{ i.agendados }}</dd>
           </div>
           <div
-            class="rounded-campo border bg-superficie p-3"
+            class="flex h-full flex-col-reverse justify-end rounded-campo border bg-superficie p-3"
             [class.border-borda]="i.vencidosSemTurno === 0"
             [class.border-perigo]="i.vencidosSemTurno > 0"
           >
@@ -39,13 +39,13 @@ import { ControlesApi, IndicadoresControles } from './controles.api';
               }
               Vencidos sem turno
             </dt>
-            <dd class="text-2xl font-semibold" [class.text-perigo]="i.vencidosSemTurno > 0">
+            <dd class="font-titulo text-3xl font-semibold" [class.text-perigo]="i.vencidosSemTurno > 0">
               {{ i.vencidosSemTurno }}
             </dd>
           </div>
         </dl>
         <p class="mt-2">
-          <a routerLink="/app/controles/todos" appLinkBotao="fantasma">Ver controles</a>
+          <a routerLink="/app/controles/todos" appLinkBotao="secundario">Ver controles</a>
         </p>
       } @else if (!erro()) {
         <p role="status" class="mt-2">Carregando…</p>
