@@ -165,6 +165,17 @@ describe('tela da agenda', () => {
     expect(el.textContent?.match(/Reprogramar/g)).toHaveLength(1);
   });
 
+  it('"Cancelar" na linha é contornado e os filtros se adaptam a 360 px', async () => {
+    const { el } = await montar(['Recepcao'], [turno()]);
+    const cancelar = [...el.querySelectorAll('button')].find((b) => /^\s*Cancelar/.test(b.textContent ?? ''))!;
+    expect(cancelar.className).toContain('border-perigo');
+    expect(cancelar.className).not.toContain('bg-perigo ');
+    expect(el.querySelector('[aria-label="Navegar no período"]')?.className).toContain('grid-cols-3');
+    const marcar = [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Marcar turno')!;
+    expect(marcar.parentElement?.parentElement?.className).toContain('w-full');
+    expect(el.querySelector('#ag-medico')?.className).toContain('truncate');
+  });
+
   it('Médico só consulta: sem marcar nem ações', async () => {
     const { el } = await montar(['Medico'], [turno()]);
 
@@ -184,7 +195,7 @@ describe('tela da agenda', () => {
     clicar(el, /^\s*Cancelar/);
     await f.whenStable();
 
-    expect(confirmar).toHaveBeenCalled();
+    expect(confirmar).toHaveBeenCalledWith(expect.objectContaining({ perigoso: true }));
     expect(api.cancelar).toHaveBeenCalledWith('t1');
     expect(api.listar).toHaveBeenCalledTimes(2);
   });
