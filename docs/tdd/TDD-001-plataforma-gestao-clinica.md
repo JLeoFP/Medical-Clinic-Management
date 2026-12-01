@@ -2361,6 +2361,7 @@ Incremento visual sem mudança de API, dados ou regras, em fases com PR próprio
 | 3a | Início e base de telas (`CabecalhoPagina`, `Cartao`, `LinkBotao`) com adoção em pacientes e prontuário | `redesign-inicio-base` | Implementada na branch `feat/redesign-inicio-telas` |
 | 3b | Demais telas operacionais (agenda, cobranças, caixa, relatórios, controles, admin) | `redesign-telas-operacionais` | Implementada na branch `feat/redesign-telas-operacionais` |
 | 4 | Portal e recuperar senha | `redesign-portal-recuperar-senha` | Implementada na branch `feat/redesign-portal-recuperar-senha` |
+| Ajustes visuais | Tabela empilhada em telas estreitas, estados vazios, hierarquia do cabeçalho, botões destrutivos contornados, cadastro e confirmação no cartão de autenticação, atalhos do início agrupados | `ajustes-visuais` | Implementada na branch `feat/ajustes-visuais` |
 
 Pendências da revisão visual da fase 1, para as fases seguintes: alvos de 44 px nos links do menu e nos botões próprios das telas (migrar para `app-botao`) e `input type=date` fora de `app-campo`.
 
