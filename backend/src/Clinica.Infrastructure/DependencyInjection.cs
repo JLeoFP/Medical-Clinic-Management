@@ -111,6 +111,7 @@ public static class DependencyInjection
         servicos.AddScoped<IAuditoria, AuditoriaServico>();
         servicos.AddScoped<ITransacao, TransacaoEf>();
         servicos.AddScoped<SeedAdministrador>();
+        servicos.AddScoped<SeedDemonstracao>();
         servicos.AddSingleton<JobsEmSegundoPlano>();
         servicos.AddHostedService(sp => sp.GetRequiredService<JobsEmSegundoPlano>());
         return servicos;
