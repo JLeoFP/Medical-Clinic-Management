@@ -23,3 +23,8 @@ cobertura/
 .claude/skills/design-taste-frontend
 .claude/skills/frontend-design
 .claude/skills/impeccable
+
+# Referências de design locais (não versionar)
+docs/desing/referencias/portal-referencia.png
+docs/desing/referencias/Fotos/
+.playwright-mcp/
