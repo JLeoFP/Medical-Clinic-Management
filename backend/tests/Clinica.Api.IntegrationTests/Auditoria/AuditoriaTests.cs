@@ -43,6 +43,18 @@ public sealed class AuditoriaTests
     };
 
     [TestMethod]
+    public void Entidades_auditadas_cobrem_as_do_TDD_13_4()
+    {
+        // TDD §13.4 (evolucoes, controles_futuros, tentativas_contato, cobrancas, fechamentos_caixa, turnos, pacientes, parametros) + Medico e TipoAtendimento.
+        string[] esperadas = ["Evolucao", "ControleFuturo", "TentativaContato", "Cobranca", "FechamentoCaixa", "Turno", "Paciente", "Parametro"];
+        var auditadas = typeof(IAuditavel).Assembly.GetTypes()
+            .Where(t => typeof(IAuditavel).IsAssignableFrom(t) && t is { IsClass: true, IsAbstract: false })
+            .Select(t => t.Name).ToList();
+
+        esperadas.Except(auditadas).ShouldBeEmpty("entidades do §13.4 que deixaram de ser auditadas");
+    }
+
+    [TestMethod]
     public async Task Login_do_admin_gera_linha_Login_e_falha_gera_LoginFalho()
     {
         await using var fabrica = await NovaFabricaAsync();

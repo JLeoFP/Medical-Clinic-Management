@@ -282,6 +282,24 @@ public sealed class EstornoTests
     }
 
     [TestMethod]
+    public async Task Estorno_grava_linha_Estorno_na_auditoria_com_usuario_e_colunas_alteradas()
+    {
+        await using var c = await CenarioCobranca.IniciarAsync();
+        var id = (await c.CobrarOkAsync(await c.MarcarAsync("08:00"), "Debito")).GetProperty("id").GetGuid();
+        (await c.EstornarAsync(id)).StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        var linhas = await c.Fabrica.ComoDonoAsync(db =>
+            db.Auditoria.Where(a => a.Entidade == "Cobranca" && a.EntidadeId == id).OrderBy(a => a.OcorridoEm).ToListAsync());
+
+        linhas.Select(a => a.Acao).ShouldBe([AcaoAuditoria.Criacao, AcaoAuditoria.Estorno]);
+        var estorno = linhas[1];
+        estorno.UsuarioId.ShouldNotBeNull();
+        estorno.Perfil.ShouldBe("Recepcao");
+        estorno.DadosAntes.ShouldNotBeNull().ShouldContain("estornada_em");
+        estorno.DadosDepois.ShouldNotBeNull().ShouldContain("justificativa_estorno");
+    }
+
+    [TestMethod]
     public async Task Sem_justificativa_400_e_ja_estornada_422()
     {
         await using var c = await CenarioCobranca.IniciarAsync();

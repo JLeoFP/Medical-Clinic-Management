@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Clinica.Application.Common;
 using Clinica.Domain.Auditoria;
+using Clinica.Domain.Cobrancas;
 using Clinica.Domain.Shared;
 using Clinica.Infrastructure.Persistence;
 using MediatR;
@@ -11,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 namespace Clinica.Infrastructure.Auditoria;
 
 /// <summary>
-/// Grava <c>Criacao</c>/<c>Alteracao</c> das entidades <see cref="IAuditavel"/> na mesma transação do <c>SaveChanges</c>,
-/// com apenas as colunas alteradas (DT-19).
+/// Grava <c>Criacao</c>/<c>Alteracao</c>/<c>Estorno</c> das entidades <see cref="IAuditavel"/> na mesma transação do <c>SaveChanges</c>,
+/// com apenas as colunas alteradas (DT-19). A alteração de <see cref="Cobranca"/> que define <c>EstornadaEm</c> é um <c>Estorno</c>.
 /// </summary>
 public sealed class AuditoriaInterceptor(IUsuarioAtual usuario, TimeProvider relogio) : SaveChangesInterceptor
 {
@@ -68,10 +69,12 @@ public sealed class AuditoriaInterceptor(IUsuarioAtual usuario, TimeProvider rel
                 entidade = $"{entidade}:{valorChave}";
             }
 
+            var estorno = !criacao && e.Entity is Cobranca && props.Any(p => p.Metadata.Name == nameof(Cobranca.EstornadaEm));
+            var acao = criacao ? AcaoAuditoria.Criacao : estorno ? AcaoAuditoria.Estorno : AcaoAuditoria.Alteracao;
             var antes = criacao ? null : Serializar(props, p => p.OriginalValue);
             var depois = Serializar(props, p => p.CurrentValue);
             db.Set<RegistroAuditoria>().Add(new RegistroAuditoria(
-                relogio.GetUtcNow(), criacao ? AcaoAuditoria.Criacao : AcaoAuditoria.Alteracao, entidade,
+                relogio.GetUtcNow(), acao, entidade,
                 usuario.Id, usuario.Perfil, entidadeId, dadosAntes: antes, dadosDepois: depois,
                 ip: usuario.Ip, correlationId: usuario.CorrelationId));
         }
