@@ -90,12 +90,12 @@ test('Fluxo 2 (conta): cria conta, confirma o e-mail, completa o cadastro e entr
   await page.getByRole('button', { name: 'Concluir cadastro' }).click();
 
   await expect(page).toHaveURL(/\/portal\/inicio$/);
-  await expect(page.getByRole('heading', { name: 'Olá, Bruno Lima' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Olá, Bruno', exact: true })).toBeVisible();
   await semRolagemHorizontal(page);
 
   // A sessão sobrevive à recarga e o paciente não alcança a área interna.
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Olá, Bruno Lima' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Olá, Bruno', exact: true })).toBeVisible();
   await page.goto('/app/inicio');
   await expect(page).toHaveURL(/\/portal\/inicio$/);
 

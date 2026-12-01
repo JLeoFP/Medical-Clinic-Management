@@ -153,6 +153,19 @@ test('Fluxo 2 (turnos): cria conta, marca, vê, reprograma e cancela um turno; t
   await expect(page.getByText('Você não tem turnos agendados.')).toBeVisible();
   await semRolagemHorizontal(page);
 
+  // Falha da API-33: o início avisa o erro, não afirma que não há turnos e mantém os atalhos.
+  await page.route('**/api/v1/portal/turnos', (rota) =>
+    rota.fulfill({ status: 500, contentType: 'application/json', body: '{}' }),
+  );
+  await page.reload();
+  await expect(aviso(page, 'Não foi possível carregar seus turnos.')).toBeVisible();
+  await expect(page.getByText('Você não tem turnos agendados.')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Marcar um turno' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Meus turnos' })).toBeVisible();
+  await page.unroute('**/api/v1/portal/turnos');
+  await page.reload();
+  await expect(page.getByText('Você não tem turnos agendados.')).toBeVisible();
+
   // HU-06: marca um turno distante (mais de 24 h), que aparece em "Meus turnos".
   const dataDistante = emDias(3);
   await marcarPeloPortal(page, nomeMedico, nomeTipo, dataDistante, '08:00');
