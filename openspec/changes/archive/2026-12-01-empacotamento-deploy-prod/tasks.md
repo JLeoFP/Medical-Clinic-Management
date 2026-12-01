@@ -26,7 +26,7 @@
 - [x] 6.1 `deploy/README.md` com o passo a passo manual da infraestrutura (EC2 com swap e Elastic IP, security group, instance profile do SSM, role OIDC, CloudFront com os comportamentos `/api/*` e `/*`, Budgets, variáveis e segredos do repositório) e o resultado do ensaio; verificar relendo cada passo contra TDD §18.2 e §18.3
 - [x] 6.2 Atualizar o TDD: §13.5 (encaminhamento), §18.3 (health em `/health/ready`, `nginx.conf` gerado, variável `DEPLOY_HABILITADO`) e §22.6 (estado da 4b)
 - [x] 6.3 Rodar `dotnet build`, `dotnet format --verify-no-changes`, `dotnet test`, `npm run format:check`, `ng lint`, `ng build` e a suíte Vitest; todos verdes
-- [ ] 6.4 Abrir o PR com `.github/pull_request_template.md`
+- [x] 6.4 Abrir o PR com `.github/pull_request_template.md`
 
 ## Workflow follow-up
 
