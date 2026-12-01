@@ -1,6 +1,6 @@
 ## Why
 
-`/portal/entrar` é a porta de entrada pública da aplicação (change `entrada-portal`), mas mostra só um cartão de login estreito, sem nada que apresente a clínica ao paciente. A referência `docs/desing/referencias/portal-referencia.png` define como essa entrada deve ficar (DT-52).
+`/portal/entrar` é a porta de entrada pública da aplicação (change `entrada-portal`), mas mostra só um cartão de login estreito, sem nada que apresente a clínica ao paciente. A referência visual fornecida pela usuária (mantida fora do repositório) define como essa entrada deve ficar (DT-52).
 
 ## What Changes
 

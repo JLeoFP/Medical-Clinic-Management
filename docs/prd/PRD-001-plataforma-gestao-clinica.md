@@ -7,7 +7,7 @@
 | **Data** | 2026-11-18 (revisado em 2026-11-24, 2026-11-25 e 2026-12-01) |
 | **Autor** | Leo Fzp (gerado com apoio da skill `generate-prd`) |
 | **Prompt de origem** | "lea el archivo @docs/Entrevista.md y cree un PRD basado en ella." |
-| **Fontes** | `docs/Entrevista.md` (entrevista com Patricia); `README.md`; clarificações com o usuário em 2026-11-18, 2026-11-24, 2026-11-25 e 2026-12-01; referência visual `docs/desing/referencias/portal-referencia.png` |
+| **Fontes** | `docs/Entrevista.md` (entrevista com Patricia); `README.md`; clarificações com o usuário em 2026-11-18, 2026-11-24, 2026-11-25 e 2026-12-01; referência visual do portal fornecida pela usuária (mantida fora do repositório) |
 
 ---
 
