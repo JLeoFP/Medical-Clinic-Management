@@ -419,13 +419,13 @@ describe('ReprogramarTurno', () => {
 describe('InicioPortal', () => {
   const portal = { meusTurnos: vi.fn() };
 
-  async function abrir(): Promise<Fixture> {
+  async function abrir(nome: string | null = 'Ana'): Promise<Fixture> {
     TestBed.configureTestingModule({
       imports: [InicioPortal],
       providers: [
         provideRouter([]),
         { provide: PortalApi, useValue: portal },
-        { provide: AuthStore, useValue: { usuario: () => ({ nome: 'Ana' }) } },
+        { provide: AuthStore, useValue: { usuario: () => (nome === null ? null : { nome }) } },
       ],
     });
     const f = TestBed.createComponent(InicioPortal);
@@ -458,6 +458,69 @@ describe('InicioPortal', () => {
     const f = await abrir();
 
     expect(texto(f)).toContain('Você não tem turnos agendados.');
+    expect(texto(f)).not.toContain('Carregando');
     expect(el(f).querySelector('a[href="/portal/turnos/novo"]')).not.toBeNull();
+  });
+
+  it('enquanto carrega mostra o estado de carregamento e não afirma que não há turnos', async () => {
+    let concluir!: (turnos: unknown[]) => void;
+    portal.meusTurnos.mockReturnValue(new Promise((resolve) => (concluir = resolve)));
+    TestBed.configureTestingModule({
+      imports: [InicioPortal],
+      providers: [
+        provideRouter([]),
+        { provide: PortalApi, useValue: portal },
+        { provide: AuthStore, useValue: { usuario: () => ({ nome: 'Ana' }) } },
+      ],
+    });
+    const f = TestBed.createComponent(InicioPortal);
+    f.detectChanges();
+
+    expect(el(f).querySelector('[role="status"]')?.textContent).toContain('Carregando seus turnos');
+    expect(texto(f)).not.toContain('Você não tem turnos agendados.');
+    expect(el(f).querySelector('a[href="/portal/turnos/novo"]')).not.toBeNull();
+
+    concluir([]);
+    await estavel(f);
+    expect(texto(f)).toContain('Você não tem turnos agendados.');
+  });
+
+  it('se a consulta falha mostra o erro, não afirma que não há turnos e mantém os atalhos', async () => {
+    TestBed.configureTestingModule({
+      imports: [InicioPortal],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: AuthStore, useValue: { usuario: () => ({ nome: 'Ana' }) } },
+      ],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const f = TestBed.createComponent(InicioPortal);
+    f.detectChanges();
+    http.expectOne('/api/v1/portal/turnos').flush(null, { status: 500, statusText: 'Server Error' });
+    await estavel(f);
+
+    expect(el(f).querySelector('[role="alert"]')?.textContent).toContain('Não foi possível carregar seus turnos.');
+    expect(texto(f)).not.toContain('Você não tem turnos agendados.');
+    expect(texto(f)).not.toContain('Carregando');
+    expect(el(f).querySelector('a[href="/portal/turnos/novo"]')).not.toBeNull();
+    expect(el(f).querySelector('a[href="/portal/turnos"]')).not.toBeNull();
+    http.verify();
+  });
+
+  it.each([
+    ['Maria Aparecida dos Santos', 'Olá, Maria'],
+    ['  Maria   Aparecida ', 'Olá, Maria'],
+    ['Ana', 'Olá, Ana'],
+    ['   ', 'Olá'],
+    ['', 'Olá'],
+    [null, 'Olá'],
+  ])('saúda pelo primeiro nome: %j vira "%s"', async (nome, titulo) => {
+    portal.meusTurnos.mockResolvedValue([]);
+    const f = await abrir(nome);
+
+    expect(h1(f)).toEqual([titulo]);
+    expect(texto(f)).not.toContain('undefined');
   });
 });

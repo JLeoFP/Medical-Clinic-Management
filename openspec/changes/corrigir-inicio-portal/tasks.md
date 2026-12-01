@@ -1,7 +1,7 @@
 ## 1. Início do paciente
 
-- [ ] 1.1 Em `inicio-portal.ts`, adicionar os sinais `carregando` e `erro`, o `app-aviso` de erro, o estado "Carregando seus turnos…" com `role="status"` e o texto "Você não tem turnos agendados." só sem erro e sem carregar, com os atalhos fora dos `@if` (D1, D2); testes no bloco `InicioPortal` de `portal-turnos.spec.ts`: carregando (promessa pendente: texto de carregando, sem "Você não tem turnos"), erro (aviso com `role="alert"`, sem "Você não tem turnos" e com os dois atalhos), e os casos atuais (com turno, sem turnos) continuam passando; verificar com `npx ng test --watch=false --include src/app/features/portal/portal-turnos.spec.ts`
-- [ ] 1.2 Trocar o título por `computed` com o primeiro nome (D3); testes: "Maria Aparecida" → `Olá, Maria`, espaços extras, nome vazio e ausente → `Olá` (nunca "undefined"); verificar com Vitest
+- [x] 1.1 Em `inicio-portal.ts`, adicionar os sinais `carregando` e `erro`, o `app-aviso` de erro, o estado "Carregando seus turnos…" com `role="status"` e o texto "Você não tem turnos agendados." só sem erro e sem carregar, com os atalhos fora dos `@if` (D1, D2); testes no bloco `InicioPortal` de `portal-turnos.spec.ts`: carregando (promessa controlada: texto de carregando, sem "Você não tem turnos"), erro (500 HTTP real com `HttpTestingController`: aviso com `role="alert"`, sem "Você não tem turnos" e com os dois atalhos), e os casos atuais (com turno, sem turnos) continuam passando; verificar com `npx ng test --watch=false --include src/app/features/portal/portal-turnos.spec.ts`
+- [x] 1.2 Trocar o título por `computed` com o primeiro nome (D3); testes: "Maria Aparecida" → `Olá, Maria`, espaços extras, nome vazio e ausente → `Olá` (nunca "undefined"); verificar com Vitest
 
 ## 2. E2E
 
