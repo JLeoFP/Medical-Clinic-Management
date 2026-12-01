@@ -114,7 +114,7 @@ A plataforma é uma aplicação web composta por uma API REST em **.NET 10** (DT
 | DT-50 | FRW | Identidade visual da clínica: paleta 60/30/10 com acento teal clínico, sidebar escuro, Manrope + Inter e tokens em `@theme`; marca "Clínica Médica Futura" | Aceita |
 | DT-50 | ARQ | Eventos de domínio publicados na transação, antes do commit | Aceita |
 | DT-51 | DAT | Data-base e limites do prazo do controle futuro | Aceita |
-| DT-52 | FRW | Login do portal com painel institucional (foto da referência, missão, visão e valores); exceção à DT-50 quanto a fotos | Aceita |
+| DT-52 | FRW | Login do portal com painel institucional (foto fornecida pelo usuário, missão, visão e valores); exceção à DT-50 quanto a fotos | Aceita |
 
 ## 5. Visão geral da arquitetura
 
@@ -2048,13 +2048,13 @@ Não há backup automático (DT-43): o RNF-08 foi removido do PRD e o ambiente c
 
 **Contexto:** `/portal/entrar` é a porta de entrada pública (change `entrada-portal`), mas mostra só o cartão de login. A referência pede um painel institucional com foto, título, missão, visão e valores. A DT-50 excluía fotos por falta de asset licenciado.
 
-**Opções consideradas:** 1. Painel sem foto (gradiente e onda em SVG); 2. **Painel com a foto da própria referência**; 3. Foto de banco de imagens livre.
+**Opções consideradas:** 1. Painel sem foto (gradiente e onda em SVG); 2. Recorte da foto da referência (só ~470×941 px sem texto embutido); 3. **Foto fornecida pelo usuário, composta para o painel**; 4. Foto de banco de imagens livre.
 
-**Decisão:** opção 2, por escolha do usuário, que declara ter direito de uso sobre a imagem da referência. Só a região limpa da foto (sem textos embutidos) é recortada para `frontend/public/portal/consulta.jpg` (JPEG, ~50 KB) e servida pela própria origem (CSP `img-src 'self'`); título, missão, visão e valores são texto HTML fixo no template, com a redação da referência. O painel só aparece a partir de `lg` e só em `/portal/entrar`, depois do formulário no DOM; a foto é decorativa (`alt=""`) e o texto fica sobre um véu opaco de `marca-50`, preservando contraste AA. O cartão de login ganha subtítulo, botão de largura total, links centralizados e divisor antes de "Acesso da clínica". Exceção pontual à DT-50 quanto a fotos; paleta, fontes e tokens continuam os da DT-50, sem novas dependências.
+**Decisão:** opção 3, por escolha do usuário, que declara ter direito de uso sobre a imagem (originais em `docs/desing/referencias/Fotos/`, 2400×2000, sem texto, assunto à direita e metade esquerda livre). A SPA serve duas versões JPEG pela própria origem (CSP `img-src 'self'`): `frontend/public/portal/consulta-1200.jpg` (~85 KB) e `consulta-2400.jpg` (~230 KB), escolhidas pelo navegador via `srcset`/`sizes`; título, missão, visão e valores são texto HTML fixo no template, com a redação da referência. O painel só aparece a partir de `lg` e só em `/portal/entrar`, depois do formulário no DOM; a foto é decorativa (`alt=""`) e o texto fica sobre um véu opaco de `marca-50`, preservando contraste AA. O cartão de login ganha subtítulo, botão de largura total, links centralizados e divisor antes de "Acesso da clínica". Exceção pontual à DT-50 quanto a fotos; paleta, fontes e tokens continuam os da DT-50, sem novas dependências.
 
 **Justificativa:** reaproveita o `CartaoAutenticacao` e os tokens existentes; o recorte evita texto rasterizado (inacessível e duplicado).
 
-**Consequências:** (+) entrada do portal alinhada à referência; (−) resolução da foto limitada à da referência (~470×941 px); textos institucionais mudam só por código; o direito de uso da imagem é responsabilidade declarada do usuário.
+**Consequências:** (+) entrada do portal alinhada à referência, nítida até telas de alta densidade; (−) ~230 KB a mais no primeiro acesso em telas grandes (nada em celular, onde o painel não aparece); textos institucionais mudam só por código; o direito de uso da imagem é responsabilidade declarada do usuário.
 
 ## 21. Matriz de rastreabilidade
 
