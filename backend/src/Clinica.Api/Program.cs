@@ -5,6 +5,7 @@ using Clinica.Application.Common;
 using Clinica.Infrastructure;
 using Clinica.Infrastructure.Persistence;
 using Clinica.Infrastructure.Seed;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Serilog;
 using Serilog.Formatting.Compact;
@@ -38,12 +39,32 @@ if (builder.Environment.IsDevelopment())
     builder.Services.Replace(ServiceDescriptor.Singleton<TimeProvider>(sp => sp.GetRequiredService<RelogioDeslocavel>()));
 }
 
+// Atrás do Nginx e do CloudFront (DT-41): IP e esquema reais vêm de X-Forwarded-*. Desligado por padrão; ver design D5.
+var encaminhamentoProxy = builder.Configuration.GetValue<bool>("Seguranca:EncaminhamentoProxy:Habilitado");
+if (encaminhamentoProxy)
+{
+    builder.Services.Configure<ForwardedHeadersOptions>(o =>
+    {
+        o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+        // Só os dois últimos saltos (<cliente>, <borda do CloudFront>): um X-Forwarded-For forjado pelo cliente não vence.
+        o.ForwardLimit = 2;
+        // shortcut: confia em qualquer proxy porque a API só é alcançável pelo Nginx (rede interna do compose); revisar se a API for publicada.
+        o.KnownIPNetworks.Clear();
+        o.KnownProxies.Clear();
+    });
+}
+
 var app = builder.Build();
 
 // Comando de demonstração (DT-43): semeia dados fictícios e encerra, sem subir o servidor.
 if (args.Contains("--seed-demo"))
 {
     return await SemearDemonstracaoAsync(app);
+}
+
+if (encaminhamentoProxy)
+{
+    app.UseForwardedHeaders();
 }
 
 // Somente desenvolvimento local em http://localhost: os cookies __Host- exigem Secure e o antiforgery recusa requisição

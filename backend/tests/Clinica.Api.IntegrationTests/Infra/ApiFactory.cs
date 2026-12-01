@@ -80,6 +80,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     /// <summary>Requisições por minuto e por IP nos endpoints de acesso; alto para não atrapalhar os demais testes.</summary>
     public int LimiteAcesso { get; set; } = 10_000;
 
+    /// <summary>Ajustes de configuração extras do host (chave → valor).</summary>
+    public Dictionary<string, string?> Ajustes { get; } = [];
+
     /// <summary>Registros extras de serviços (substituições, handlers de teste).</summary>
     public Action<IServiceCollection>? Servicos { get; set; }
 
@@ -91,6 +94,11 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         {
             builder.UseSetting("ADMIN_EMAIL", EmailAdmin);
             builder.UseSetting("ADMIN_SENHA_INICIAL", SenhaAdmin);
+        }
+
+        foreach (var (chave, valor) in Ajustes)
+        {
+            builder.UseSetting(chave, valor);
         }
 
         builder.UseSetting("Seguranca:LimiteAcesso:Permitidas", LimiteAcesso.ToString(System.Globalization.CultureInfo.InvariantCulture));
@@ -116,9 +124,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     }
 
     /// <summary>Cliente HTTP que mantém cookies e envia <c>X-XSRF-TOKEN</c> automaticamente nas escritas.</summary>
-    public Navegador NovoNavegador() => new(CreateClient(new WebApplicationFactoryClientOptions
+    public Navegador NovoNavegador(string esquema = "https") => new(CreateClient(new WebApplicationFactoryClientOptions
     {
-        BaseAddress = new Uri("https://localhost"),
+        BaseAddress = new Uri($"{esquema}://localhost"),
         HandleCookies = false,
         AllowAutoRedirect = false,
     }));
@@ -131,6 +139,9 @@ public sealed class Navegador(HttpClient http)
 
     public IReadOnlyDictionary<string, string> Cookies => _cookies;
 
+    /// <summary>Cabeçalhos enviados em toda requisição (por exemplo, <c>X-Forwarded-For</c> de um proxy).</summary>
+    public Dictionary<string, string> CabecalhosExtras { get; } = [];
+
     /// <summary>Injeta um cookie (por exemplo, um de sessão já revogada).</summary>
     public void DefinirCookie(string nome, string valor) => _cookies[nome] = valor;
 
@@ -140,6 +151,11 @@ public sealed class Navegador(HttpClient http)
         if (corpo is not null)
         {
             req.Content = JsonContent.Create(corpo);
+        }
+
+        foreach (var (nome, valor) in CabecalhosExtras)
+        {
+            req.Headers.Add(nome, valor);
         }
 
         if (_cookies.Count > 0)
