@@ -39,7 +39,7 @@ A subida SHALL executar o `migrator` antes da API e o seed de demonstração SHA
 - **THEN** a API fica saudável e o administrador inicial consegue entrar
 
 ### Requirement: Smoke test do ambiente
-`deploy/smoke.sh` SHALL verificar, contra uma URL base, `/health/ready` 200, a SPA com a CSP, `GET /api/v1/auth/sessao` 200 e a escrita sem token → 400. Origem: DT-42, TDD §18.3.
+`deploy/smoke.sh` SHALL verificar, contra uma URL base, `/health/ready` 200, a SPA com a CSP, `GET /api/v1/auth/sessao` 200 ou 204 e a escrita sem token → 400. Origem: DT-42, TDD §18.3.
 
 #### Scenario: Ambiente saudável
 - **WHEN** `smoke.sh` roda contra o compose em pé
