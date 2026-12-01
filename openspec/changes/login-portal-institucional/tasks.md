@@ -9,4 +9,4 @@
 
 ## 3. Verificação final
 
-- [ ] 3.1 Rodar `npm run format:check`, `ng lint`, `ng build`, a suíte Vitest e os E2E `login`, `acessibilidade` e `csp`; todos verdes
+- [x] 3.1 Rodar `npm run format:check`, `ng lint`, `ng build`, a suíte Vitest e os E2E `login`, `acessibilidade` e `csp`; todos verdes
