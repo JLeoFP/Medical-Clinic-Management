@@ -21,6 +21,6 @@ Nenhuma.
 ## Impact
 
 - Frontend: `shared/ui/cartao-autenticacao.ts`, `features/entrar/entrar.ts`, `frontend/public/portal/consulta.jpg` e os testes `entrar.spec.ts` e `ui.spec.ts`; E2E de acessibilidade e login rodam sem alteração esperada.
-- Documentação: TDD DT-52 e §22.9 (já registrados).
+- Documentação: PRD RF-40 e HU-11; TDD DT-52 e §22.9 (já registrados).
 - Backend, banco, API e dependências: sem mudança.
-- Rastreabilidade: RF-24, RNF-04, RNF-05, RNF-09; DT-50, DT-52.
+- Rastreabilidade: RF-40, RF-24, RNF-04, RNF-05, RNF-09; DT-50, DT-52.
