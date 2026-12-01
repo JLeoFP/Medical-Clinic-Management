@@ -1,6 +1,6 @@
 ## 1. Cartão de autenticação
 
-- [ ] 1.1 Adicionar a `CartaoAutenticacao` os inputs `subtitulo` e `comPainel` e o slot `[painel]` (D1, D2): com `comPainel`, grade `lg` de duas colunas, cartão `max-w-md`, `h1` `sm:text-3xl` e botão de largura total; sem ele, saída idêntica à atual. Teste em `ui.spec.ts`: sem `comPainel` não há `aside` nem subtítulo; com ele, subtítulo e painel projetado após o `main`. Verificar com `npx ng test --watch=false`
+- [x] 1.1 Adicionar a `CartaoAutenticacao` os inputs `subtitulo` e `comPainel` e o slot `[painel]` (D1, D2): com `comPainel`, grade `lg` de duas colunas, cartão `max-w-md`, `h1` `sm:text-3xl` e botão de largura total; sem ele, saída idêntica à atual. Teste em `ui.spec.ts`: sem `comPainel` não há `aside` nem subtítulo; com ele, subtítulo e painel projetado após o `main`. Verificar com `npx ng test --watch=false`
 
 ## 2. Login do portal
 
