@@ -41,7 +41,7 @@ import { PortalApi, TurnoPortal } from './portal.api';
                       <a [routerLink]="['/portal/turnos', t.id, 'reprogramar']" appLinkBotao="secundario"
                         >Reprogramar</a
                       >
-                      <app-botao variante="perigo" (clicar)="cancelar(t)">Cancelar turno</app-botao>
+                      <app-botao variante="perigo-contorno" (clicar)="cancelar(t)">Cancelar turno</app-botao>
                     </div>
                   } @else {
                     <p class="mt-2 text-sm">Para alterar este turno, entre em contato com a clínica.</p>
@@ -96,6 +96,7 @@ export class MeusTurnos implements OnInit {
       titulo: 'Cancelar turno',
       mensagem: `Deseja cancelar o turno de ${this.quando(t)} com ${t.medicoNome}?`,
       confirmar: 'Cancelar turno',
+      perigoso: true,
     });
     if (!confirmado) return;
     this.erro.set(null);

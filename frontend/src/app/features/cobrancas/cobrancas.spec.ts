@@ -178,6 +178,7 @@ describe('tela de cobranças', () => {
     expect(botoes(f, /^\s*Cobrar/)).toHaveLength(1);
     expect(botoes(f, /^\s*Cobrar/)[0]!.textContent).toContain('Bia Lima');
     expect(botoes(f, /^\s*Estornar/)).toHaveLength(1);
+    expect(botoes(f, /^\s*Estornar/)[0].className).toContain('border-perigo');
   });
 
   it('tem um único h1 "Cobranças" no cabeçalho padronizado', async () => {
