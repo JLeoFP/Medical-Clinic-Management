@@ -172,6 +172,33 @@ public sealed class CorrelacaoMiddleware(RequestDelegate proximo)
     }
 }
 
+/// <summary>
+/// Acrescenta os cabeçalhos de segurança a toda resposta e <c>Cache-Control: no-store</c> às rotas de <c>/api</c>, inclusive nos erros
+/// (DT-22, TDD §13.5). HSTS e a CSP da SPA ficam com o proxy (CloudFront/Nginx).
+/// </summary>
+public sealed class CabecalhosSegurancaMiddleware(RequestDelegate proximo)
+{
+    /// <summary>Executa o middleware.</summary>
+    public Task InvokeAsync(HttpContext contexto)
+    {
+        // OnStarting roda logo antes do envio, então vale também para respostas geradas por tratadores de erro.
+        contexto.Response.OnStarting(() =>
+        {
+            var cabecalhos = contexto.Response.Headers;
+            cabecalhos["X-Content-Type-Options"] = "nosniff";
+            cabecalhos["Referrer-Policy"] = "no-referrer";
+            cabecalhos["X-Frame-Options"] = "DENY";
+            if (contexto.Request.Path.StartsWithSegments("/api"))
+            {
+                cabecalhos.CacheControl = "no-store";
+            }
+
+            return Task.CompletedTask;
+        });
+        return proximo(contexto);
+    }
+}
+
 /// <summary>Traduz exceções em ProblemDetails com <c>code</c> e <c>traceId</c> (DT-39).</summary>
 public sealed class TratadorDeExcecoes(IProblemDetailsService problemas, ILogger<TratadorDeExcecoes> log) : IExceptionHandler
 {
