@@ -1,7 +1,7 @@
 import { Component, computed, input, output } from '@angular/core';
 
 /** Variantes visuais compartilhadas por `Botao` e `LinkBotao`. */
-export type VarianteBotao = 'primario' | 'secundario' | 'perigo' | 'fantasma';
+export type VarianteBotao = 'primario' | 'secundario' | 'perigo' | 'perigo-contorno' | 'fantasma';
 
 /** Classes de aparência dos botões (cores por token, alvo mínimo de 44 px). */
 export function classesBotao(variante: VarianteBotao): string {
@@ -11,6 +11,7 @@ export function classesBotao(variante: VarianteBotao): string {
     primario: 'bg-marca-600 text-white hover:bg-marca-700',
     secundario: 'border border-borda bg-superficie text-texto hover:bg-fundo',
     perigo: 'bg-perigo text-white hover:opacity-90',
+    'perigo-contorno': 'border border-perigo bg-superficie text-perigo hover:bg-perigo-fundo',
     fantasma: 'bg-transparent text-marca-700 hover:bg-marca-50',
   }[variante];
   return `${base} ${cor}`;
