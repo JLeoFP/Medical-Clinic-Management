@@ -12,7 +12,7 @@ let proximo = 0;
   },
   template: `
     @if (titulo()) {
-      <h2 [id]="idTitulo" class="mb-2 font-titulo text-xl font-semibold">{{ titulo() }}</h2>
+      <h2 [id]="idTitulo" class="mb-2 font-titulo text-lg font-semibold">{{ titulo() }}</h2>
     }
     <ng-content />
   `,

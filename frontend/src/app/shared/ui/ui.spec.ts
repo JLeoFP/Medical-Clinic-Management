@@ -85,14 +85,43 @@ describe('shared/ui — acessibilidade básica', () => {
     expect(el.querySelector('#nome')?.getAttribute('aria-describedby')).toBe('nome-erro');
   });
 
-  it('tabela rola dentro do próprio contêiner e exibe estado vazio', async () => {
+  it('tabela vazia mostra o estado vazio com ícone, sem table nem cabeçalho', async () => {
     const f = TestBed.createComponent(Tabela);
     f.componentRef.setInput('descricao', 'Pacientes');
     f.componentRef.setInput('colunas', [{ chave: 'nome', titulo: 'Nome' }]);
     await f.whenStable();
     const el = f.nativeElement as HTMLElement;
-    expect(el.querySelector('div.overflow-x-auto table')?.getAttribute('aria-label')).toBe('Pacientes');
-    expect(el.textContent).toContain('Nenhum registro encontrado.');
+    const vazio = el.querySelector('[role="status"]')!;
+    expect(vazio.textContent).toContain('Nenhum registro encontrado.');
+    expect(vazio.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(el.querySelector('table')).toBeNull();
+    expect(el.querySelector('th')).toBeNull();
+  });
+
+  it('tabela com linhas tem região rolável por teclado, papéis explícitos e data-label', async () => {
+    const f = TestBed.createComponent(Hospedeiro);
+    await f.whenStable();
+    const el = f.nativeElement as HTMLElement;
+    const regiao = el.querySelector('div[role="region"]')!;
+    expect(regiao.getAttribute('tabindex')).toBe('0');
+    expect(regiao.getAttribute('aria-label')).toBe('Pacientes');
+    expect(regiao.className).toContain('overflow-x-auto');
+    const papeis = ['table', 'columnheader', 'row', 'cell'].map((p) => el.querySelector(`[role="${p}"]`));
+    expect(papeis.every((x) => x !== null)).toBe(true);
+    expect(el.querySelector('td')?.getAttribute('data-label')).toBe('Nome');
+    expect(el.querySelector('tbody tr, tr[cdk-row]')).not.toBeNull();
+    expect(el.querySelector('td')?.className).toContain('max-md:');
+  });
+
+  it('botão perigo-contorno tem borda e texto de perigo sobre a superfície', async () => {
+    const f = TestBed.createComponent(Botao);
+    f.componentRef.setInput('variante', 'perigo-contorno');
+    await f.whenStable();
+    const b = (f.nativeElement as HTMLElement).querySelector('button') as HTMLButtonElement;
+    expect(b.className).toContain('border-perigo');
+    expect(b.className).toContain('text-perigo');
+    expect(b.className).toContain('bg-superficie');
+    expect(b.className).not.toContain('bg-perigo ');
   });
 
   it.each<[TipoAviso, string]>([
@@ -147,6 +176,8 @@ describe('shared/ui — cabeçalho, cartão e link-botão', () => {
     expect(el.querySelectorAll('app-cabecalho-pagina h1').length).toBe(1);
     expect(el.querySelector('app-cabecalho-pagina h1')?.textContent?.trim()).toBe('Pacientes');
     expect(el.querySelector('header a')?.textContent).toBe('Novo paciente');
+    expect(el.querySelector('app-cabecalho-pagina h1')?.className).toContain('md:text-3xl');
+    expect(el.querySelector('app-cabecalho-pagina header')?.className).toContain('justify-between');
   });
 
   it('CabecalhoPagina aplica o id ao h1 e focar() leva o foco a ele', async () => {
@@ -180,5 +211,6 @@ describe('shared/ui — cabeçalho, cartão e link-botão', () => {
     expect(com.getAttribute('aria-labelledby')).toBe(h2.id);
     expect(sem.getAttribute('role')).toBeNull();
     expect(sem.querySelector('h2')).toBeNull();
+    expect(h2.className).toContain('text-lg');
   });
 });
