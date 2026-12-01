@@ -25,7 +25,9 @@ describe('Inicio', () => {
     const f = criar({ nome: 'Ana Souza', perfis: ['Recepcao'] });
     await f.whenStable();
     const el = f.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('h1')).toHaveLength(1);
     expect(el.querySelector('h1')?.textContent).toBe('Início');
+    expect(el.querySelector('h1')?.className).toContain('sr-only');
     expect(el.querySelector('#boas-vindas')?.textContent).toContain('Olá, Ana Souza');
   });
 
@@ -38,6 +40,22 @@ describe('Inicio', () => {
     expect(texto).not.toContain('Usuários');
     expect(texto).not.toContain('Relatórios');
     expect(texto).not.toContain('Resumo do seu dia');
+  });
+
+  it('Administrador vê os atalhos agrupados em Operação e Administração', async () => {
+    const f = criar({ nome: 'Ad', perfis: ['Administrador'] });
+    await f.whenStable();
+    const el = f.nativeElement as HTMLElement;
+    const titulos = [...el.querySelectorAll('nav[aria-label="Atalhos"] h2')].map((h) => h.textContent);
+    expect(titulos).toEqual(['Operação', 'Administração']);
+    const adm = el.querySelectorAll('nav[aria-label="Atalhos"] section')[1].textContent;
+    for (const r of ['Usuários', 'Médicos', 'Tipos de atendimento', 'Parâmetros']) expect(adm).toContain(r);
+  });
+
+  it('Recepção, sem itens de administração, não vê títulos de grupo', async () => {
+    const f = criar({ nome: 'Ana', perfis: ['Recepcao'] });
+    await f.whenStable();
+    expect((f.nativeElement as HTMLElement).querySelector('nav[aria-label="Atalhos"] h2')).toBeNull();
   });
 
   it('ícones dos atalhos são aria-hidden e os alvos têm 44 px', async () => {

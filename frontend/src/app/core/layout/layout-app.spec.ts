@@ -9,12 +9,12 @@ import { LayoutApp, NAVEGACAO } from './layout-app';
 @Component({ template: '' })
 class Vazio {}
 
-function criar(perfis: string[], estreito = false) {
+function criar(perfis: string[], estreito = false, nome = 'Ana') {
   const largura = new BehaviorSubject({ matches: estreito, breakpoints: {} });
   TestBed.configureTestingModule({
     providers: [
       provideRouter(NAVEGACAO.map((i) => ({ path: i.rota.slice(1), component: Vazio }))),
-      { provide: AuthStore, useValue: { usuario: signal({ nome: 'Ana', perfis }), sair: async () => undefined } },
+      { provide: AuthStore, useValue: { usuario: signal({ nome, perfis }), sair: async () => undefined } },
       { provide: BreakpointObserver, useValue: { observe: () => largura } },
     ],
   });
@@ -28,6 +28,13 @@ describe('NAVEGACAO', () => {
     expect(NAVEGACAO.every((i) => !!i.icone)).toBe(true);
     expect(new Set(NAVEGACAO.map((i) => i.rota)).size).toBe(NAVEGACAO.length);
     expect(NAVEGACAO.every((i) => i.descricao.length > 0)).toBe(true);
+    expect(NAVEGACAO.every((i) => ['operacao', 'administracao'].includes(i.grupo))).toBe(true);
+    expect(NAVEGACAO.filter((i) => i.grupo === 'administracao').map((i) => i.rota)).toEqual([
+      '/app/admin/usuarios',
+      '/app/admin/medicos',
+      '/app/admin/tipos-atendimento',
+      '/app/admin/parametros',
+    ]);
   });
 });
 
@@ -54,6 +61,12 @@ describe('LayoutApp', () => {
     await f.whenStable();
     expect(el.querySelector('header')?.textContent).toContain('Ana');
     expect(el.querySelector('header')?.textContent).toContain('Médico');
+  });
+
+  it('a barra superior não repete o perfil quando ele é igual ao nome', async () => {
+    const { f, el } = criar(['Administrador'], false, 'Administrador');
+    await f.whenStable();
+    expect(el.querySelector('header')?.textContent?.match(/Administrador/g)).toHaveLength(1);
   });
 
   it('gaveta: abre pelo botão, fecha com Esc e devolve o foco ao botão', async () => {
