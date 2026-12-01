@@ -8,7 +8,10 @@ import { Component, input } from '@angular/core';
 @Component({
   selector: 'app-cartao-autenticacao',
   template: `
-    <div class="grid min-h-dvh" [class]="comPainel() ? 'lg:grid-cols-[3fr_2fr]' : ''">
+    <div
+      class="grid min-h-dvh"
+      [class]="comPainel() ? 'lg:grid-cols-[minmax(0,1fr)_28rem] xl:grid-cols-[minmax(0,1fr)_32rem]' : ''"
+    >
       <div class="grid place-items-center py-6">
         <main
           class="w-[calc(100%-2rem)] rounded-cartao bg-superficie p-6 shadow-cartao sm:p-8 [&_form_button]:w-full"

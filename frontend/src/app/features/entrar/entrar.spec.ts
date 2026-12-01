@@ -102,6 +102,33 @@ describe('Entrar', () => {
     expect(textos).not.toContain('Ainda não tenho conta');
   });
 
+  it('em /portal/entrar mostra subtítulo, divisor e o painel institucional depois do formulário; em /entrar não', async () => {
+    const portal = TestBed.createComponent(Entrar);
+    portal.componentRef.setInput('area', 'portal');
+    await portal.whenStable();
+    const el = portal.nativeElement as HTMLElement;
+    const painel = el.querySelector('aside[painel]')!;
+
+    expect(el.querySelectorAll('h1')).toHaveLength(1);
+    expect(el.textContent).toContain('Bem-vindo à sua área de atendimento.');
+    expect(el.querySelector('hr + a')?.textContent?.trim()).toBe('Acesso da clínica');
+    expect(painel.textContent).toContain('Cuidar de pessoas é o que nos move.');
+    expect([...painel.querySelectorAll('h2')].map((h) => h.textContent?.trim())).toEqual([
+      'Nossa missão',
+      'Nossa visão',
+      'Nossos valores',
+    ]);
+    expect(painel.querySelector('img')).toBeNull();
+    expect(el.querySelector('form')!.compareDocumentPosition(painel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    const interna = TestBed.createComponent(Entrar);
+    await interna.whenStable();
+    const ei = interna.nativeElement as HTMLElement;
+    expect(ei.querySelector('aside')).toBeNull();
+    expect(ei.querySelector('hr')).toBeNull();
+    expect(ei.textContent).not.toContain('Bem-vindo');
+  });
+
   it('login válido navega para o returnUrl', async () => {
     expect(await entrarComo(interno, '/app/pacientes')).toHaveBeenCalledWith('/app/pacientes');
   });
