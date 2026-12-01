@@ -1,0 +1,16 @@
+# Imagem `web` de produção (DT-41): build Angular + Nginx. Contexto de build = raiz do repositório:
+#   docker build -f deploy/Dockerfile.web -t clinica-web .
+FROM node:24-alpine AS build
+WORKDIR /src/frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npx ng build
+# A CSP do Nginx é gerada de frontend/csp.json (fonte única, DT-22).
+COPY deploy/ /src/deploy/
+RUN node /src/deploy/gerar-nginx-conf.mjs csp.json /src/deploy/nginx.conf.template /tmp/default.conf
+
+FROM nginx:stable-alpine
+COPY --from=build /tmp/default.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /src/frontend/dist/frontend/browser /usr/share/nginx/html
+EXPOSE 80
