@@ -2043,7 +2043,7 @@ Não há backup automático (DT-43): o RNF-08 foi removido do PRD e o ambiente c
 | **Categoria** | FRW |
 | **Estado** | Aceita |
 | **Data** | 2026-12-01 |
-| **Requisitos relacionados** | RF-24, RNF-04, RNF-05, RNF-09 |
+| **Requisitos relacionados** | RF-40, RF-24, RNF-04, RNF-05, RNF-09 |
 | **Fonte** | Clarificação com usuário (2026-12-01); referência `docs/desing/referencias/portal-referencia.png`; avaliação do `design-reviewer` |
 
 **Contexto:** `/portal/entrar` é a porta de entrada pública (change `entrada-portal`), mas mostra só o cartão de login. A referência pede um painel institucional com foto, título, missão, visão e valores. A DT-50 excluía fotos por falta de asset licenciado.
