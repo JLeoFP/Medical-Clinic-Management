@@ -1,0 +1,57 @@
+# Modelo do Nginx da imagem `web` (DT-41, TDD §18.2). Não é usado diretamente: deploy/gerar-nginx-conf.mjs
+# expande o marcador de cabeçalhos da SPA (CSP de frontend/csp.json + demais cabeçalhos de segurança) no build da imagem.
+
+map $http_cloudfront_forwarded_proto $esquema_cliente {
+    # O CloudFront só entrega HTTPS à origem (viewer protocol policy); sem o cabeçalho (ensaio local) vale https.
+    default https;
+    "http"  http;
+}
+
+server {
+    listen 80;
+    server_name _;
+    server_tokens off;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    gzip on;
+    gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+
+    # O DNS interno do Docker (127.0.0.11) é reconsultado, então a API pode ser recriada sem reiniciar o Nginx.
+    resolver 127.0.0.11 valid=10s;
+
+    # Proxy da API e da saúde: os cabeçalhos de segurança e o Cache-Control vêm da própria API (CabecalhosSegurancaMiddleware).
+    location /api/ {
+        set $api http://api:8080;
+        proxy_pass $api;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $esquema_cliente;
+        proxy_read_timeout 60s;
+    }
+
+    location /health {
+        set $api http://api:8080;
+        proxy_pass $api;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $esquema_cliente;
+    }
+
+    # Arquivos do build Angular têm hash no nome: cache longo e imutável.
+    location ~* \.(?:js|css|woff2?|ico|png|svg|jpg|webp)$ {
+        try_files $uri =404;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        __CABECALHOS_SPA__
+    }
+
+    # Fallback da SPA: qualquer rota que não seja arquivo devolve o index.html, sempre revalidado.
+    location / {
+        try_files $uri /index.html;
+        add_header Cache-Control "no-cache" always;
+        __CABECALHOS_SPA__
+    }
+}
