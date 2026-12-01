@@ -1,7 +1,7 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
-import { LucideLogIn } from '@lucide/angular';
+import { LucideEye, LucideHeartPulse, LucideLogIn, LucideUsers } from '@lucide/angular';
 import { AuthStore } from '../../core/auth/auth.store';
 import { areaDoUsuario, destinoInicial } from '../../core/auth/destino';
 import { ErroApi } from '../../core/erros/erro-api';
@@ -16,9 +16,25 @@ import { CartaoAutenticacao } from '../../shared/ui/cartao-autenticacao';
  */
 @Component({
   selector: 'app-entrar',
-  imports: [FormField, FormRoot, RouterLink, Campo, Botao, Aviso, LucideLogIn, CartaoAutenticacao],
+  imports: [
+    FormField,
+    FormRoot,
+    RouterLink,
+    Campo,
+    Botao,
+    Aviso,
+    LucideLogIn,
+    LucideHeartPulse,
+    LucideEye,
+    LucideUsers,
+    CartaoAutenticacao,
+  ],
   template: `
-    <app-cartao-autenticacao [titulo]="area() === 'portal' ? 'Portal do paciente' : 'Entrar'">
+    <app-cartao-autenticacao
+      [titulo]="area() === 'portal' ? 'Portal do paciente' : 'Entrar'"
+      [subtitulo]="area() === 'portal' ? 'Bem-vindo à sua área de atendimento.' : undefined"
+      [comPainel]="area() === 'portal'"
+    >
       <form [formRoot]="formulario" class="flex flex-col gap-4" novalidate>
         <app-campo para="email" rotulo="E-mail" [erros]="mensagens(formulario.email())">
           <input
@@ -46,7 +62,7 @@ import { CartaoAutenticacao } from '../../shared/ui/cartao-autenticacao';
           Entrar
         </app-botao>
       </form>
-      <p class="mt-4 flex flex-col text-sm">
+      <p class="mt-4 flex flex-col text-sm" [class.items-center]="area() === 'portal'">
         <a routerLink="/recuperar-senha" class="inline-flex min-h-11 items-center text-marca-700 underline"
           >Esqueci minha senha</a
         >
@@ -54,11 +70,63 @@ import { CartaoAutenticacao } from '../../shared/ui/cartao-autenticacao';
           <a routerLink="/portal/cadastro" class="inline-flex min-h-11 items-center text-marca-700 underline"
             >Ainda não tenho conta</a
           >
+          <hr class="my-2 w-full border-borda" />
           <a routerLink="/entrar" class="inline-flex min-h-11 items-center text-marca-700 underline"
             >Acesso da clínica</a
           >
         }
       </p>
+      @if (area() === 'portal') {
+        <!-- Foto decorativa como fundo CSS: oculta abaixo de lg, o navegador não a baixa (DT-52). -->
+        <aside
+          painel
+          aria-label="Sobre a clínica"
+          class="relative h-full overflow-hidden bg-[image:image-set(url(/portal/consulta-1200.jpg)_1x,url(/portal/consulta-2400.jpg)_2x)] bg-cover bg-right"
+        >
+          <div
+            class="absolute inset-0 bg-linear-to-r from-marca-50 from-30% via-marca-50/60 via-45% to-transparent to-60%"
+          ></div>
+          <div class="relative flex h-full max-w-[30rem] flex-col justify-center gap-8 p-12">
+            <div>
+              <p class="font-titulo text-4xl leading-tight font-bold text-balance text-marca-700">
+                Cuidar de pessoas é o que nos move.
+              </p>
+              <span class="mt-6 block h-1 w-16 rounded-full bg-marca-600" aria-hidden="true"></span>
+            </div>
+            <ul class="flex flex-col gap-4">
+              <li class="flex items-start gap-4 rounded-cartao bg-superficie/90 p-5 shadow-cartao">
+                <span class="grid size-12 shrink-0 place-items-center rounded-full bg-marca-50 text-marca-700">
+                  <svg lucideHeartPulse aria-hidden="true" class="size-6"></svg>
+                </span>
+                <div>
+                  <h2 class="font-titulo text-lg font-bold text-marca-700">Nossa missão</h2>
+                  <p class="text-sm">Oferecer cuidado humanizado, seguro e de qualidade em todas as etapas da vida.</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-4 rounded-cartao bg-superficie/90 p-5 shadow-cartao">
+                <span class="grid size-12 shrink-0 place-items-center rounded-full bg-marca-50 text-marca-700">
+                  <svg lucideEye aria-hidden="true" class="size-6"></svg>
+                </span>
+                <div>
+                  <h2 class="font-titulo text-lg font-bold text-marca-700">Nossa visão</h2>
+                  <p class="text-sm">
+                    Ser referência em saúde, confiança e inovação, transformando a experiência de cuidar.
+                  </p>
+                </div>
+              </li>
+              <li class="flex items-start gap-4 rounded-cartao bg-superficie/90 p-5 shadow-cartao">
+                <span class="grid size-12 shrink-0 place-items-center rounded-full bg-marca-50 text-marca-700">
+                  <svg lucideUsers aria-hidden="true" class="size-6"></svg>
+                </span>
+                <div>
+                  <h2 class="font-titulo text-lg font-bold text-marca-700">Nossos valores</h2>
+                  <p class="text-sm">Acolhimento · Ética · Respeito · Excelência · Inovação</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </aside>
+      }
     </app-cartao-autenticacao>
   `,
 })
