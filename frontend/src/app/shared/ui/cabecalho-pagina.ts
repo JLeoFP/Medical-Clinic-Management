@@ -7,13 +7,13 @@ import { Component, ElementRef, input, viewChild } from '@angular/core';
 @Component({
   selector: 'app-cabecalho-pagina',
   template: `
-    <header class="mb-4 flex flex-wrap items-end justify-between gap-3">
+    <header class="mb-4 flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1
           #elementoTitulo
           [attr.id]="idTitulo()"
           tabindex="-1"
-          class="font-titulo text-2xl font-bold"
+          class="font-titulo text-2xl font-bold md:text-3xl"
           [textContent]="titulo()"
         ></h1>
         @if (subtitulo()) {

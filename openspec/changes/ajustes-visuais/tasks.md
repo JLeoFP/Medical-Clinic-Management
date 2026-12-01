@@ -1,13 +1,13 @@
 ## 0. Preparação
 
-- [ ] 0.1 Listar em `frontend/e2e/` e nos specs Vitest os seletores presos à estrutura de tabela e às rotas do cadastro/confirmação (`tbody tr`, `cdk-row`, `getByRole('row')`, `LayoutPortal`) e registrar os que precisam de ajuste; verificar com `npx playwright test --list` sem erros de compilação
+- [x] 0.1 Listar em `frontend/e2e/` e nos specs Vitest os seletores presos à estrutura de tabela e às rotas do cadastro/confirmação (`tbody tr`, `cdk-row`, `getByRole('row')`, `LayoutPortal`) e registrar os que precisam de ajuste; verificar com `npx playwright test --list` sem erros de compilação
 
 ## 1. Componentes compartilhados
 
-- [ ] 1.1 Variante `perigo-contorno` em `classesBotao`/`Botao`/`LinkBotao` e par `perigo` sobre `superficie` em `paleta.spec` (D8); testes: classes e contraste ≥ 4,5:1; verificar com Vitest
-- [ ] 1.2 `DialogoService.confirmar` com `perigoso?: boolean` (botão de confirmação em `perigo`) (D8); testes: com e sem a opção, foco mantido no botão; verificar com Vitest
-- [ ] 1.3 `CabecalhoPagina` com `h1` `md:text-3xl` e slot de ação à direita, e `Cartao` com `h2` próprio (D4); testes: classes, um único `h1`, `focar()` intacto; verificar com Vitest
-- [ ] 1.4 `Tabela` empilhada abaixo de `md` por CSS, com `data-label`, papéis ARIA explícitos, contêiner com `tabindex="0"`/`role="region"`/`aria-label` e estado vazio com ícone e `role="status"` (D1 a D3); testes: papéis, `data-label`, vazio sem `table` e sem cabeçalho; verificar com Vitest
+- [x] 1.1 Variante `perigo-contorno` em `classesBotao`/`Botao`/`LinkBotao` e par `perigo` sobre `superficie` em `paleta.spec` (D8); testes: classes e contraste ≥ 4,5:1; verificar com Vitest
+- [x] 1.2 `DialogoService.confirmar` com `perigoso?: boolean` (botão de confirmação em `perigo`) (D8); testes: com e sem a opção, foco mantido no botão; verificar com Vitest
+- [x] 1.3 `CabecalhoPagina` com `h1` `md:text-3xl` e slot de ação à direita, e `Cartao` com `h2` próprio (D4); testes: classes, um único `h1`, `focar()` intacto; verificar com Vitest
+- [x] 1.4 `Tabela` empilhada abaixo de `md` por CSS, com `data-label`, papéis ARIA explícitos, contêiner com `tabindex="0"`/`role="region"`/`aria-label` e estado vazio com ícone e `role="status"` (D1 a D3); testes: papéis, `data-label`, vazio sem `table` e sem cabeçalho; verificar com Vitest
 
 ## 2. Telas com tabela e ações
 
