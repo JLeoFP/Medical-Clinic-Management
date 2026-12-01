@@ -154,6 +154,17 @@ describe('shared/ui — acessibilidade básica', () => {
 })
 class HospedeiroNovos {}
 
+@Component({
+  imports: [CartaoAutenticacao],
+  template: `
+    <app-cartao-autenticacao titulo="Portal do paciente" subtitulo="Bem-vindo." [comPainel]="true">
+      <form><button>Entrar</button></form>
+      <aside painel>Painel</aside>
+    </app-cartao-autenticacao>
+  `,
+})
+class HospedeiroPainel {}
+
 describe('shared/ui — cabeçalho, cartão e link-botão', () => {
   beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
 
@@ -200,6 +211,30 @@ describe('shared/ui — cabeçalho, cartão e link-botão', () => {
     expect(cartao.querySelectorAll('h1')).toHaveLength(1);
     expect(cartao.querySelector('h1')?.textContent?.trim()).toBe('Recuperar senha');
     expect(cartao.textContent).toContain('Formulário');
+  });
+
+  it('CartaoAutenticacao sem painel não tem segunda coluna nem subtítulo', async () => {
+    const f = TestBed.createComponent(HospedeiroNovos);
+    await f.whenStable();
+    const el = f.nativeElement as HTMLElement;
+
+    expect(el.querySelector('app-cartao-autenticacao main')?.className).toContain('max-w-sm');
+    expect(el.querySelector('app-cartao-autenticacao main > p.text-texto-suave')).toBeNull();
+    expect(el.querySelector('app-cartao-autenticacao [class*="order-first"]')).toBeNull();
+  });
+
+  it('CartaoAutenticacao com painel mostra o subtítulo e projeta o painel depois do cartão', async () => {
+    const f = TestBed.createComponent(HospedeiroPainel);
+    await f.whenStable();
+    const el = f.nativeElement as HTMLElement;
+    const main = el.querySelector('main')!;
+    const painel = el.querySelector('aside[painel]')!;
+
+    expect(main.className).toContain('max-w-md');
+    expect(main.textContent).toContain('Bem-vindo.');
+    expect(main.contains(painel)).toBe(false);
+    expect(painel.parentElement?.className).toContain('hidden lg:order-first lg:block');
+    expect(main.compareDocumentPosition(painel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('Cartao com título vira região rotulada pelo h2; sem título não', async () => {
