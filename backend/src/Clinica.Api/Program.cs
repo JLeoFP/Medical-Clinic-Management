@@ -51,6 +51,7 @@ if (app.Configuration.GetValue<bool>("Seguranca:TratarComoHttps"))
     });
 }
 
+app.UseMiddleware<CabecalhosSegurancaMiddleware>();
 app.UseMiddleware<CorrelacaoMiddleware>();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
