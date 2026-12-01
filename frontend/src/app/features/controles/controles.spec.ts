@@ -391,6 +391,12 @@ describe('início por perfil', () => {
     expect(e.querySelector('app-indicadores-controles a[href="/app/controles/todos"]')!.className).toContain(
       'min-h-11',
     );
+    expect(e.querySelector('app-indicadores-controles a[href="/app/controles/todos"]')!.className).toContain(
+      'border-borda',
+    );
+    expect(e.querySelector('dl')!.className).toContain('items-stretch');
+    expect([...e.querySelectorAll('dl > div')].every((d) => d.className.includes('h-full'))).toBe(true);
+    expect(e.querySelector('dl dd')!.className).toContain('text-3xl');
     expect(a.controles.listaTrabalho).not.toHaveBeenCalled();
   });
 
