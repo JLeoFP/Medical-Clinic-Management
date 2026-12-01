@@ -11,7 +11,7 @@ export interface ColunaTabela {
 
 const CABECALHO = 'border-b border-borda bg-marca-50 p-2 font-semibold max-md:sr-only';
 const CELULA =
-  'border-b border-borda p-2 max-md:flex max-md:items-baseline max-md:justify-between max-md:gap-3 max-md:border-0 max-md:py-1 max-md:before:font-semibold max-md:before:content-[attr(data-label)]';
+  'border-b border-borda p-2 max-md:flex max-md:items-baseline max-md:justify-between max-md:gap-3 max-md:border-0 max-md:py-1 max-md:text-right max-md:[overflow-wrap:anywhere] max-md:before:shrink-0 max-md:before:text-left max-md:before:font-semibold max-md:before:content-[attr(data-label)]';
 
 /**
  * Tabela sobre o CDK Table, com cabeçalhos `scope="col"` e legenda acessível. Abaixo de `md`, as linhas viram
