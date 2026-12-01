@@ -4,7 +4,6 @@ import { LucideArrowRight, LucideDynamicIcon } from '@lucide/angular';
 import { AuthStore } from '../../core/auth/auth.store';
 import { NAVEGACAO } from '../../core/layout/layout-app';
 import { Aviso } from '../../shared/ui/aviso';
-import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
 import { Cartao } from '../../shared/ui/cartao';
 import { LinkBotao } from '../../shared/ui/link-botao';
 import { hojeIso, horaDe } from '../agenda/datas';
@@ -23,14 +22,13 @@ import { mensagem, Turno, TurnosApi } from '../agenda/turnos.api';
     LucideArrowRight,
     LucideDynamicIcon,
     Aviso,
-    CabecalhoPagina,
     Cartao,
     LinkBotao,
     IndicadoresControlesBloco,
     ListaTrabalho,
   ],
   template: `
-    <app-cabecalho-pagina titulo="Início" />
+    <h1 class="sr-only">Início</h1>
     <section
       aria-labelledby="boas-vindas"
       class="mb-6 rounded-cartao border border-borda bg-gradient-to-r from-marca-50 to-superficie p-6 shadow-cartao sm:p-8"
@@ -45,24 +43,31 @@ import { mensagem, Turno, TurnosApi } from '../agenda/turnos.api';
       </p>
     </section>
 
-    <nav aria-label="Atalhos" class="mb-6">
-      <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        @for (a of atalhos(); track a.rota) {
-          <li>
-            <a
-              [routerLink]="a.rota"
-              class="flex h-full min-h-11 items-center gap-3 rounded-cartao border border-borda bg-superficie p-4 shadow-cartao hover:bg-marca-50"
-            >
-              <svg [lucideIcon]="a.icone" aria-hidden="true" class="size-8 shrink-0 text-marca-600"></svg>
-              <span class="grow">
-                <span class="block font-semibold">{{ a.rotulo }}</span>
-                <span class="block text-sm text-texto-suave">{{ a.descricao }}</span>
-              </span>
-              <svg lucideArrowRight aria-hidden="true" class="size-5 shrink-0 text-marca-700"></svg>
-            </a>
-          </li>
-        }
-      </ul>
+    <nav aria-label="Atalhos" class="mb-6 flex flex-col gap-6">
+      @for (g of grupos(); track g.chave) {
+        <section>
+          @if (g.titulo) {
+            <h2 class="mb-2 font-titulo text-lg font-semibold">{{ g.titulo }}</h2>
+          }
+          <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            @for (a of g.itens; track a.rota) {
+              <li>
+                <a
+                  [routerLink]="a.rota"
+                  class="flex h-full min-h-11 items-center gap-3 rounded-cartao border border-borda bg-superficie p-4 shadow-cartao hover:bg-marca-50"
+                >
+                  <svg [lucideIcon]="a.icone" aria-hidden="true" class="size-8 shrink-0 text-marca-600"></svg>
+                  <span class="grow">
+                    <span class="block font-semibold">{{ a.rotulo }}</span>
+                    <span class="block text-sm text-texto-suave">{{ a.descricao }}</span>
+                  </span>
+                  <svg lucideArrowRight aria-hidden="true" class="size-5 shrink-0 text-marca-700"></svg>
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
+      }
     </nav>
 
     @if (medicoId()) {
@@ -111,6 +116,17 @@ export class Inicio implements OnInit {
   protected readonly atalhos = computed(() => {
     const perfis = this.auth.usuario()?.perfis ?? [];
     return NAVEGACAO.filter((i) => i.rota !== '/app/inicio' && i.perfis.some((p) => perfis.includes(p)));
+  });
+  /** Atalhos por grupo; os títulos "Operação" e "Administração" só aparecem quando há itens nos dois. */
+  protected readonly grupos = computed(() => {
+    const itens = this.atalhos();
+    const operacao = itens.filter((i) => i.grupo === 'operacao');
+    const administracao = itens.filter((i) => i.grupo === 'administracao');
+    const ambos = operacao.length > 0 && administracao.length > 0;
+    return [
+      { chave: 'operacao', titulo: ambos ? 'Operação' : null, itens: operacao },
+      { chave: 'administracao', titulo: ambos ? 'Administração' : null, itens: administracao },
+    ].filter((g) => g.itens.length > 0);
   });
   protected readonly medicoId = computed(() => this.auth.usuario()?.medicoId ?? null);
   protected readonly ehRecepcao = computed(() => (this.auth.usuario()?.perfis ?? []).includes('Recepcao'));

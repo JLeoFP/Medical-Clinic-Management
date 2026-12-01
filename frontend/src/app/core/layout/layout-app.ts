@@ -32,6 +32,8 @@ export interface ItemNavegacao {
   descricao: string;
   /** Ícone decorativo (`aria-hidden`); o item é anunciado pelo rótulo. */
   icone: LucideIcon;
+  /** Agrupa os atalhos do início. */
+  grupo: 'operacao' | 'administracao';
   /** Só fica ativo na rota exata (evita `/app/controles` ativo em `/app/controles/todos`). */
   exato?: boolean;
 }
@@ -45,6 +47,7 @@ export const NAVEGACAO: readonly ItemNavegacao[] = [
     descricao: 'Resumo do seu dia na clínica',
     rotulo: 'Início',
     perfis: INTERNOS,
+    grupo: 'operacao',
     icone: LucideHouse,
   },
   {
@@ -52,6 +55,7 @@ export const NAVEGACAO: readonly ItemNavegacao[] = [
     descricao: 'Buscar e cadastrar pacientes',
     rotulo: 'Pacientes',
     perfis: INTERNOS,
+    grupo: 'operacao',
     icone: LucideUsers,
   },
   {
@@ -59,6 +63,7 @@ export const NAVEGACAO: readonly ItemNavegacao[] = [
     descricao: 'Marcar e acompanhar turnos',
     rotulo: 'Agenda',
     perfis: INTERNOS,
+    grupo: 'operacao',
     icone: LucideCalendarDays,
   },
   {
@@ -66,6 +71,7 @@ export const NAVEGACAO: readonly ItemNavegacao[] = [
     descricao: 'Contatar pacientes com controle a vencer',
     rotulo: 'Controles',
     perfis: ['Administrador', 'Recepcao'],
+    grupo: 'operacao',
     icone: LucideClipboardList,
     exato: true,
   },
@@ -74,6 +80,7 @@ export const NAVEGACAO: readonly ItemNavegacao[] = [
     descricao: 'Consultar todos os controles futuros',
     rotulo: 'Todos os controles',
     perfis: INTERNOS,
+    grupo: 'operacao',
     icone: LucideListChecks,
   },
   {
@@ -81,6 +88,7 @@ export const NAVEGACAO: readonly ItemNavegacao[] = [
     descricao: 'Cobrar turnos e estornar pagamentos',
     rotulo: 'Cobranças',
     perfis: ['Administrador', 'Recepcao'],
+    grupo: 'operacao',
     icone: LucideReceipt,
   },
   {
@@ -88,6 +96,7 @@ export const NAVEGACAO: readonly ItemNavegacao[] = [
     descricao: 'Conferir e fechar o caixa do dia',
     rotulo: 'Caixa',
     perfis: ['Administrador', 'Recepcao'],
+    grupo: 'operacao',
     icone: LucideWallet,
   },
   {
@@ -95,6 +104,7 @@ export const NAVEGACAO: readonly ItemNavegacao[] = [
     descricao: 'Faturamento e indicadores',
     rotulo: 'Relatórios',
     perfis: ['Administrador'],
+    grupo: 'operacao',
     icone: LucideChartColumn,
   },
   {
@@ -102,6 +112,7 @@ export const NAVEGACAO: readonly ItemNavegacao[] = [
     descricao: 'Gerenciar usuários internos',
     rotulo: 'Usuários',
     perfis: ['Administrador'],
+    grupo: 'administracao',
     icone: LucideUserCog,
   },
   {
@@ -109,6 +120,7 @@ export const NAVEGACAO: readonly ItemNavegacao[] = [
     descricao: 'Médicos e agendas',
     rotulo: 'Médicos',
     perfis: ['Administrador'],
+    grupo: 'administracao',
     icone: LucideStethoscope,
   },
   {
@@ -116,6 +128,7 @@ export const NAVEGACAO: readonly ItemNavegacao[] = [
     descricao: 'Tipos de atendimento e valores',
     rotulo: 'Tipos de atendimento',
     perfis: ['Administrador'],
+    grupo: 'administracao',
     icone: LucideTags,
   },
   {
@@ -123,6 +136,7 @@ export const NAVEGACAO: readonly ItemNavegacao[] = [
     descricao: 'Parâmetros da clínica',
     rotulo: 'Parâmetros',
     perfis: ['Administrador'],
+    grupo: 'administracao',
     icone: LucideSettings,
   },
 ];
@@ -204,7 +218,9 @@ const ROTULOS_PERFIL: Record<string, string> = {
           <span class="font-titulo font-bold md:hidden">Clínica Médica Futura</span>
           <div class="ml-auto text-right leading-tight">
             <p class="font-medium">{{ auth.usuario()?.nome }}</p>
-            <p class="text-sm text-texto-suave">{{ perfil() }}</p>
+            @if (perfil() !== auth.usuario()?.nome) {
+              <p class="text-sm text-texto-suave">{{ perfil() }}</p>
+            }
           </div>
         </header>
         <main id="conteudo" class="mx-auto max-w-5xl p-4" tabindex="-1">
