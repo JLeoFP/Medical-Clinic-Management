@@ -8,6 +8,8 @@ export interface DadosConfirmacao {
   titulo: string;
   mensagem: string;
   confirmar?: string;
+  /** Ação destrutiva: o botão de confirmação usa o preenchimento de perigo. */
+  perigoso?: boolean;
 }
 
 @Component({
@@ -24,7 +26,9 @@ export interface DadosConfirmacao {
       <p id="dlg-msg" class="mt-2 text-texto-suave">{{ dados.mensagem }}</p>
       <div class="mt-6 flex justify-end gap-2">
         <app-botao variante="secundario" (clicar)="ref.close(false)">Cancelar</app-botao>
-        <app-botao (clicar)="ref.close(true)">{{ dados.confirmar ?? 'Confirmar' }}</app-botao>
+        <app-botao [variante]="dados.perigoso ? 'perigo' : 'primario'" (clicar)="ref.close(true)">{{
+          dados.confirmar ?? 'Confirmar'
+        }}</app-botao>
       </div>
     </div>
   `,

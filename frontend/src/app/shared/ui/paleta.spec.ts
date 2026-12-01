@@ -14,6 +14,7 @@ describe('paleta — contraste WCAG (DT-50, RNF-09)', () => {
     ['menu-suave', 'menu'],
     ['marca-300', 'menu'],
     ['perigo', 'perigo-fundo'],
+    ['perigo', 'superficie'],
     ['sucesso', 'sucesso-fundo'],
     ['aviso', 'aviso-fundo'],
   ];
