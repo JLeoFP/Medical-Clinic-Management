@@ -2,8 +2,7 @@ import { afterNextRender, Component, ElementRef, inject, Injector, signal } from
 import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { ErroApi } from '../../core/erros/erro-api';
-import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
-import { Cartao } from '../../shared/ui/cartao';
+import { CartaoAutenticacao } from '../../shared/ui/cartao-autenticacao';
 import { Aviso } from '../../shared/ui/aviso';
 import { Botao } from '../../shared/ui/botao';
 import { Campo } from '../../shared/ui/campo';
@@ -14,62 +13,59 @@ import { PortalApi } from './portal.api';
 /** Criação de conta (`/portal/cadastro`, RF-21): só e-mail e senha; o que acontece depois só se revela no e-mail (RN-13). */
 @Component({
   selector: 'app-cadastro-portal',
-  imports: [FormField, FormRoot, RouterLink, Campo, Botao, Aviso, CabecalhoPagina, Cartao],
+  imports: [FormField, FormRoot, RouterLink, Campo, Botao, Aviso, CartaoAutenticacao],
   template: `
-    <section aria-labelledby="titulo-cadastro">
-      <app-cabecalho-pagina titulo="Criar conta" idTitulo="titulo-cadastro" />
-      <app-cartao>
-        @if (enviado(); as mensagem) {
-          <app-aviso tipo="sucesso" [mensagem]="mensagem" />
-          <p class="mt-4">
-            <a routerLink="/portal/entrar" class="inline-flex min-h-11 items-center text-marca-700 underline"
-              >Voltar para entrar</a
-            >
-          </p>
-        } @else {
-          <form [formRoot]="formulario" class="flex flex-col gap-4" novalidate (submit)="focarErro()">
-            <app-campo para="email" rotulo="E-mail" [erros]="mensagens(formulario.email())">
-              <input
-                id="email"
-                type="email"
-                autocomplete="email"
-                [formField]="formulario.email"
-                aria-describedby="email-erro"
-                class="rounded-campo border border-borda p-2"
-              />
-            </app-campo>
-            <app-campo para="senha" rotulo="Senha" [erros]="mensagens(formulario.senha())">
-              <input
-                id="senha"
-                type="password"
-                autocomplete="new-password"
-                [formField]="formulario.senha"
-                aria-describedby="senha-erro senha-dica"
-                class="rounded-campo border border-borda p-2"
-              />
-              <span id="senha-dica" class="text-sm">Ao menos 8 caracteres, com letra e número.</span>
-            </app-campo>
-            <app-campo para="confirmacao" rotulo="Repita a senha" [erros]="mensagens(formulario.confirmacao())">
-              <input
-                id="confirmacao"
-                type="password"
-                autocomplete="new-password"
-                [formField]="formulario.confirmacao"
-                aria-describedby="confirmacao-erro"
-                class="rounded-campo border border-borda p-2"
-              />
-            </app-campo>
-            <app-aviso [mensagem]="erroGeral()" />
-            <app-botao tipo="submit" [carregando]="formulario().submitting()">Criar conta</app-botao>
-          </form>
-          <p class="mt-4">
-            <a routerLink="/portal/entrar" class="inline-flex min-h-11 items-center text-marca-700 underline"
-              >Já tenho conta</a
-            >
-          </p>
-        }
-      </app-cartao>
-    </section>
+    <app-cartao-autenticacao titulo="Criar conta">
+      @if (enviado(); as mensagem) {
+        <app-aviso tipo="sucesso" [mensagem]="mensagem" />
+        <p class="mt-4">
+          <a routerLink="/portal/entrar" class="inline-flex min-h-11 items-center text-marca-700 underline"
+            >Voltar para entrar</a
+          >
+        </p>
+      } @else {
+        <form [formRoot]="formulario" class="flex flex-col gap-4" novalidate (submit)="focarErro()">
+          <app-campo para="email" rotulo="E-mail" [erros]="mensagens(formulario.email())">
+            <input
+              id="email"
+              type="email"
+              autocomplete="email"
+              [formField]="formulario.email"
+              aria-describedby="email-erro"
+              class="rounded-campo border border-borda p-2"
+            />
+          </app-campo>
+          <app-campo para="senha" rotulo="Senha" [erros]="mensagens(formulario.senha())">
+            <input
+              id="senha"
+              type="password"
+              autocomplete="new-password"
+              [formField]="formulario.senha"
+              aria-describedby="senha-erro senha-dica"
+              class="rounded-campo border border-borda p-2"
+            />
+            <span id="senha-dica" class="text-sm">Ao menos 8 caracteres, com letra e número.</span>
+          </app-campo>
+          <app-campo para="confirmacao" rotulo="Repita a senha" [erros]="mensagens(formulario.confirmacao())">
+            <input
+              id="confirmacao"
+              type="password"
+              autocomplete="new-password"
+              [formField]="formulario.confirmacao"
+              aria-describedby="confirmacao-erro"
+              class="rounded-campo border border-borda p-2"
+            />
+          </app-campo>
+          <app-aviso [mensagem]="erroGeral()" />
+          <app-botao tipo="submit" [carregando]="formulario().submitting()">Criar conta</app-botao>
+        </form>
+        <p class="mt-4">
+          <a routerLink="/portal/entrar" class="inline-flex min-h-11 items-center text-marca-700 underline"
+            >Já tenho conta</a
+          >
+        </p>
+      }
+    </app-cartao-autenticacao>
   `,
 })
 export class CadastroPortal {

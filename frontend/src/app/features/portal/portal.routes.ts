@@ -17,22 +17,23 @@ export const portalRoutes: Routes = [
     data: { area: 'portal' },
     loadComponent: () => import('../entrar/entrar').then((m) => m.Entrar),
   },
+  // Telas públicas no cartão de autenticação, fora do layout do portal (que exige sessão).
+  {
+    path: 'cadastro',
+    title: 'Criar conta',
+    canMatch: [visitanteGuard],
+    loadComponent: () => import('./cadastro-portal').then((m) => m.CadastroPortal),
+  },
+  {
+    path: 'confirmar',
+    title: 'Confirmar e-mail',
+    loadComponent: () => import('./confirmar-portal').then((m) => m.ConfirmarPortal),
+  },
   {
     path: '',
     component: LayoutPortal,
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'inicio' },
-      {
-        path: 'cadastro',
-        title: 'Criar conta',
-        canMatch: [visitanteGuard],
-        loadComponent: () => import('./cadastro-portal').then((m) => m.CadastroPortal),
-      },
-      {
-        path: 'confirmar',
-        title: 'Confirmar e-mail',
-        loadComponent: () => import('./confirmar-portal').then((m) => m.ConfirmarPortal),
-      },
       {
         path: 'completar-cadastro',
         title: 'Completar cadastro',
