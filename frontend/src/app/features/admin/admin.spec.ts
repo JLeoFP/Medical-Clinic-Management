@@ -185,9 +185,14 @@ describe('tela de usuários', () => {
     await f.whenStable();
     expect(api.desativar).not.toHaveBeenCalled();
 
+    const desativar = [...el.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Desativar')!;
+    expect(desativar.className).toContain('border-perigo');
+    expect(desativar.className).not.toContain('bg-perigo ');
+
     clicar(el, 'Desativar');
     await f.whenStable();
     expect(api.desativar).toHaveBeenCalledWith('1');
+    expect(dialogo.confirmar).toHaveBeenCalledWith(expect.objectContaining({ perigoso: true }));
   });
 
   it('acessibilidade: cada campo tem rótulo associado e o sucesso é anunciado', async () => {

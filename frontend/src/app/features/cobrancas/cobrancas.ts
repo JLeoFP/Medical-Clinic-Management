@@ -58,7 +58,7 @@ interface Linha extends Record<string, unknown> {
           Cobrar<span class="sr-only"> turno de {{ linha['pacienteNome'] }} às {{ linha['hora'] }}</span>
         </app-botao>
       } @else if (linha['cobrancaAtiva']) {
-        <app-botao variante="perigo" (clicar)="estornar(linha)">
+        <app-botao variante="perigo-contorno" (clicar)="estornar(linha)">
           Estornar<span class="sr-only"> cobrança de {{ linha['pacienteNome'] }} às {{ linha['hora'] }}</span>
         </app-botao>
       }

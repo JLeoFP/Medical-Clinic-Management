@@ -88,10 +88,12 @@ const COLUNAS = [
     }
 
     <ng-template #acoes let-linha>
-      <app-botao variante="secundario" (clicar)="editar(linha['id'])">Editar</app-botao>
-      @if (linha['ativo']) {
-        <app-botao variante="perigo" (clicar)="desativar(linha['id'])">Desativar</app-botao>
-      }
+      <div class="flex flex-wrap justify-end gap-2">
+        <app-botao variante="secundario" (clicar)="editar(linha['id'])">Editar</app-botao>
+        @if (linha['ativo']) {
+          <app-botao variante="perigo-contorno" (clicar)="desativar(linha['id'])">Desativar</app-botao>
+        }
+      </div>
     </ng-template>
     <app-cartao class="mt-6">
       <app-tabela descricao="Usuários internos" [colunas]="colunas" [linhas]="linhas()" [acoes]="acoes" />
@@ -185,6 +187,7 @@ export class Usuarios implements OnInit {
       titulo: 'Desativar usuário',
       mensagem: 'O usuário não poderá mais entrar e as sessões abertas serão encerradas. Deseja continuar?',
       confirmar: 'Desativar',
+      perigoso: true,
     });
     if (!confirmado) return;
     const erro = await this.store.desativar(id);
