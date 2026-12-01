@@ -24,4 +24,4 @@
 
 - [x] 4.1 Rodar `npm run format:check`, `ng lint`, `ng build` e a suíte Vitest completa (`npx ng test --watch=false`); todos verdes
 - [x] 4.2 Reconstruir o `web`, esperar `/entrar` responder 200 e rodar os E2E; conferir em 360 px e 1280 px, com capturas, as telas com tabela, o início, o cadastro e a agenda; um `h1` por tela, ações visíveis e sem rolagem horizontal da página
-- [ ] 4.3 Atualizar o TDD §22.9 (linha "ajustes visuais") e abrir o PR com `.github/pull_request_template.md`
+- [x] 4.3 Atualizar o TDD §22.9 (linha "ajustes visuais") e abrir o PR com `.github/pull_request_template.md`
