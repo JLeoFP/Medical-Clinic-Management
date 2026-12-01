@@ -2,9 +2,9 @@ using System.Net;
 using System.Text.RegularExpressions;
 using Clinica.Api.IntegrationTests.Cadastros;
 using Clinica.Api.IntegrationTests.Infra;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Clinica.Api.IntegrationTests.Plataforma;
 
