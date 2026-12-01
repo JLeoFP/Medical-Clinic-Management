@@ -114,6 +114,7 @@ A plataforma é uma aplicação web composta por uma API REST em **.NET 10** (DT
 | DT-50 | FRW | Identidade visual da clínica: paleta 60/30/10 com acento teal clínico, sidebar escuro, Manrope + Inter e tokens em `@theme`; marca "Clínica Médica Futura" | Aceita |
 | DT-50 | ARQ | Eventos de domínio publicados na transação, antes do commit | Aceita |
 | DT-51 | DAT | Data-base e limites do prazo do controle futuro | Aceita |
+| DT-52 | FRW | Login do portal com painel institucional (foto da referência, missão, visão e valores); exceção à DT-50 quanto a fotos | Aceita |
 
 ## 5. Visão geral da arquitetura
 
@@ -2036,6 +2037,25 @@ Não há backup automático (DT-43): o RNF-08 foi removido do PRD e o ambiente c
 
 **Consequências:** (+) cálculo independente do turno; (−) registro tardio da evolução desloca a data prevista.
 
+### DT-52: Login do portal com painel institucional
+| Campo | Valor |
+|---|---|
+| **Categoria** | FRW |
+| **Estado** | Aceita |
+| **Data** | 2026-12-01 |
+| **Requisitos relacionados** | RF-24, RNF-04, RNF-05, RNF-09 |
+| **Fonte** | Clarificação com usuário (2026-12-01); referência `docs/desing/referencias/portal-referencia.png`; avaliação do `design-reviewer` |
+
+**Contexto:** `/portal/entrar` é a porta de entrada pública (change `entrada-portal`), mas mostra só o cartão de login. A referência pede um painel institucional com foto, título, missão, visão e valores. A DT-50 excluía fotos por falta de asset licenciado.
+
+**Opções consideradas:** 1. Painel sem foto (gradiente e onda em SVG); 2. **Painel com a foto da própria referência**; 3. Foto de banco de imagens livre.
+
+**Decisão:** opção 2, por escolha do usuário, que declara ter direito de uso sobre a imagem da referência. Só a região limpa da foto (sem textos embutidos) é recortada para `frontend/public/portal/consulta.jpg` (JPEG, ~50 KB) e servida pela própria origem (CSP `img-src 'self'`); título, missão, visão e valores são texto HTML fixo no template, com a redação da referência. O painel só aparece a partir de `lg` e só em `/portal/entrar`, depois do formulário no DOM; a foto é decorativa (`alt=""`) e o texto fica sobre um véu opaco de `marca-50`, preservando contraste AA. O cartão de login ganha subtítulo, botão de largura total, links centralizados e divisor antes de "Acesso da clínica". Exceção pontual à DT-50 quanto a fotos; paleta, fontes e tokens continuam os da DT-50, sem novas dependências.
+
+**Justificativa:** reaproveita o `CartaoAutenticacao` e os tokens existentes; o recorte evita texto rasterizado (inacessível e duplicado).
+
+**Consequências:** (+) entrada do portal alinhada à referência; (−) resolução da foto limitada à da referência (~470×941 px); textos institucionais mudam só por código; o direito de uso da imagem é responsabilidade declarada do usuário.
+
 ## 21. Matriz de rastreabilidade
 
 | Requisito | Componente(s) | Endpoint(s) / tela(s) | Tabela(s) | Teste(s) |
@@ -2364,6 +2384,7 @@ Incremento visual sem mudança de API, dados ou regras, em fases com PR próprio
 | 3b | Demais telas operacionais (agenda, cobranças, caixa, relatórios, controles, admin) | `redesign-telas-operacionais` | Implementada na branch `feat/redesign-telas-operacionais` |
 | 4 | Portal e recuperar senha | `redesign-portal-recuperar-senha` | Implementada na branch `feat/redesign-portal-recuperar-senha` |
 | Ajustes visuais | Tabela empilhada em telas estreitas, estados vazios, hierarquia do cabeçalho, botões destrutivos contornados, cadastro e confirmação no cartão de autenticação, atalhos do início agrupados | `ajustes-visuais` | Implementada na branch `feat/ajustes-visuais` |
+| Login do portal | Painel institucional com foto, missão, visão e valores no `/portal/entrar` (DT-52) | `login-portal-institucional` | Em implementação na branch `feat/inicio-portal` |
 
 Pendências da revisão visual da fase 1, para as fases seguintes: alvos de 44 px nos links do menu e nos botões próprios das telas (migrar para `app-botao`) e `input type=date` fora de `app-campo`.
 
