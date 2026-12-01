@@ -3,11 +3,11 @@
 | Campo | Valor |
 |---|---|
 | **Status** | Aprovado (2026-11-18) |
-| **Versão** | 1.2 |
-| **Data** | 2026-11-18 (revisado em 2026-11-24 e 2026-11-25) |
+| **Versão** | 1.3 |
+| **Data** | 2026-11-18 (revisado em 2026-11-24, 2026-11-25 e 2026-12-01) |
 | **Autor** | Leo Fzp (gerado com apoio da skill `generate-prd`) |
 | **Prompt de origem** | "lea el archivo @docs/Entrevista.md y cree un PRD basado en ella." |
-| **Fontes** | `docs/Entrevista.md` (entrevista com Patricia); `README.md`; clarificações com o usuário em 2026-11-18, 2026-11-24 e 2026-11-25 |
+| **Fontes** | `docs/Entrevista.md` (entrevista com Patricia); `README.md`; clarificações com o usuário em 2026-11-18, 2026-11-24, 2026-11-25 e 2026-12-01; referência visual `docs/desing/referencias/portal-referencia.png` |
 
 ---
 
@@ -123,6 +123,7 @@ A clínica perde o acompanhamento de pacientes que precisam voltar para controle
 | RF-22 | O sistema deve permitir que o paciente marque um turno escolhendo médico, data e horário livre dentro da janela de agenda aberta. | Must | Entrevista §3 |
 | RF-23 | O sistema deve permitir que o paciente cancele ou reprograme seus turnos com uma antecedência mínima configurável pelo administrador (padrão: 24 h). | Must | Clarificação com usuário |
 | RF-24 | O sistema deve permitir que o paciente recupere sua senha por meio de um link enviado ao e-mail da conta, válido por 1 hora e de uso único (RN-15). | Must | Entrevista §3; Clarificação com usuário (2026-11-25) |
+| RF-40 | A tela de entrada do portal deve apresentar a clínica ao lado do login, em telas de computador: foto de atendimento, a frase "Cuidar de pessoas é o que nos move." e a missão, a visão e os valores da clínica. Em celulares, deve mostrar só o login. | Should | Clarificação com usuário (2026-12-01); referência visual do portal |
 | **Cobrança** | | | |
 | RF-25 | O sistema deve permitir que o administrador mantenha uma tabela de tarifas por tipo de atendimento. | Must | Entrevista §4; Clarificação com usuário |
 | RF-26 | O sistema deve calcular automaticamente o valor de cada atendimento a partir da tarifa do tipo de atendimento do turno. | Must | Entrevista §4 |
@@ -335,7 +336,7 @@ Cenário: Alterar tarifa
 ### HU-11: Acessar o portal
 **Como** paciente, **quero** criar minha conta, entrar no portal e recuperar minha senha quando a esquecer, **para** gerenciar meus turnos sem depender da clínica.
 
-**Requisitos relacionados:** RF-21, RF-24
+**Requisitos relacionados:** RF-21, RF-24, RF-40
 
 ```gherkin
 Cenário: Criar conta vinculada ao cadastro existente
@@ -387,6 +388,12 @@ Cenário: E-mail não cadastrado
   Quando solicito a recuperação com um e-mail que não está cadastrado
   Então o sistema mostra a mesma mensagem de confirmação
   Mas nenhum e-mail é enviado
+
+Cenário: Conhecer a clínica na entrada do portal
+  Dado que abro o portal em um computador
+  Quando vejo a tela de entrada
+  Então vejo, ao lado do login, a missão, a visão e os valores da clínica
+  E, ao abrir o portal no celular, vejo só o login
 ```
 
 ## 8. Regras de negócio
@@ -517,7 +524,7 @@ stateDiagram-v2
 | Fase | Conteúdo | Requisitos incluídos |
 |---|---|---|
 | **MVP (v1.0)** | Usuários e perfis; cadastro de pacientes; história clínica; agenda com janela de 2 meses; **acompanhamento de controles futuros** e lista de trabalho | RF-01 a RF-20, RF-36, RF-37 |
-| **v1.1** | Portal do paciente (login, marcação, cancelamento e reprogramação) | RF-21 a RF-24 |
+| **v1.1** | Portal do paciente (login, marcação, cancelamento e reprogramação) | RF-21 a RF-24, RF-40 |
 | **v1.2** | Cobrança automática, fechamento de caixa e relatórios | RF-25 a RF-35 |
 | **v2** | Avisos automáticos ao paciente; faturamento para obras sociais | RF-38, RF-39 |
 
