@@ -124,7 +124,7 @@ public sealed partial class MatrizAutorizacaoTests
     private static async Task<string?> CodigoAsync(HttpResponseMessage r)
     {
         var corpo = await r.Content.ReadAsStringAsync();
-        return corpo.Length == 0 ? "http.403" : System.Text.Json.JsonDocument.Parse(corpo).RootElement.GetProperty("code").GetString();
+        return corpo.Length == 0 ? "http.403" : System.Text.Json.JsonElement.Parse(corpo).GetProperty("code").GetString();
     }
 
     [TestMethod]
