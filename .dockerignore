@@ -1,0 +1,17 @@
+# Contexto da imagem `web` (raiz do repositório): fica de fora o que não faz parte da imagem nem deve vazar para ela.
+.git
+.github
+.claude
+**/.env
+**/.env.*
+!**/.env.example
+**/node_modules
+frontend/dist
+frontend/.angular
+frontend/test-results
+frontend/playwright-report
+**/bin
+**/obj
+cobertura
+docs
+openspec
