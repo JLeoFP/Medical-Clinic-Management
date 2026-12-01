@@ -399,6 +399,19 @@ public sealed class ConsultaEAuditoriaTests
     }
 
     [TestMethod]
+    public async Task Criacao_de_turno_grava_usuario_e_correlation_id()
+    {
+        await using var c = await CenarioAgenda.IniciarAsync();
+        var id = await c.MarcarOkAsync(CenarioAgenda.Hora("08:00"));
+
+        var criacao = await c.Base.Fabrica.ComoDonoAsync(db =>
+            db.Auditoria.SingleAsync(a => a.Entidade == "Turno" && a.EntidadeId == id && a.Acao == AcaoAuditoria.Criacao));
+
+        criacao.UsuarioId.ShouldNotBeNull();
+        criacao.CorrelationId.ShouldNotBeNullOrEmpty();
+    }
+
+    [TestMethod]
     public async Task Trilha_registra_criacao_e_cancelamento_com_antes_e_depois()
     {
         await using var c = await CenarioAgenda.IniciarAsync();
