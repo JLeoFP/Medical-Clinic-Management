@@ -5,8 +5,8 @@
 
 ## 2. E2E
 
-- [ ] 2.1 Atualizar `e2e/portal-conta.spec.ts` para esperar o título "Olá, Bruno" nos dois pontos (D4) e adicionar em `e2e/portal-turnos.spec.ts` o cenário "API-33 falha": interceptar a rota de turnos do portal com 500 e verificar o aviso, a ausência de "Você não tem turnos agendados." e os atalhos; verificar com `npx playwright test e2e/portal-conta.spec.ts e2e/portal-turnos.spec.ts`
+- [x] 2.1 Atualizar `e2e/portal-conta.spec.ts` para esperar o título "Olá, Bruno" nos dois pontos (D4) e adicionar em `e2e/portal-turnos.spec.ts`, dentro do fluxo que já chega ao início, o cenário "API-33 falha": interceptar a rota de turnos do portal com 500 e verificar o aviso, a ausência de "Você não tem turnos agendados." e os atalhos; verificar com `npx playwright test e2e/portal-conta.spec.ts e2e/portal-turnos.spec.ts`
 
 ## 3. Verificação final
 
-- [ ] 3.1 Rodar `npm run format:check`, `ng lint`, `ng build`, a suíte Vitest completa e `docker compose up -d --build web` seguido dos E2E de `portal-conta`, `portal-turnos` e `acessibilidade`; todos verdes; abrir o PR com `.github/pull_request_template.md`
+- [x] 3.1 Rodar `npm run format:check`, `ng lint`, `ng build`, a suíte Vitest completa e `docker compose up -d --build web` seguido dos E2E de `portal-conta`, `portal-turnos` e `acessibilidade`; todos verdes; abrir o PR com `.github/pull_request_template.md`
