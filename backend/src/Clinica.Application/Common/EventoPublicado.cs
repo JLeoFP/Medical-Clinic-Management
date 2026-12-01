@@ -6,7 +6,7 @@ namespace Clinica.Application.Common;
 /// <summary>
 /// Notificação MediatR que embrulha um <see cref="IDomainEvent"/> (o domínio não depende do MediatR).
 /// Os handlers de outros módulos implementam <c>INotificationHandler&lt;EventoPublicado&lt;TurnoAgendado&gt;&gt;</c>;
-/// rodam dentro da transação do comando, antes do commit, e não podem fazer I/O externo (DT-50).
+/// rodam dentro da transação do comando, antes do commit, e não podem fazer I/O externo (DT-53).
 /// </summary>
 /// <param name="Evento">Evento de domínio publicado.</param>
 /// <typeparam name="TEvento">Tipo concreto do evento.</typeparam>
