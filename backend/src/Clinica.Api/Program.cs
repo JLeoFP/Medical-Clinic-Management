@@ -40,6 +40,12 @@ if (builder.Environment.IsDevelopment())
 
 var app = builder.Build();
 
+// Comando de demonstração (DT-43): semeia dados fictícios e encerra, sem subir o servidor.
+if (args.Contains("--seed-demo"))
+{
+    return await SemearDemonstracaoAsync(app);
+}
+
 // Somente desenvolvimento local em http://localhost: os cookies __Host- exigem Secure e o antiforgery recusa requisição
 // não-HTTPS; os navegadores aceitam cookies Secure em localhost. Em produção o esquema vem do proxy (Fase 5).
 if (app.Configuration.GetValue<bool>("Seguranca:TratarComoHttps"))
@@ -94,6 +100,7 @@ if (app.Environment.IsDevelopment())
 
 await SemearAdministradorAsync(app);
 await app.RunAsync();
+return 0;
 
 // A API nunca aplica migrations (TDD §9.3); se o esquema ainda não existe, apenas avisa.
 static async Task SemearAdministradorAsync(WebApplication app)
@@ -107,6 +114,21 @@ static async Task SemearAdministradorAsync(WebApplication app)
     catch (Exception ex)
     {
         app.Logger.LogWarning(ex, "Não foi possível semear o administrador (esquema ainda não migrado?).");
+    }
+}
+
+static async Task<int> SemearDemonstracaoAsync(WebApplication app)
+{
+    await using var escopo = app.Services.CreateAsyncScope();
+    try
+    {
+        await escopo.ServiceProvider.GetRequiredService<SeedDemonstracao>().ExecutarAsync(app.Configuration["DEMO_SENHA"]);
+        return 0;
+    }
+    catch (InvalidOperationException ex)
+    {
+        app.Logger.LogError(ex, "Seed de demonstração falhou: {Mensagem}", ex.Message);
+        return 1;
     }
 }
 
