@@ -63,3 +63,6 @@ jobs:
       - run: npm run lint
       - run: npm test -- --no-watch
       - run: npm run build
+      - name: Gerador do nginx.conf (CSP de csp.json)
+        working-directory: .
+        run: node --test deploy/gerar-nginx-conf.test.mjs
