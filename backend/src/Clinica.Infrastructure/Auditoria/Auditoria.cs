@@ -102,7 +102,7 @@ public sealed class AuditoriaServico(IDbContextFactory<ClinicaDbContext> fabrica
 
 /// <summary>
 /// Transação única por command (DT-02). Depois de gravar, publica os eventos de domínio das raízes rastreadas
-/// (MediatR) ainda dentro da transação e antes do commit: falha em qualquer handler desfaz tudo (DT-50).
+/// (MediatR) ainda dentro da transação e antes do commit: falha em qualquer handler desfaz tudo (DT-53).
 /// </summary>
 public sealed class TransacaoEf(ClinicaDbContext db, IPublisher publicador) : ITransacao
 {

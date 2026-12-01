@@ -112,9 +112,9 @@ A plataforma é uma aplicação web composta por uma API REST em **.NET 10** (DT
 | DT-48 | SEG | Administrador não pode desativar a própria conta | Aceita |
 | DT-49 | DAT | Busca de pacientes por prefixo, com mínimo de caracteres | Aceita |
 | DT-50 | FRW | Identidade visual da clínica: paleta 60/30/10 com acento teal clínico, sidebar escuro, Manrope + Inter e tokens em `@theme`; marca "Clínica Médica Futura" | Aceita |
-| DT-50 | ARQ | Eventos de domínio publicados na transação, antes do commit | Aceita |
 | DT-51 | DAT | Data-base e limites do prazo do controle futuro | Aceita |
 | DT-52 | FRW | Login do portal com painel institucional (foto fornecida pelo usuário, missão, visão e valores); exceção à DT-50 quanto a fotos | Aceita |
+| DT-53 | ARQ | Eventos de domínio publicados na transação, antes do commit (registrada antes como DT-50, número duplicado) | Aceita |
 
 ## 5. Visão geral da arquitetura
 
@@ -1998,26 +1998,6 @@ Não há backup automático (DT-43): o RNF-08 foi removido do PRD e o ambiente c
 **Consequências:** (+) identidade coerente e AA; (−) o layout com sidebar altera a navegação em 360 px (drawer) e exige rever os E2E; fotos das referências não são usadas (sem assets licenciados).
 
 
-### DT-50: Eventos de domínio publicados na transação, antes do commit
-| Campo | Valor |
-|---|---|
-| **Categoria** | ARQ |
-| **Estado** | Aceita |
-| **Data** | 2026-11-27 |
-| **Requisitos relacionados** | RF-10, RF-13, RF-19 |
-| **Fonte** | Clarificação com usuário (2026-11-27); suposição registrada no `design.md` da change correspondente |
-
-**Contexto:** Os eventos `TurnoAgendado`, `TurnoCancelado` e `TurnoAtendido` precisam atualizar o controle futuro (CMP-05) de forma consistente com o turno (CMP-04).
-
-**Opções consideradas:** 1. **Publicação síncrona antes do commit, na mesma transação**; 2. Publicação após o commit (consistência eventual); 3. Outbox.
-
-**Decisão:** opção 1. Um despachante (MediatR `INotification`) executa os handlers dentro da `TransactionBehavior` antes do commit; falha em qualquer handler desfaz a operação inteira. Handlers não podem fazer I/O externo (e-mail, HTTP); efeitos externos ficam fora da transação. Origem: changes `agenda-turnos` e `controles-futuros`.
-
-**Justificativa:** garante que turno e controle nunca divergem, sem a infraestrutura de uma outbox (DT-40: sem mensageria na v1).
-
-**Consequências:** (+) atomicidade e simplicidade; (−) acoplamento transacional entre módulos e transações um pouco mais longas; um handler com defeito bloqueia a marcação de turnos.
-
-
 ### DT-51: Data-base e limites do prazo do controle futuro
 | Campo | Valor |
 |---|---|
@@ -2055,6 +2035,27 @@ Não há backup automático (DT-43): o RNF-08 foi removido do PRD e o ambiente c
 **Justificativa:** reaproveita o `CartaoAutenticacao` e os tokens existentes; o recorte evita texto rasterizado (inacessível e duplicado).
 
 **Consequências:** (+) entrada do portal alinhada à referência, nítida até telas de alta densidade; (−) ~230 KB a mais no primeiro acesso em telas grandes (nada em celular, onde o painel não aparece); textos institucionais mudam só por código; o direito de uso da imagem é responsabilidade declarada do usuário.
+
+### DT-53: Eventos de domínio publicados na transação, antes do commit
+| Campo | Valor |
+|---|---|
+| **Categoria** | ARQ |
+| **Estado** | Aceita |
+| **Data** | 2026-11-27 |
+| **Requisitos relacionados** | RF-10, RF-13, RF-19 |
+| **Fonte** | Clarificação com usuário (2026-11-27); suposição registrada no `design.md` da change correspondente |
+
+**Contexto:** Os eventos `TurnoAgendado`, `TurnoCancelado` e `TurnoAtendido` precisam atualizar o controle futuro (CMP-05) de forma consistente com o turno (CMP-04).
+
+**Opções consideradas:** 1. **Publicação síncrona antes do commit, na mesma transação**; 2. Publicação após o commit (consistência eventual); 3. Outbox.
+
+**Decisão:** opção 1. Um despachante (MediatR `INotification`) executa os handlers dentro da `TransactionBehavior` antes do commit; falha em qualquer handler desfaz a operação inteira. Handlers não podem fazer I/O externo (e-mail, HTTP); efeitos externos ficam fora da transação. Origem: changes `agenda-turnos` e `controles-futuros`.
+
+**Justificativa:** garante que turno e controle nunca divergem, sem a infraestrutura de uma outbox (DT-40: sem mensageria na v1).
+
+**Consequências:** (+) atomicidade e simplicidade; (−) acoplamento transacional entre módulos e transações um pouco mais longas; um handler com defeito bloqueia a marcação de turnos.
+
+**Nota:** registrada originalmente como DT-50, número que já identificava a identidade visual; renumerada em 2026-12-01 sem mudar o conteúdo.
 
 ## 21. Matriz de rastreabilidade
 
@@ -2151,7 +2152,7 @@ Não há backup automático (DT-43): o RNF-08 foi removido do PRD e o ambiente c
 | RF-19 | Índice único parcial `ux_turnos_medico_inicio` + checagem prévia; violação `23505` → 409 `turno.horario_ocupado` | Integração: corrida concorrente → 1×201 + 1×409 e um único evento; índice aceita duplicata sobre turno cancelado |
 | RNF-04 | Marcar turno em 2 passos (paciente → tipo e horário livre); o 409 recarrega os horários livres | Vitest do diálogo; E2E |
 | RNF-03 | `Turno` é `IAuditavel` (criação e alteração com antes/depois) | Integração de auditoria |
-| DT-50 | Eventos de domínio publicados dentro da transação, depois do `SaveChanges` e antes do commit | Integração: evento no sucesso, nenhum evento na marcação perdedora, handler com exceção desfaz a marcação |
+| DT-53 | Eventos de domínio publicados dentro da transação, depois do `SaveChanges` e antes do commit | Integração: evento no sucesso, nenhum evento na marcação perdedora, handler com exceção desfaz a marcação |
 
 **Contrato dos eventos (para a change 1d):** `TurnoAgendado(TurnoId, PacienteId, MedicoId, Inicio, OcorridoEm)`, `TurnoCancelado(TurnoId, PacienteId, MedicoId, OcorridoEm)` e `TurnoAtendido(TurnoId, PacienteId, MedicoId, OcorridoEm)` (`Clinica.Domain.Agenda`). Os handlers implementam `INotificationHandler<EventoPublicado<TEvento>>` (`Clinica.Application.Common`), rodam na transação do comando e não podem fazer I/O externo. A reprogramação mantém o id do turno e não emite evento. `MarcarAtendido` existe no agregado, mas nenhum endpoint o chama no 1c. O campo opcional `controleId` será acrescentado ao `POST /turnos` pela 1d de forma compatível.
 
@@ -2183,7 +2184,7 @@ Não há backup automático (DT-43): o RNF-08 foi removido do PRD e o ambiente c
 | RF-10 / RN-02 / DT-23 | `JobsEmSegundoPlano.AtualizarControlesAsync` (JOB-01): `UPDATE` condicional `Pendente → NaJanela` com `data_prevista ≤ hoje + janela`, na inicialização e às 00:05 (America/Sao_Paulo); auditoria agregada `Alteracao` sem usuário (`{"job":"JOB-01","movidos":N}`); falha → `Error` e nova tentativa em 1 h | Integração com `FakeTimeProvider` (2027-03-17 permanece, 2027-03-18 entra; idempotência; reinício; janela alterada; falha transitória); E2E fluxo 1 |
 | RF-11 / RF-15 / RN-03 | API-18: `NaJanela`/`Contatado` sem turno, por data prevista, com telefone, e-mail e telefone do familiar e `vencido = data_prevista < hoje`; só Adm/Rec; SPA destaca vencidos com ícone e texto | Integração HU-02 (contatos, vencido/no prazo, sem campos clínicos, Médico → 403); Vitest (lista, vencido, estado vazio) |
 | RF-12 | API-20 grava `tentativas_contato` (funcionário da sessão, instante, canal, resultado, observação); a primeira leva o controle a `Contatado`; `GET /controles/{id}/tentativas-contato` lista o histórico (da mais antiga à mais recente) | Integração HU-02 (não atendeu mantém na lista; canal/resultado inválidos → 400; fora da janela → 422; Médico → 403) |
-| RF-13 / DT-50 | `ControleEmEventosDeTurno` reage a `TurnoAgendado`, `TurnoCancelado` e `TurnoAtendido` na transação do turno; falha desfaz o turno | Integração HU-03 (`Contatado → Agendado → Realizado`; cancelamento volta a `NaJanela`; `controleId` inválido → 422 `controle.nao_vinculavel` sem turno; sem controle elegível → turno normal) |
+| RF-13 / DT-53 | `ControleEmEventosDeTurno` reage a `TurnoAgendado`, `TurnoCancelado` e `TurnoAtendido` na transação do turno; falha desfaz o turno | Integração HU-03 (`Contatado → Agendado → Realizado`; cancelamento volta a `NaJanela`; `controleId` inválido → 422 `controle.nao_vinculavel` sem turno; sem controle elegível → turno normal) |
 | RF-14 | API-19: filtros `medicoId`, `status`, `de`, `ate`, paginada por data prevista (Adm/Med/Rec), sem conteúdo clínico | Integração (filtros, intervalo inclusivo, paginação, status inválido → 400, sem login → 401) |
 | RF-02a | `proximoControle` da ficha (API-13/14) passa de `null` para `{ dataPrevista, status }` do controle ativo mais próximo (Pendente, NaJanela, Contatado ou Agendado) | Integração (Recepção vê data e status, sem `motivo`); Vitest da ficha |
 | RNF-03 | `ControleFuturo` e `TentativaContato` são `IAuditavel` | Integração de auditoria |

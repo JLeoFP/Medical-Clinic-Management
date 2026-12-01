@@ -323,7 +323,7 @@ public sealed class RegistrarTentativaContatoHandler(IControles controles, IUsua
 }
 
 /// <summary>
-/// Reage aos eventos de turno dentro da transação do turno (DT-50): marcar leva o controle a <c>Agendado</c>,
+/// Reage aos eventos de turno dentro da transação do turno (DT-53): marcar leva o controle a <c>Agendado</c>,
 /// cancelar o devolve a <c>NaJanela</c> e atender o leva a <c>Realizado</c>. Falha aqui desfaz o turno (RF-13).
 /// </summary>
 public sealed class ControleEmEventosDeTurno(IControles controles)
