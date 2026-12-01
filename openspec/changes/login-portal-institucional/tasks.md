@@ -4,7 +4,7 @@
 
 ## 2. Login do portal
 
-- [ ] 2.1 Em `Entrar`, com `area() === 'portal'`: passar `subtitulo` e `comPainel`, projetar o painel (foto `portal/consulta.jpg` com `alt=""`, título, traço, missão, visão e valores com ícones `aria-hidden`), centralizar os links e inserir o divisor antes de "Acesso da clínica" (D3, D4, D5). Testes em `entrar.spec.ts`: painel, subtítulo e `hr` existem no portal e não em `/entrar`; a imagem tem `alt=""`; um único `h1`. Verificar com Vitest
+- [ ] 2.1 Em `Entrar`, com `area() === 'portal'`: passar `subtitulo` e `comPainel`, projetar o painel (foto `portal/consulta-1200.jpg`/`consulta-2400.jpg` com `srcset` e `alt=""`, título, traço, missão, visão e valores com ícones `aria-hidden`), centralizar os links e inserir o divisor antes de "Acesso da clínica" (D3, D4, D5). Testes em `entrar.spec.ts`: painel, subtítulo e `hr` existem no portal e não em `/entrar`; a imagem tem `alt=""`; um único `h1`. Verificar com Vitest
 - [ ] 2.2 Conferir no navegador `/portal/entrar` em 1280 px e 360 px contra a referência (screenshots) e `/entrar` sem mudança visual
 
 ## 3. Verificação final
