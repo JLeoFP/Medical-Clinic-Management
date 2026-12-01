@@ -7,6 +7,7 @@ import { CadastroPortal } from './cadastro-portal';
 import { CompletarCadastro } from './completar-cadastro';
 import { ConfirmarPortal } from './confirmar-portal';
 import { LayoutPortal } from './layout-portal';
+import { portalRoutes } from './portal.routes';
 import { PortalApi } from './portal.api';
 
 type Fixture = ComponentFixture<unknown>;
@@ -50,6 +51,9 @@ describe('CadastroPortal', () => {
     expect(h1(f)).toEqual(['Criar conta']);
     const link = (f.nativeElement as HTMLElement).querySelector('a[href="/portal/entrar"]')!;
     expect(link.className).toContain('min-h-11');
+    const cartao = (f.nativeElement as HTMLElement).querySelector('app-cartao-autenticacao main')!;
+    expect(cartao.className).toContain('[&_form_button]:w-full');
+    expect(cartao.className).toContain('sm:[&_form_button]:w-auto');
   });
 
   it('mostra a mensagem genérica devolvida pela API, sem indicar se o e-mail existia', async () => {
@@ -243,5 +247,18 @@ describe('LayoutPortal', () => {
     expect(cabecalho.textContent).toContain('Portal do paciente');
     expect(cabecalho.textContent).toContain('Ana');
     expect(cabecalho.textContent).toContain('Sair');
+  });
+});
+
+describe('portalRoutes', () => {
+  it('cadastro e confirmar ficam fora do LayoutPortal; as telas com sessão ficam dentro', () => {
+    const topo = portalRoutes.map((r) => r.path);
+    expect(topo).toContain('cadastro');
+    expect(topo).toContain('confirmar');
+    const layout = portalRoutes.find((r) => r.component === LayoutPortal)!;
+    const filhas = layout.children!.map((r) => r.path);
+    expect(filhas).not.toContain('cadastro');
+    expect(filhas).not.toContain('confirmar');
+    expect(filhas).toContain('completar-cadastro');
   });
 });

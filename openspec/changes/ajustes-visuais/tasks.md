@@ -16,9 +16,9 @@
 
 ## 3. Início, indicadores e portal público
 
-- [ ] 3.1 `ItemNavegacao.grupo` e início com `h1` "Início" `sr-only`, atalhos agrupados e barra com perfil só se diferente do nome (D6); testes: grupos por perfil, `h1` mantido, barra sem repetição; atualizar o spec do início; verificar com Vitest
-- [ ] 3.2 `indicadores-controles.ts`: métricas com altura igual e número em destaque, "Ver controles" como `LinkBotao secundario` (D7); testes de estrutura; verificar com Vitest
-- [ ] 3.3 `portal.routes.ts` com `/portal/cadastro` e `/portal/confirmar` fora do `LayoutPortal`, `CartaoAutenticacao` com centralização vertical e botão `w-full sm:w-auto` (D5); testes: rotas, `h1` único, link de apoio com 44 px; ajustar `portal.spec`; verificar com Vitest
+- [x] 3.1 `ItemNavegacao.grupo` e início com `h1` "Início" `sr-only`, atalhos agrupados e barra com perfil só se diferente do nome (D6); testes: grupos por perfil, `h1` mantido, barra sem repetição; atualizar o spec do início; verificar com Vitest
+- [x] 3.2 `indicadores-controles.ts`: métricas com altura igual e número em destaque, "Ver controles" como `LinkBotao secundario` (D7); testes de estrutura; verificar com Vitest
+- [x] 3.3 `portal.routes.ts` com `/portal/cadastro` e `/portal/confirmar` fora do `LayoutPortal`, `CartaoAutenticacao` com centralização vertical e botão `w-full sm:w-auto` (D5); testes: rotas, `h1` único, link de apoio com 44 px; ajustar `portal.spec`; verificar com Vitest
 
 ## 4. Verificação final
 
