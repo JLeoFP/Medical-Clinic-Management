@@ -28,11 +28,11 @@ const STATUS = { Agendado: 'Agendado', Cancelado: '✕ Cancelado', Atendido: '�
     <app-cabecalho-pagina titulo="Agenda" />
     <app-cartao class="mb-4">
       <div class="flex flex-wrap items-end gap-3">
-        <div class="flex min-w-0 max-w-full flex-col gap-1">
+        <div class="flex w-full min-w-0 max-w-full flex-col gap-1 sm:w-auto">
           <label for="ag-medico" class="font-medium">Médico</label>
           <select
             id="ag-medico"
-            class="max-w-full rounded-campo border border-borda p-2"
+            class="w-full max-w-full truncate rounded-campo border border-borda p-2"
             [ngModel]="store.medicoId()"
             (ngModelChange)="mudarMedico($event)"
           >
@@ -63,13 +63,19 @@ const STATUS = { Agendado: 'Agendado', Cancelado: '✕ Cancelado', Atendido: '�
             <option value="semana">Semana</option>
           </select>
         </div>
-        <div class="flex gap-2" role="group" aria-label="Navegar no período">
+        <div
+          class="grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto [&_button]:w-full sm:[&_button]:w-auto"
+          role="group"
+          aria-label="Navegar no período"
+        >
           <app-botao variante="secundario" (clicar)="store.mover(-1)">Anterior</app-botao>
           <app-botao variante="secundario" (clicar)="irParaHoje()">Hoje</app-botao>
           <app-botao variante="secundario" (clicar)="store.mover(1)">Próximo</app-botao>
         </div>
         @if (podeEscrever()) {
-          <app-botao [desabilitado]="!store.medicoId()" (clicar)="marcar()">Marcar turno</app-botao>
+          <div class="w-full sm:w-auto [&_button]:w-full sm:[&_button]:w-auto">
+            <app-botao [desabilitado]="!store.medicoId()" (clicar)="marcar()">Marcar turno</app-botao>
+          </div>
         }
       </div>
     </app-cartao>
@@ -79,11 +85,11 @@ const STATUS = { Agendado: 'Agendado', Cancelado: '✕ Cancelado', Atendido: '�
 
     <ng-template #acoes let-linha>
       @if (podeEscrever() && linha['status'] === 'Agendado') {
-        <div class="flex gap-2">
+        <div class="flex flex-wrap justify-end gap-2">
           <app-botao variante="secundario" (clicar)="reprogramar(linha['id'])">
             Reprogramar<span class="sr-only"> turno de {{ linha['pacienteNome'] }} às {{ linha['hora'] }}</span>
           </app-botao>
-          <app-botao variante="perigo" (clicar)="cancelar(linha['id'])">
+          <app-botao variante="perigo-contorno" (clicar)="cancelar(linha['id'])">
             Cancelar<span class="sr-only"> turno de {{ linha['pacienteNome'] }} às {{ linha['hora'] }}</span>
           </app-botao>
         </div>
@@ -191,6 +197,7 @@ export class Agenda implements OnInit {
       titulo: 'Cancelar turno',
       mensagem: `Cancelar o turno de ${turno.pacienteNome} às ${horaDe(turno.inicio)} (${formatarData(turno.inicio.slice(0, 10))})? O horário ficará livre.`,
       confirmar: 'Cancelar turno',
+      perigoso: true,
     });
     if (!confirmado) return;
     this.sucesso.set(null);

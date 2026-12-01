@@ -11,8 +11,8 @@
 
 ## 2. Telas com tabela e ações
 
-- [ ] 2.1 Cobranças, caixa, pacientes, agenda, relatórios, controles/todos e admin/usuários: ajustar o que a nova `Tabela` exigir (ações no fim do cartão, `descricao`), trocar `perigo` por `perigo-contorno` nas linhas ("Desativar", "Estornar", "Cancelar") e `perigoso: true` nas confirmações; testes: ações visíveis e variante; specs de `tbody tr` e `row` verdes; verificar com Vitest
-- [ ] 2.2 Filtros da agenda em 360 px (selector sem corte, "Anterior/Hoje/Próximo" em `grid-cols-3`, "Marcar turno" `w-full sm:w-auto`) (D7); testes de classes; verificar com Vitest
+- [x] 2.1 Cobranças, caixa, pacientes, agenda, relatórios, controles/todos e admin/usuários: ajustar o que a nova `Tabela` exigir (ações no fim do cartão, `descricao`), trocar `perigo` por `perigo-contorno` nas linhas ("Desativar", "Estornar", "Cancelar") e `perigoso: true` nas confirmações; testes: ações visíveis e variante; specs de `tbody tr` e `row` verdes; verificar com Vitest
+- [x] 2.2 Filtros da agenda em 360 px (selector sem corte, "Anterior/Hoje/Próximo" em `grid-cols-3`, "Marcar turno" `w-full sm:w-auto`) (D7); testes de classes; verificar com Vitest
 
 ## 3. Início, indicadores e portal público
 
